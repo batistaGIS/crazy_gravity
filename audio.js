@@ -301,6 +301,7 @@ window.CGAudio = (() => {
   return {
     init, setMode, setLevel, weather, speedIntensity, boost, ring, pickup, hit, crash, shieldBreak, dash, end, thrust, click,
     prefs,
+    sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}); },
     set(k, v) { prefs[k] = v; save(); applyVolumes(); },
     toggleMute() { prefs.muted = !prefs.muted; save(); applyVolumes(); return prefs.muted; },
   };

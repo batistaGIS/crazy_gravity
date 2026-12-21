@@ -115,7 +115,9 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .need b{color:var(--ember);font-family:"Cinzel",Georgia,serif;font-size:22px}
 .need.ok b{color:#fff}
 .menu{width:min(780px,95vw);max-height:94vh;overflow:auto;padding:16px 20px 18px}
-.mhead{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px}
+.mhead{display:grid;grid-template-columns:132px minmax(0,1fr) 132px;align-items:center;gap:8px}
+.mright{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:560px){.mhead{grid-template-columns:auto minmax(0,1fr) auto}.mhead h2{font-size:22px}}
 .mhead h2{margin:0}
 .card .mbtn{margin:0;min-height:44px;min-width:44px;padding:6px 12px;font-size:15px;justify-self:start;text-decoration:none;color:var(--pale);border:1px solid rgba(219,230,255,.4);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-family:"Cinzel",Georgia,serif;font-weight:700}
 .card .mbtn.gear{justify-self:end;font-size:22px;padding:4px 10px;line-height:1}
@@ -177,7 +179,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <div class="mhead">
     <a class="mbtn" id="guideLink" href="guia.html" target="_blank" rel="noopener">Guía</a>
     <h2>Crazy Gravity</h2>
-    <button class="mbtn gear" id="gearBtn" aria-label="Ajustes" title="Ajustes">⚙</button>
+    <div class="mright"><button class="mbtn gear" id="gearBtn" aria-label="Ajustes" title="Ajustes">⚙</button><button class="mbtn" id="exitBtn" title="Salir a la portada">Salir</button></div>
   </div>
   <div id="menuMain">
   <p class="sub" id="menuSub"></p>
@@ -240,9 +242,9 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261221b"></script>
-<script src="extras.js?v=20261221b"></script>
-<script src="audio.js?v=20261221b"></script>
+<script src="levels.js?v=20261221c"></script>
+<script src="extras.js?v=20261221c"></script>
+<script src="audio.js?v=20261221c"></script>
 <script>
 {
 // ====== Configuración ======
@@ -1757,7 +1759,7 @@ requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
     ic.beginPath(); ic.moveTo(P2.N[0], P2.N[1]); ic.lineTo(P2.CL[0], P2.CL[1]); ic.moveTo(P2.N[0], P2.N[1]); ic.lineTo(P2.CR[0], P2.CR[1]); ic.stroke();
   }
   function iframe(now) {
-    if (!on && intro.classList.contains('gone') && intro.hidden) return;
+    if (!on && intro.hidden) return;
     const t = now / 1000;
     ic.setTransform(idpr, 0, 0, idpr, 0, 0);
     cave(t); plane(t);
@@ -1770,11 +1772,29 @@ requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
   function startGame() {
     if (!on) return;
     on = false; introOn = false; intro.classList.add('gone');
+    if (!menuOpen()) openMenu();
     window.CGAudio && CGAudio.init();
     if (isTouch) goFullscreen();
     setTimeout(() => { intro.hidden = true; const b = document.querySelector('.lv.next') || document.querySelector('.lv:not(:disabled)'); b && b.focus({ preventScroll: true }); }, 750);
   }
   intro.addEventListener('click', e => { if (e.target.closest('#introGuide')) return; startGame(); });
+  // Salir: vuelve a la portada, quita la pantalla completa y silencia el sonido
+  // (una página web no puede cerrar su propia pestaña; una app instalada sí lo intenta)
+  function exitGame() {
+    $('menuOv').classList.remove('on'); overlayOpen = true;
+    $('winOv').classList.remove('on'); $('loseOv').classList.remove('on');
+    input.key = false; input.mouseBtn = false; input.thrustTouches.clear(); joy.id = null;
+    if (P.state === 'flying' || P.state === 'won' || P.state === 'broken') reset();
+    try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); screen.orientation?.unlock?.(); } catch (e) {}
+    window.CGAudio && CGAudio.sleep();
+    intro.hidden = false; void intro.offsetWidth; intro.classList.remove('gone');
+    on = true; introOn = true; trailP = [];
+    requestAnimationFrame(iframe);
+    setTimeout(() => $('introPlay').focus({ preventScroll: true }), 50);
+    const app = navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+    if (app) setTimeout(() => { try { window.close(); } catch (e) {} }, 300);
+  }
+  $('exitBtn').addEventListener('click', exitGame);
   addEventListener('keydown', e => {
     if (!on) return;
     if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); startGame(); }
