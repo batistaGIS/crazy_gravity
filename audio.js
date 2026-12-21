@@ -1,4 +1,4 @@
-// Música y efectos de Crazy Gravity generados con Web Audio (sin archivos de sonido).
+// Música y efectos de Papiro generados con Web Audio (sin archivos de sonido).
 // Ambiente de caverna: zumbido grave, acordes lentos en re menor y campanillas con eco.
 window.CGAudio = (() => {
   const KEY = 'crazygravity_audio_v1';

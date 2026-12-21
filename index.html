@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Crazy Gravity</title>
-<meta name="claude:search" content="Crazy Gravity, con una portada animada de un avión de papel en 3D, es un prototipo jugable de un juego 2D de habilidad y física con un avión de papel. El jugador orienta el avión con el ratón o, con el móvil en horizontal, con un joystick táctil flotante y usa el propulsor para cruzar, además de tres niveles extra infinitos (velocidad, acrobacia y caída libre), 16 niveles de caverna de dificultad creciente, más un tutorial, superando en cada uno una puntuación mínima, recogiendo premios que reparan el avión, dan un escudo, restan tiempo o desbloquean un impulso, y grullas de papel que suben la puntuación final y el rango de S a C. Con música ambiental y efectos de sonido generados. Estética oscura y atmosférica de caverna dibujada a mano, con capas en penumbra, polvo luminoso, espinas con brillo ámbar y tipografía grabada, al estilo de los metroidvania 2D. Similar a juegos de control por gravedad e inercia como Lunar Lander.">
+<title>Papiro</title>
+<meta name="claude:search" content="Papiro, con una portada animada de un avión de papel en 3D, es un prototipo jugable de un juego 2D de habilidad y física con un avión de papel. El jugador orienta el avión con el ratón o, con el móvil en horizontal, con un joystick táctil flotante y usa el propulsor para cruzar, además de tres niveles extra infinitos (velocidad, acrobacia y caída libre), 16 niveles de caverna de dificultad creciente, más un tutorial, superando en cada uno una puntuación mínima, recogiendo premios que reparan el avión, dan un escudo, restan tiempo o desbloquean un impulso, y grullas de papel que suben la puntuación final y el rango de S a C. Con música ambiental y efectos de sonido generados. Estética oscura y atmosférica de caverna dibujada a mano, con capas en penumbra, polvo luminoso, espinas con brillo ámbar y tipografía grabada, al estilo de los metroidvania 2D. Similar a juegos de control por gravedad e inercia como Lunar Lander.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#070b16">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Crazy Gravity">
+<meta name="apple-mobile-web-app-title" content="Papiro">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,7 +178,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 <div class="ov" id="menuOv"><div class="card menu">
   <div class="mhead">
     <a class="mbtn" id="guideLink" href="guia.html" target="_blank" rel="noopener">Guía</a>
-    <h2>Crazy Gravity</h2>
+    <h2>Papiro</h2>
     <div class="mright"><button class="mbtn gear" id="gearBtn" aria-label="Ajustes" title="Ajustes">⚙</button><button class="mbtn" id="exitBtn" title="Salir a la portada">Salir</button></div>
   </div>
   <div id="menuMain">
@@ -235,16 +235,16 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 #intro .iplay a{color:#cfe0ff;font-size:15px}
 @media (max-height:520px){#intro .ititle{top:12px}#intro .orn{margin-top:8px}#intro .iplay{bottom:10px;gap:6px}#introPlay{padding:8px 36px;min-height:46px}}
 </style>
-<div id="intro" role="dialog" aria-label="Portada de Crazy Gravity">
+<div id="intro" role="dialog" aria-label="Portada de Papiro">
   <canvas id="introCv" aria-hidden="true"></canvas>
-  <div class="ititle"><p class="kick">Un avión de papel contra la gravedad</p><h1>Crazy Gravity</h1><div class="orn"></div></div>
+  <div class="ititle"><p class="kick">Un avión de papel contra la gravedad</p><h1>Papiro</h1><div class="orn"></div></div>
   <div class="iplay"><button id="introPlay">Jugar</button><p class="ihint" id="introHint">Pulsa Enter o haz clic para empezar</p><a href="guia.html" target="_blank" rel="noopener" id="introGuide">Guía del juego</a></div>
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261221c"></script>
-<script src="extras.js?v=20261221c"></script>
-<script src="audio.js?v=20261221c"></script>
+<script src="levels.js?v=20261221d"></script>
+<script src="extras.js?v=20261221d"></script>
+<script src="audio.js?v=20261221d"></script>
 <script>
 {
 // ====== Configuración ======

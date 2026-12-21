@@ -1,4 +1,4 @@
-# Crazy Gravity
+# Papiro
 
 Juego 2D de habilidad y física con un avión de papel en una caverna oscura.
 

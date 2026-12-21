@@ -1,4 +1,4 @@
-// Niveles extra de Crazy Gravity: infinitos, generados por tramos mientras vuelas.
+// Niveles extra de Papiro: infinitos, generados por tramos mientras vuelas.
 // No tienen meta: el recorrido termina cuando el avión se rompe.
 window.CG_EXTRAS = (() => {
   const GY = 860, SW = 1000;   // suelo (mundo horizontal) y anchura del pozo (mundo vertical)
