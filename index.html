@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Crazy Gravity</title>
 <meta name="claude:search" content="Crazy Gravity, con una portada animada de un avión de papel en 3D, es un prototipo jugable de un juego 2D de habilidad y física con un avión de papel. El jugador orienta el avión con el ratón o, con el móvil en horizontal, con un joystick táctil flotante y usa el propulsor para cruzar, además de tres niveles extra infinitos (velocidad, acrobacia y caída libre), 16 niveles de caverna de dificultad creciente, más un tutorial, superando en cada uno una puntuación mínima, recogiendo premios que reparan el avión, dan un escudo, restan tiempo o desbloquean un impulso, y grullas de papel que suben la puntuación final y el rango de S a C. Con música ambiental y efectos de sonido generados. Estética oscura y atmosférica de caverna dibujada a mano, con capas en penumbra, polvo luminoso, espinas con brillo ámbar y tipografía grabada, al estilo de los metroidvania 2D. Similar a juegos de control por gravedad e inercia como Lunar Lander.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#070b16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crazy Gravity">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -202,12 +210,14 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 <style>
 #rotOv{background:var(--deep);flex-direction:column;gap:20px;z-index:20;text-align:center;padding:24px}
 #rotOv.on{pointer-events:auto}
+#rotOv .rotsub{color:var(--mist);font-size:15px;max-width:300px}
+#rotFs{font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:17px;padding:10px 22px;min-height:48px;background:transparent;border:1px solid rgba(219,230,255,.55);border-radius:4px;color:var(--pale)}
 #rotOv p{margin:0;font-family:"Cinzel",Georgia,serif;font-size:22px;font-weight:700;line-height:1.2}
 .phone{width:54px;height:96px;border:3px solid var(--pale);border-radius:12px;box-shadow:0 0 18px rgba(150,190,255,.5);animation:turn 2.2s ease-in-out infinite}
 @keyframes turn{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
 </style>
 <style>
-#intro{position:fixed;inset:0;z-index:19;background:#070b16;transition:opacity .7s ease;overflow:hidden;cursor:pointer}
+#intro{position:fixed;inset:0;z-index:21;background:#070b16;transition:opacity .7s ease;overflow:hidden;cursor:pointer}
 #intro.gone{opacity:0;pointer-events:none}
 #introCv{position:absolute;inset:0;width:100%;height:100%}
 #intro .ititle{position:absolute;left:0;right:0;top:max(7vh,calc(env(safe-area-inset-top) + 18px));text-align:center;pointer-events:none;padding:0 16px}
@@ -228,11 +238,11 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <div class="ititle"><p class="kick">Un avión de papel contra la gravedad</p><h1>Crazy Gravity</h1><div class="orn"></div></div>
   <div class="iplay"><button id="introPlay">Jugar</button><p class="ihint" id="introHint">Pulsa Enter o haz clic para empezar</p><a href="guia.html" target="_blank" rel="noopener" id="introGuide">Guía del juego</a></div>
 </div>
-<div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p></div>
+<div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js"></script>
-<script src="extras.js"></script>
-<script src="audio.js"></script>
+<script src="levels.js?v=20261221b"></script>
+<script src="extras.js?v=20261221b"></script>
+<script src="audio.js?v=20261221b"></script>
 <script>
 {
 // ====== Configuración ======
@@ -377,6 +387,12 @@ function goFullscreen() {
       el.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
   } catch (e) {}
 }
+
+// Pantalla completa automática: los navegadores solo la permiten tras un toque, así que
+// el primer toque con el móvil en horizontal la activa (y bloquea la orientación donde se puede)
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse' && innerWidth > innerHeight && !document.fullscreenElement && !navigator.standalone && !matchMedia('(display-mode: fullscreen)').matches) goFullscreen();
+}, true);
 
 const input = { key: false, mouseBtn: false, thrustTouches: new Map(), mouse: { x: 0, y: 0, on: false } };
 const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
@@ -1632,6 +1648,8 @@ function frame(now) {
 }
 
 if (isTouch) { $('pwKey').hidden = true; document.body.classList.add('touch'); }
+$('rotFs').hidden = !document.documentElement.requestFullscreen;
+$('rotFs').addEventListener('click', e => { e.stopPropagation(); goFullscreen(); });
 resize();
 loadLevel(Math.min(prog.lv[0] ? prog.unlocked : 0, NL - 1));
 openMenu();
@@ -1697,7 +1715,7 @@ requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
     const k = reduce ? .25 : 1;
     const yaw = 1.85 + Math.sin(t * .42 * k) * .45, pitch = Math.sin(t * .7 * k) * .12 - .12, roll = Math.cos(t * .42 * k) * .42;
     const px = Math.sin(t * .42 * k) * .55, py = Math.sin(t * .84 * k) * .22 - .05;
-    const f = Math.min(iw, ih * 1.5) * .62, cx = iw / 2, cy = ih * .53, zc = 6.2;
+    const f = Math.min(iw * (iw < ih ? 1.6 : 1), ih * 1.5) * .62, cx = iw / 2, cy = ih * .53, zc = 6.2;
     const P3 = {}, P2 = {};
     for (const key in V) {
       const r = rot(V[key], yaw, pitch, roll); r[0] += px; r[1] += py;
