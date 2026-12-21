@@ -340,7 +340,7 @@ let simT = 0, runTime = 0, acc = 0, last = performance.now();
 let shake = 0, flash = 0, puffTimer = 0, endTimer = 0;
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 
-let overlayOpen = true;
+let overlayOpen = true, introOn = true;   // introOn: la portada sigue abierta
 function hideHint() {}
 const musicMode = () => LV && LV.extra ? LV.def.music : 'play';
 
@@ -1634,7 +1634,8 @@ function updateHud() {
 function frame(now) {
   let dt = (now - last) / 1000; last = now;
   if (dt > 0.05) dt = 0.05;
-  const portrait = isTouch && innerHeight > innerWidth;
+  // el aviso de girar solo aparece después de pulsar «Jugar» en la portada
+  const portrait = isTouch && innerHeight > innerWidth && !introOn;
   $('rotOv').classList.toggle('on', portrait);
   if (portrait || overlayOpen) { acc = 0; input.thrustTouches.clear(); joy.id = null; }
   else { acc += dt; while (acc >= STEP) { step(STEP); acc -= STEP; } }
@@ -1768,7 +1769,7 @@ requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
   requestAnimationFrame(iframe);
   function startGame() {
     if (!on) return;
-    on = false; intro.classList.add('gone');
+    on = false; introOn = false; intro.classList.add('gone');
     window.CGAudio && CGAudio.init();
     if (isTouch) goFullscreen();
     setTimeout(() => { intro.hidden = true; const b = document.querySelector('.lv.next') || document.querySelector('.lv:not(:disabled)'); b && b.focus({ preventScroll: true }); }, 750);
