@@ -106,7 +106,26 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .need{font-size:17px}
 .need b{color:var(--ember);font-family:"Cinzel",Georgia,serif;font-size:22px}
 .need.ok b{color:#fff}
-.menu{width:min(780px,95vw);max-height:94vh;overflow:auto;padding:18px 20px}
+.menu{width:min(780px,95vw);max-height:94vh;overflow:auto;padding:16px 20px 18px}
+.mhead{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;gap:8px}
+.mhead h2{margin:0}
+.card .mbtn{margin:0;min-height:44px;min-width:44px;padding:6px 12px;font-size:15px;justify-self:start;text-decoration:none;color:var(--pale);border:1px solid rgba(219,230,255,.4);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-family:"Cinzel",Georgia,serif;font-weight:700}
+.card .mbtn.gear{justify-self:end;font-size:22px;padding:4px 10px;line-height:1}
+.mbtn:hover{background:rgba(219,230,255,.1)}
+.mh{margin:16px 0 0;text-align:left;font-family:"Cinzel",Georgia,serif;font-size:16px;color:var(--mist);letter-spacing:.02em}
+#tutBox{margin-top:12px}
+.card .lv.tut{width:100%;flex-direction:row;align-items:center;gap:14px;min-height:56px;border-color:rgba(219,230,255,.5)}
+.lv.tut b{font-size:19px;white-space:nowrap}
+.lv.tut .ok{margin-left:auto;color:#fff;font-size:14px}
+#menuSet{text-align:left}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;font-size:16px}
+.srow input{width:min(260px,50vw);accent-color:#dbe6ff;height:32px}
+.card .tog{margin:0;min-height:44px;min-width:120px;padding:6px 14px;font-size:15px}
+.card .tog[aria-pressed="false"]{opacity:.6}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px;margin-top:8px;font-size:15px;color:var(--mist)}
+.ctrls b{color:var(--pale)}
+#menuSet a,#menuMain a{color:#cfe0ff}
+.card .back{display:block;margin:18px auto 0}
 .menu .sub{color:var(--mist);font-size:15px;margin-top:8px}
 .lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin-top:12px}
 .card .lv{margin:0;padding:8px 10px;min-height:66px;text-align:left;display:flex;flex-direction:column;gap:1px;font-family:"Alegreya Sans",system-ui,sans-serif;font-size:14px;letter-spacing:0;font-weight:500;position:relative}
@@ -120,7 +139,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .lv.speed .pv{font-size:12px;color:#cff6ff}
 .lv.next{border-color:#fff;box-shadow:0 0 16px rgba(190,220,255,.35)}
 .lv:disabled{opacity:.35;cursor:not-allowed}
-@media (max-height:520px){.menu{padding:10px 14px}.menu h2{font-size:22px}.lvgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:8px}.card .lv{min-height:54px;padding:5px 8px}.menu .sub{margin-top:4px;font-size:14px}}
+@media (max-height:520px){.menu{padding:10px 14px}.menu h2{font-size:22px}.mh{margin-top:10px;font-size:14px}.card .lv.tut{min-height:46px}.lvgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:8px}.card .lv{min-height:54px;padding:5px 8px}.menu .sub{margin-top:4px;font-size:14px}}
 .card .rec{color:#fff;font-weight:700;text-shadow:0 0 12px var(--pale)}
 .card button{margin-top:14px;background:transparent;border:1px solid rgba(219,230,255,.55);border-radius:4px;padding:10px 26px;min-height:48px;font-family:"Cinzel",Georgia,serif;font-size:17px;font-weight:700;letter-spacing:.04em;transition:background .2s}
 .card button:hover{background:rgba(219,230,255,.1)}
@@ -147,9 +166,17 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <div class="btns"><button data-act="retry">Reintentar<span class="key"> (R)</span></button><button data-act="menu">Niveles</button></div>
 </div></div>
 <div class="ov" id="menuOv"><div class="card menu">
-  <h2>Crazy Gravity</h2>
+  <div class="mhead">
+    <a class="mbtn" id="guideLink" href="guia.html" target="_blank" rel="noopener">Guía</a>
+    <h2>Crazy Gravity</h2>
+    <button class="mbtn gear" id="gearBtn" aria-label="Ajustes" title="Ajustes">⚙</button>
+  </div>
+  <div id="menuMain">
   <p class="sub" id="menuSub"></p>
+  <div id="tutBox"></div>
+  <h3 class="mh">Niveles</h3>
   <div class="lvgrid" id="lvGrid"></div>
+  <h3 class="mh">Niveles extra</h3>
   <div class="lvgrid" id="spdGrid"></div>
   <p class="sub" id="menuTot"></p>
   <section id="expSec" hidden>
@@ -158,7 +185,18 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
     <div class="feats" id="feats"></div>
     <div class="lvgrid" id="expGrid"></div>
   </section>
-  <div class="vol"><label>Música <input type="range" id="musicVol" min="0" max="1" step="0.05"></label><label>Efectos <input type="range" id="sfxVol" min="0" max="1" step="0.05"></label></div>
+  </div>
+  <div id="menuSet" hidden>
+    <h3 class="mh">Ajustes</h3>
+    <div class="srow"><span>Sonido</span><button class="tog" id="setMute" aria-pressed="true">Activado</button></div>
+    <label class="srow"><span>Música</span><input type="range" id="musicVol" min="0" max="1" step="0.05"></label>
+    <label class="srow"><span>Efectos</span><input type="range" id="sfxVol" min="0" max="1" step="0.05"></label>
+    <div class="srow" id="fsRow"><span>Pantalla completa</span><button class="tog" id="setFs">Activar</button></div>
+    <h3 class="mh">Controles</h3>
+    <div class="ctrls" id="ctrlTxt"></div>
+    <p class="sub">¿Dudas sobre premios, peligros o puntuación? Consulta la <a href="guia.html" target="_blank" rel="noopener">guía del juego</a>.</p>
+    <button class="back" id="setBack">← Volver a los niveles</button>
+  </div>
 </div></div>
 
 <style>
@@ -383,7 +421,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); input.key = true; hideHint(); if (!e.repeat) doubleTap('key'); }
   else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') tryDash();
   else if (e.code === 'KeyR' && !menuOpen()) { if (canPlay(LI)) reset(); else openMenu(); }
-  else if (e.code === 'Escape' || e.code === 'KeyM') { if (menuOpen()) closeMenu(); else openMenu(); }
+  else if (e.code === 'Escape' || e.code === 'KeyM') { if (menuOpen() && !$('menuSet').hidden) showSettings(false); else if (menuOpen()) closeMenu(); else openMenu(); }
   else if (e.code === 'Enter' && !menuOpen()) {
     if (P.state === 'won') { if (P.passed && LI < NL - 1) loadLevel(LI + 1); else reset(); }
     else if (P.state === 'broken') { if (canPlay(LI)) reset(); else openMenu(); }
@@ -410,7 +448,7 @@ $('menuBtn').addEventListener('click', e => { e.currentTarget.blur(); openMenu()
 // El navegador solo deja sonar el audio tras un gesto del jugador
 for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, () => { window.CGAudio && CGAudio.init(); }, true);
 function syncSoundBtn() { const off = !window.CGAudio || CGAudio.prefs.muted; $('soundBtn').classList.toggle('off', off); $('soundBtn').setAttribute('aria-label', off ? 'Activar sonido' : 'Silenciar sonido'); }
-$('soundBtn').addEventListener('click', e => { e.currentTarget.blur(); if (window.CGAudio) { CGAudio.init(); CGAudio.toggleMute(); } syncSoundBtn(); });
+$('soundBtn').addEventListener('click', e => { e.currentTarget.blur(); if (window.CGAudio) { CGAudio.init(); CGAudio.toggleMute(); } syncSoundBtn(); syncSettings(); });
 $('musicVol').addEventListener('input', e => window.CGAudio && CGAudio.set('music', +e.target.value));
 $('sfxVol').addEventListener('input', e => { if (window.CGAudio) { CGAudio.set('sfx', +e.target.value); CGAudio.click(); } });
 syncSoundBtn();
@@ -420,12 +458,16 @@ const menuOpen = () => $('menuOv').classList.contains('on');
 function openMenu() {
   const nextLv = prog.lv[0] ? Math.min(prog.unlocked, NL - 1) : 0;
   let cranes = 0, cranesMax = 0;
+  const tdone = !!prog.lv[0];
+  $('tutBox').innerHTML = '<button class="lv tut' + (tdone ? '' : ' next') + '" data-act="play" data-lv="0"><b>Tutorial</b><small>Aprende los controles, los premios y los peligros en un recorrido seguro</small>'
+    + '<span class="ok">' + (tdone ? '✓ Completado' : 'Empieza aquí') + '</span></button>';
   $('lvGrid').innerHTML = LEVELS.slice(0, NL).map((L, i) => {
+    if (i === 0) return '';
     const rec = prog.lv[i], locked = !PREVIEW && i > prog.unlocked;
     const rc = L.pickups.filter(p => p.t === 'relic').length; cranesMax += rc; cranes += rec ? rec.relics || 0 : 0;
     const name = String(L.name).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
     return '<button class="lv' + (i === nextLv && !rec ? ' next' : '') + '" data-act="play" data-lv="' + i + '"' + (locked ? ' disabled' : '') + '>'
-      + '<b>' + (i === 0 ? 'Tutorial' : i) + '</b><small>' + (locked ? 'Bloqueado' : i === 0 ? 'Controles y premios' : name) + '</small>'
+      + '<b>' + i + '</b><small>' + (locked ? 'Bloqueado' : name) + '</small>'
       + (L.teaser && !locked ? '<span class="tz">adelanto</span>' : '')
       + (rec && i > 0 ? '<span class="rk">' + rec.rank + '</span><span class="cr">' + '✦'.repeat(rec.relics || 0) + '</span>' : '')
       + '</button>';
@@ -439,7 +481,8 @@ function openMenu() {
       + (PREVIEW && L <= 0 ? '<br><span class="pv">Versión de prueba: abierto</span>' : '') + '</small></button>';
   }).join('');
   const done = Object.keys(prog.lv).filter(k => +k > 0 && +k < NL).length;
-  $('menuSub').textContent = !prog.lv[0] && prog.unlocked <= 1 ? 'Empieza por el tutorial para aprender los controles.' : 'Supera la puntuación mínima de cada nivel para desbloquear el siguiente.';
+  $('menuSub').textContent = !prog.lv[0] ? 'Si es tu primera vez, empieza por el tutorial.' : 'Supera la puntuación mínima de cada nivel para abrir el siguiente. Una racha de ' + STREAK_NEED + ' con rango A o S abre un nivel extra.';
+  showSettings(false);
   $('menuTot').textContent = 'Niveles superados: ' + done + ' de ' + (NL - 1) + ' · Grullas: ' + cranes + ' de ' + cranesMax
     + (EXTRAS.length ? ' · Racha: ' + (prog.streak || 0) + '/' + STREAK_NEED + ' (próximo extra: ' + EXTRAS[(prog.extraNext || 0) % EXTRAS.length].name + ')' : '');
   // Expansión: se muestra a partir del nivel 10
@@ -459,10 +502,37 @@ function openMenu() {
   }
   $('menuOv').classList.add('on'); overlayOpen = true;
   window.CGAudio && CGAudio.setMode('menu');
-  $('musicVol').value = window.CGAudio ? CGAudio.prefs.music : 0; $('sfxVol').value = window.CGAudio ? CGAudio.prefs.sfx : 0;
+  syncSettings();
   $('winOv').classList.remove('on'); $('loseOv').classList.remove('on');
   setTimeout(() => { const b = document.querySelector('.lv.next') || document.querySelector('.lv:not(:disabled)'); b && b.focus({ preventScroll: true }); }, 50);
 }
+// ====== Ajustes ======
+function syncSettings() {
+  const A = window.CGAudio, on = !!A && !A.prefs.muted;
+  $('musicVol').value = A ? A.prefs.music : 0; $('sfxVol').value = A ? A.prefs.sfx : 0;
+  $('setMute').textContent = on ? 'Activado' : 'Silenciado'; $('setMute').setAttribute('aria-pressed', on);
+  const fsOk = !!document.documentElement.requestFullscreen && document.fullscreenEnabled !== false;
+  $('fsRow').hidden = !fsOk;
+  $('setFs').textContent = document.fullscreenElement ? 'Salir' : 'Activar';
+  $('ctrlTxt').innerHTML = isTouch
+    ? '<div><b>Primer dedo</b>: joystick para orientar</div><div><b>Segundo dedo</b> mantenido: propulsor</div><div><b>Doble toque</b> o botón <b>»</b>: Impulso</div><div>Juega con el móvil <b>en horizontal</b></div>'
+    : '<div><b>Ratón</b>: orientar el avión</div><div><b>Espacio</b> mantenido: propulsor</div><div><b>Doble Espacio</b> o <b>Mayús</b>: Impulso</div><div><b>R</b> reiniciar · <b>Esc</b> menú</div>';
+}
+function showSettings(on) {
+  $('menuSet').hidden = !on; $('menuMain').hidden = on;
+  $('gearBtn').setAttribute('aria-expanded', on);
+  if (on) { syncSettings(); setTimeout(() => $('setBack').focus({ preventScroll: true }), 30); }
+}
+$('gearBtn').addEventListener('click', () => showSettings($('menuMain').hidden === false));
+$('setBack').addEventListener('click', () => showSettings(false));
+$('setMute').addEventListener('click', () => { if (window.CGAudio) { CGAudio.init(); CGAudio.toggleMute(); } syncSettings(); syncSoundBtn(); });
+$('setFs').addEventListener('click', () => {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else goFullscreen();
+  } catch (e) {}
+  setTimeout(syncSettings, 300);
+});
+
 function closeMenu() {
   $('menuOv').classList.remove('on'); overlayOpen = false;
   window.CGAudio && CGAudio.setMode(musicMode());
