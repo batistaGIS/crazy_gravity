@@ -372,9 +372,9 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261222o"></script>
-<script src="extras.js?v=20261222o"></script>
-<script src="audio.js?v=20261222o"></script>
+<script src="levels.js?v=20261222p"></script>
+<script src="extras.js?v=20261222p"></script>
+<script src="audio.js?v=20261222p"></script>
 <script>
 {
 // ====== Configuración ======
@@ -1454,6 +1454,7 @@ function clearCardSeq() {
 }
 // ====== Compartir la marca como imagen ======
 const SHARE_URL = 'https://batistagis.github.io/papiro/';
+const SHARE_SHORT = 'batistagis.github.io/papiro';   // la dirección que se ve en la imagen (cámbiala aquí si hay una más corta)
 let winShot = null, shareInfo = null, shareUrl = null, shareBlobP = null;
 // La imagen se prepara en cuanto aparece la tarjeta: así, al pulsar Compartir, el móvil la envía al instante
 function fetchPosition(i) {
@@ -1517,7 +1518,13 @@ async function makeShareImage(i) {
     g.beginPath(); g.roundRect ? g.roundRect(S / 2 - w / 2, 935, w, 62, 31) : g.rect(S / 2 - w / 2, 935, w, 62); g.fill(); g.stroke();
     g.fillStyle = '#f2f6ff'; g.shadowColor = 'rgba(150,190,255,.7)'; g.shadowBlur = 12; g.fillText(line, S / 2, 979); g.shadowBlur = 0;
   }
-  g.fillStyle = '#8fa6cf'; g.font = '500 30px ' + SAN; g.fillText('¿Me superas? Juega gratis en el navegador', S / 2, 1046);
+  // pie: reto y dirección del juego
+  const a = '¿Me superas? Juega gratis en ', fa = '500 31px ' + SAN, fb = '700 33px ' + SAN;
+  g.font = fa; const wa = g.measureText(a).width; g.font = fb; const wb = g.measureText(SHARE_SHORT).width;
+  const x0 = S / 2 - (wa + wb) / 2; g.textAlign = 'left';
+  g.font = fa; g.fillStyle = '#9fb3da'; g.fillText(a, x0, 1046);
+  g.font = fb; g.fillStyle = '#f2f6ff'; g.shadowColor = 'rgba(150,190,255,.7)'; g.shadowBlur = 10; g.fillText(SHARE_SHORT, x0 + wa, 1046); g.shadowBlur = 0;
+  g.textAlign = 'center';
   return new Promise(res => c.toBlob(b => res(b), 'image/png'));
 }
 async function shareResult(btn) {
