@@ -147,6 +147,36 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .sdesc{display:block;color:var(--mist);font-size:13px}
 .card .fbopen{display:block;margin:14px auto 0;font-size:15px}
 #fbOv{z-index:15}
+#lbOv{z-index:15}
+#lbOv,#fbOv{background:rgba(4,7,14,.9)}
+.card .lbrow .lnk{margin:0;min-height:32px;padding:2px 6px}
+.lbrow > span:first-child{text-align:center}
+#lbOv .card{width:min(640px,94vw);max-height:96vh;overflow:auto}
+.lbsel{max-width:320px;margin:10px auto 0}
+.lbcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 22px;text-align:left}
+.lblist{list-style:none;margin:6px 0 0;padding:0;font-size:15px}
+.lblist li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:4px 6px;border-bottom:1px solid rgba(219,230,255,.1)}
+.lblist li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lblist li .p{color:var(--mist);font-variant-numeric:tabular-nums}
+.lblist li .v{font-weight:700;font-variant-numeric:tabular-nums}
+.lblist li .v small{color:var(--mist);font-weight:500;margin-left:6px}
+.lblist li.top .p{color:#fff;font-family:"Cinzel",Georgia,serif;font-weight:700}
+.lblist li.mine{background:rgba(219,230,255,.12);border-radius:3px}
+.lblist li.gap{border:0;color:var(--mist);display:block;text-align:center;padding:0}
+.lblist .empty{color:var(--mist);border:0;display:block}
+.lbnote{font-size:13px!important}
+.mfoot{margin-top:12px}
+.lbrow{margin-top:10px;padding:8px 10px;border:1px solid rgba(219,230,255,.22);border-radius:4px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center}
+.lbrow .lbl{color:var(--mist)}
+.lbrow .lbin{display:flex;gap:6px}
+.lbrow input{width:150px;font:16px "Alegreya Sans",system-ui,sans-serif;color:var(--pale);background:rgba(4,7,14,.6);border:1px solid rgba(219,230,255,.4);border-radius:4px;padding:6px 8px;min-height:40px}
+.card .lbrow button{margin:0;min-height:40px;padding:6px 14px;font-size:14px}
+.lbrow .lbmsg{flex-basis:100%;text-align:center;color:#ffc08a;font-size:13px}
+.lbrow .lbmsg:empty{display:none}
+.card .lnk{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding:4px 8px;min-height:36px}
+#winOv .card.seq #lbRow:not(.in){opacity:0;transform:translateY(6px);pointer-events:none}
+#lbRow{transition:opacity .28s,transform .28s}
+@media (max-height:520px){.lbrow{margin-top:6px;padding:4px 8px;font-size:13px;gap:2px 8px}#lbOv .card{padding:10px 18px}#lbOv h2{font-size:22px}.lblist li{padding:2px 6px}.card .lbrow button,.lbrow input{min-height:36px}}
 #fbOv .card{width:min(460px,94vw);max-height:96vh;overflow:auto;text-align:left}
 #fbOv h2{text-align:center}
 .stars{display:flex;justify-content:center;gap:6px;margin-top:8px}
@@ -196,6 +226,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
     <div class="rows" id="winRows"></div>
   </div>
   <p id="winBest"></p>
+  <div class="lbrow" id="lbRow" hidden></div>
   <div class="btns" id="winBtns"></div>
 </div></div>
     <div class="rows" id="winRows"></div>
@@ -208,8 +239,18 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <p>Un choque demasiado fuerte o un roce con las espinas de brillo ámbar. Busca otra trayectoria.</p>
   <div class="btns"><button data-act="retry">Reintentar<span class="key"> (R)</span></button><button data-act="menu">Niveles</button></div>
 </div></div>
+<div class="ov" id="lbOv"><div class="card" role="dialog" aria-labelledby="lbTitle">
+  <h2 id="lbTitle">Clasificación mundial</h2>
+  <label class="fbl lbsel">Nivel<select id="lbLevel"></select></label>
+  <div class="lbcols">
+    <section><h3 class="mh">Mejor puntuación</h3><ol class="lblist" id="lbScore"></ol></section>
+    <section id="lbTimeSec"><h3 class="mh">Mejor tiempo</h3><ol class="lblist" id="lbTime"></ol></section>
+  </div>
+  <p class="sub lbnote">Aparecen quienes publican su marca al terminar un nivel. Tu mejor marca está resaltada.</p>
+  <div class="btns"><button id="lbClose">Volver</button></div>
+</div></div>
 <div class="ov" id="fbOv"><div class="card" role="dialog" aria-labelledby="fbTitle">
-  <h2 id="fbTitle">Tu opinión</h2>
+  <h2 id="fbTitle">Ayúdanos a mejorar el juego</h2>
   <div id="fbForm">
     <p class="sub">¿Qué te está pareciendo Papiro?</p>
     <div class="stars" id="fbStars" role="radiogroup" aria-label="Valoración">
@@ -245,7 +286,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <h3 class="mh">Niveles extra</h3>
   <div class="lvgrid" id="spdGrid"></div>
   <p class="sub" id="menuTot"></p>
-  <button class="fbopen" data-fb>✉ Danos tu opinión</button>
+  <div class="btns mfoot"><button data-lb>🏆 Clasificación mundial</button><button data-fb>✉ Ayúdanos a mejorar</button></div>
   <section id="expSec" hidden>
     <h3>Expansión «La tormenta»</h3>
     <p class="sub">Próximamente, como expansión de pago: nuevos niveles donde el clima y la maquinaria de la montaña cambian las reglas del vuelo. Algunas novedades ya asoman en los niveles 10 a 16.</p>
@@ -263,7 +304,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
     <h3 class="mh">Controles</h3>
     <div class="ctrls" id="ctrlTxt"></div>
     <p class="sub">¿Dudas sobre premios, peligros o puntuación? Consulta la <a href="guia.html" target="_blank" rel="noopener">guía del juego</a>.</p>
-    <div class="btns"><button class="fbopen" data-fb>✉ Danos tu opinión</button></div>
+    <div class="btns"><button data-fb>✉ Ayúdanos a mejorar</button></div>
     <button class="back" id="setBack">← Volver a los niveles</button>
   </div>
 </div></div>
@@ -301,9 +342,9 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261222b"></script>
-<script src="extras.js?v=20261222b"></script>
-<script src="audio.js?v=20261222b"></script>
+<script src="levels.js?v=20261222c"></script>
+<script src="extras.js?v=20261222c"></script>
+<script src="audio.js?v=20261222c"></script>
 <script>
 {
 // ====== Configuración ======
@@ -437,6 +478,85 @@ function logRun(outcome, extra) {
   }, extra || {});
   sbInsert('runs', row).catch(() => {});
 }
+// ====== Clasificación mundial ======
+function pubMap() { try { return JSON.parse(lsGet('papiro_pub') || '{}'); } catch (e) { return {}; } }
+function sbRpc(fn, args) {
+  return fetch(SB_URL + 'rpc/' + fn, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) })
+    .then(r => r.json().catch(() => ({})).then(j => { if (!r.ok) throw new Error((j && j.message) || 'HTTP ' + r.status); return j; }));
+}
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const NAME_RE = /^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñÇç _.\-]{2,16}$/;
+const NAME_ERR = { nombre_no_permitido: 'Ese nombre no está permitido. Prueba con otro.', nombre_caracteres: 'Usa solo letras, números, espacios y _ . -',
+  nombre_largo: 'El nombre debe tener entre 2 y 16 caracteres.' };
+let lbCur = null;
+function setupLbRow(ok, score, time, rank) {
+  const row = $('lbRow');
+  if (!LV || LV.tutorial || LI < 1) { row.hidden = true; lbCur = null; return; }
+  row.hidden = false;
+  lbCur = ok ? { level: LI, score: Math.max(0, Math.round(score)), time: time == null ? null : Math.round(time * 100) / 100, rank } : null;
+  const pub = pubMap()[LI];
+  const better = lbCur && (!pub || pub.s == null || lbCur.score > pub.s || (lbCur.time != null && (pub.t == null || lbCur.time < pub.t)));
+  if (!better) { row.innerHTML = '<button class="lnk" data-lb>🏆 Ver la clasificación mundial</button>'; return; }
+  row.innerHTML = '<span class="lbl">' + (pub ? '¡Has mejorado tu marca! Publícala' : 'Publica tu marca') + ' en la clasificación mundial:</span>'
+    + '<span class="lbin"><input id="lbName" maxlength="16" autocomplete="nickname" enterkeyhint="send" placeholder="Tu nombre" aria-label="Tu nombre en la clasificación" value="' + esc(lsGet('papiro_name') || '') + '">'
+    + '<button id="lbPub">Publicar</button></span><span class="lbmsg" id="lbMsg"></span>';
+}
+function publishScore() {
+  if (!lbCur) return;
+  const inp = $('lbName'), msg = $('lbMsg'), btn = $('lbPub');
+  const name = inp.value.trim().replace(/\s+/g, ' ');
+  if (!NAME_RE.test(name)) { msg.textContent = name.length < 2 || name.length > 16 ? NAME_ERR.nombre_largo : NAME_ERR.nombre_caracteres; inp.focus(); return; }
+  btn.disabled = true; btn.textContent = 'Publicando…'; msg.textContent = '';
+  const c = lbCur;
+  sbRpc('submit_score', { p_player: playerId(), p_name: name, p_level: c.level, p_score: c.score, p_time: c.time, p_rank: c.rank, p_version: GAME_VERSION })
+    .then(j => {
+      lsSet('papiro_name', j.name || name);
+      const m = pubMap(); m[c.level] = { s: j.score, t: j.time }; lsSet('papiro_pub', JSON.stringify(m));
+      if (lbCur !== c) return;
+      $('lbRow').innerHTML = '<span>Publicado como <b>' + esc(j.name || name) + '</b> · puesto <b>' + j.score_pos + '</b> de ' + j.total + ' en puntos'
+        + (j.time_pos ? ' · <b>' + j.time_pos + 'º</b> en tiempo' : '') + '</span><button class="lnk" data-lb>Ver clasificación</button>';
+    })
+    .catch(e => {
+      if (lbCur !== c) return;
+      btn.disabled = false; btn.textContent = 'Publicar';
+      msg.textContent = NAME_ERR[e.message] || 'No se ha podido publicar. Comprueba tu conexión e inténtalo de nuevo.';
+    });
+}
+document.addEventListener('click', e => { if (e.target.closest('#lbPub')) publishScore(); });
+document.addEventListener('keydown', e => { if (e.target && e.target.id === 'lbName' && e.key === 'Enter') { e.preventDefault(); publishScore(); } });
+
+function lbItem(r, kind) {
+  const v = kind === 'time' ? fmt(r.time_s) : num(r.score) + (r.rank ? '<small>' + esc(r.rank) + '</small>' : '');
+  return '<li class="' + (r.mine ? 'mine ' : '') + (r.pos <= 3 ? 'top' : '') + '"><span class="p">' + r.pos + '</span><span class="n">' + esc(r.name) + '</span><span class="v">' + v + '</span></li>';
+}
+function lbRender(el, rows, kind) {
+  if (!rows.length) { el.innerHTML = '<li class="empty">Todavía no hay marcas. ¡Sé el primero!</li>'; return; }
+  let h = '', prev = 0;
+  for (const r of rows) { if (r.pos > prev + 1) h += '<li class="gap">…</li>'; h += lbItem(r, kind); prev = r.pos; }
+  el.innerHTML = h;
+}
+let lbReq = 0;
+function loadLeaderboard() {
+  const lv = +$('lbLevel').value, me = ++lbReq, endless = !!(LEVELS[lv] && LEVELS[lv].endless);
+  $('lbTimeSec').hidden = endless;
+  for (const id of ['lbScore', 'lbTime']) $(id).innerHTML = '<li class="empty">Cargando…</li>';
+  const kinds = endless ? ['score'] : ['score', 'time'];
+  kinds.forEach(k => sbRpc('get_leaderboard', { p_level: lv, p_kind: k, p_player: playerId(), p_limit: 10 })
+    .then(rows => { if (me === lbReq) lbRender($(k === 'time' ? 'lbTime' : 'lbScore'), rows || [], k); })
+    .catch(() => { if (me === lbReq) $(k === 'time' ? 'lbTime' : 'lbScore').innerHTML = '<li class="empty">No se ha podido cargar. Comprueba tu conexión.</li>'; }));
+}
+function openLeaderboard(lv) {
+  const sel = $('lbLevel');
+  sel.innerHTML = LEVELS.map((l, i) => i ? '<option value="' + i + '">' + (l.endless ? 'Extra · ' + esc(l.name) : 'Nivel ' + i + ' · ' + esc(l.name)) + '</option>' : '').join('');
+  sel.value = String(lv >= 1 ? lv : 1);
+  $('lbOv').classList.add('on'); loadLeaderboard();
+  setTimeout(() => sel.focus({ preventScroll: true }), 60);
+}
+function closeLeaderboard() { $('lbOv').classList.remove('on'); }
+$('lbLevel').addEventListener('change', loadLeaderboard);
+$('lbClose').addEventListener('click', closeLeaderboard);
+document.addEventListener('click', e => { if (e.target.closest('[data-lb]')) openLeaderboard(LI); });
+
 function abandonRun() { if (P && P.state === 'flying' && runTime > 1) logRun('abandon'); }
 addEventListener('pagehide', abandonRun);
 const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -565,6 +685,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
   if (e.target && e.target.closest && e.target.closest('input,textarea,select')) return;
   if ($('fbOv').classList.contains('on')) { if (e.code === 'Escape') closeFeedback(); return; }
+  if ($('lbOv').classList.contains('on')) { if (e.code === 'Escape') closeLeaderboard(); return; }
   if (e.code === 'Space') { e.preventDefault(); input.key = true; hideHint(); if (!e.repeat) doubleTap('key'); }
   else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') tryDash();
   else if (e.code === 'KeyR' && !menuOpen()) { if (canPlay(LI)) reset(); else openMenu(); }
@@ -1040,6 +1161,7 @@ function endRun() {
   const msg = [isRec && prev ? '<span class="rec">¡Nuevo récord!</span>' : prev ? 'Récord: ' + num(prev.score) + ' pts · ' + num(prev.dist || 0) + ' m' : ''];
   msg.push(PREVIEW ? 'Versión de prueba: vidas ilimitadas' : L > 0 ? (L === 1 ? 'Te queda 1 vida' : 'Te quedan ' + L + ' vidas') : 'Sin vidas: encadena otra racha de ' + STREAK_NEED + ' para volver');
   $('winBest').innerHTML = msg.filter(Boolean).join(' · ');
+  setupLbRow(true, total, null, rank);
   $('winBtns').innerHTML = again
     ? '<button data-act="retry">Otra vida<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>'
     : '<button data-act="menu">Seguir con los niveles</button>';
@@ -1118,6 +1240,7 @@ function win() {
   if (unlockedNow >= 0) msg.unshift('<span class="rec">¡Racha de ' + STREAK_NEED + '! Nivel extra «' + LEVELS[unlockedNow].name + '» con ' + EXTRA_LIVES + ' vidas.</span>');
   else if (!LV.tutorial && prog.streak) msg.unshift('Racha: ' + prog.streak + ' de ' + STREAK_NEED + ' con rango A o S');
   $('winBest').innerHTML = msg.join(' · ');
+  setupLbRow(pass && !LV.tutorial, total, t, rank);
   $('winBtns').innerHTML = (unlockedNow >= 0 ? '<button data-act="play" data-lv="' + unlockedNow + '">» Jugar ' + LEVELS[unlockedNow].name + '</button>' : '')
     + (pass && !last
     ? '<button data-act="next">' + (LV.tutorial ? 'Empezar nivel 1' : 'Siguiente nivel') + '<span class="key"> (Enter)</span></button><button data-act="retry">Repetir<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>'
@@ -1242,7 +1365,7 @@ function startCardSeq() {
     rk.classList.add('stamp');
     if (!inst) { if (winFx && winFx.pass) { window.CGAudio && CGAudio.pickup(winFx.rank === 'S' ? 'relic' : 'heal'); } else window.CGAudio && CGAudio.hit(160); }
   } });
-  ev.push({ at: at += 420, fn: () => { $('winNeed').classList.add('in'); $('winBest').classList.add('in'); } });
+  ev.push({ at: at += 420, fn: () => { $('winNeed').classList.add('in'); $('winBest').classList.add('in'); $('lbRow').classList.add('in'); } });
   ev.push({ at: at += 280, fn: () => { $('winBtns').classList.add('in'); } });
   const me = { ev, t0: performance.now(), i: 0, done: false };
   seq = me;
@@ -1264,7 +1387,7 @@ function endSeq() {
 function clearCardSeq() {
   seq = null;
   $('winOv').querySelector('.card').classList.remove('seq');
-  for (const id of ['winNeed', 'winBest', 'winBtns']) $(id).classList.remove('in');
+  for (const id of ['winNeed', 'winBest', 'winBtns', 'lbRow']) $(id).classList.remove('in');
 }
 // Salta la escena: primero el vuelo, luego la cuenta de puntos
 function skipWin() {
