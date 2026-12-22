@@ -429,8 +429,8 @@ def tutorial():
             {'x': 4200, 'y': 250, 'd': 'Impulso: pulsa dos veces ESPACIO\n(o Mayús) para embestir.\nPruébalo ahora.',
              't': 'Impulso: toca dos veces con el\ndedo propulsor o pulsa el botón ».\nPruébalo ahora.'},
             {'x': 5100, 'y': 250, 'd': 'Grulla de papel: +1.000 puntos.\nSuelen estar en sitios peligrosos.', 't': 'Grulla de papel: +1.000 puntos.\nSuelen estar en sitios peligrosos.'},
-            {'x': 5560, 'y': 200, 'd': 'Cada nivel pide una puntuación mínima.\nSuman el tiempo, los premios, las grullas\ny la vida con la que llegues.',
-             't': 'Cada nivel pide una puntuación mínima.\nSuman el tiempo, los premios, las grullas\ny la vida con la que llegues.'},
+            {'x': 5560, 'y': 200, 'd': 'Cada nivel pide una puntuación mínima.\nSuman el tiempo, los premios, las grullas\ny la vida con la que llegues.\nAquí la gravedad es suave: en los niveles tira más.',
+             't': 'Cada nivel pide una puntuación mínima.\nSuman el tiempo, los premios, las grullas\ny la vida con la que llegues.\nAquí la gravedad es suave: en los niveles tira más.'},
         ],
     })
     lv['par'] = 60; lv['min'] = 0; lv['tutorial'] = 1

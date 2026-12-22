@@ -359,14 +359,20 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261222h"></script>
-<script src="extras.js?v=20261222h"></script>
-<script src="audio.js?v=20261222h"></script>
+<script src="levels.js?v=20261222i"></script>
+<script src="extras.js?v=20261222i"></script>
+<script src="audio.js?v=20261222i"></script>
 <script>
 {
 // ====== Configuración ======
 const WORLD_H = 900, GROUND_Y = 860;
 const G = 620;            // gravedad (u/s²)
+// En el tutorial la gravedad es más suave: empieza al 55 % y sube poco a poco hasta el 90 % al llegar a la meta,
+// para que el salto al nivel 1 no se note de golpe.
+function gravMul() {
+  if (!LV || !LV.tutorial || !FINISH) return 1;
+  return .55 + .35 * clamp((P.x - START.x) / Math.max(1, FINISH.x - START.x), 0, 1);
+}
 const THRUST = 1350;      // aceleración del propulsor
 const MAX_SPEED = 640;    // velocidad máxima
 const DRAG = 0.28;        // resistencia a lo largo del avión
@@ -946,7 +952,7 @@ function step(dt) {
   steer(dt);
   const hx = Math.cos(P.a), hy = Math.sin(P.a);
   if (thrusting()) { P.vx += hx * thrustL * dt; P.vy += hy * thrustL * dt; }
-  P.vy += G * dt;
+  P.vy += G * gravMul() * dt;
   applyZones(dt);
   // Descomposición: a lo largo del avión / perpendicular (planeo)
   let par = P.vx * hx + P.vy * hy, perp = -P.vx * hy + P.vy * hx;
