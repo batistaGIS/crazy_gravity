@@ -142,6 +142,25 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .lv.tut b{font-size:19px;white-space:nowrap}
 .lv.tut .ok{margin-left:auto;color:#fff;font-size:14px}
 #menuSet{text-align:left}
+#statsAsk{margin-top:12px;padding:12px 14px;border:1px solid rgba(219,230,255,.35);border-radius:4px;background:rgba(219,230,255,.05);text-align:left;font-size:15px}
+#statsAsk p{margin:0}#statsAsk .btns{justify-content:flex-start;margin-top:4px}
+.sdesc{display:block;color:var(--mist);font-size:13px}
+.card .fbopen{display:block;margin:14px auto 0;font-size:15px}
+#fbOv{z-index:15}
+#fbOv .card{width:min(460px,94vw);max-height:96vh;overflow:auto;text-align:left}
+#fbOv h2{text-align:center}
+.stars{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.card .stars button{margin:0;min-width:48px;min-height:48px;padding:0;font-size:28px;line-height:1;border-color:transparent;background:transparent;color:rgba(219,230,255,.3)}
+.card .stars button:hover,.card .stars button:focus{background:transparent}
+.card .stars button:focus-visible{outline:2px solid rgba(219,230,255,.7);outline-offset:2px}
+.card .stars button.on{color:#f2f6ff;text-shadow:0 0 12px rgba(190,220,255,.8)}
+.fbl{display:block;margin-top:12px;font-size:15px;color:var(--mist)}
+.fbl select,.fbl textarea{display:block;width:100%;margin-top:4px;font:16px "Alegreya Sans",system-ui,sans-serif;color:var(--pale);background:rgba(4,7,14,.6);border:1px solid rgba(219,230,255,.35);border-radius:4px;padding:8px 10px}
+.fbl textarea{resize:vertical;min-height:90px}
+.fbnote{font-size:13px;color:var(--mist);margin-top:6px}
+.fberr{color:#ffc08a;font-size:14px}
+#fbDone{text-align:center}
+@media (max-height:520px){#fbOv .card{padding:12px 18px}.fbl textarea{min-height:60px}.stars button{min-height:40px}}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;font-size:16px}
 .srow input{width:min(260px,50vw);accent-color:#dbe6ff;height:32px}
 .card .tog{margin:0;min-height:44px;min-width:120px;padding:6px 14px;font-size:15px}
@@ -189,6 +208,25 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <p>Un choque demasiado fuerte o un roce con las espinas de brillo ámbar. Busca otra trayectoria.</p>
   <div class="btns"><button data-act="retry">Reintentar<span class="key"> (R)</span></button><button data-act="menu">Niveles</button></div>
 </div></div>
+<div class="ov" id="fbOv"><div class="card" role="dialog" aria-labelledby="fbTitle">
+  <h2 id="fbTitle">Tu opinión</h2>
+  <div id="fbForm">
+    <p class="sub">¿Qué te está pareciendo Papiro?</p>
+    <div class="stars" id="fbStars" role="radiogroup" aria-label="Valoración">
+      <button data-r="1" aria-label="1 de 5">★</button><button data-r="2" aria-label="2 de 5">★</button><button data-r="3" aria-label="3 de 5">★</button><button data-r="4" aria-label="4 de 5">★</button><button data-r="5" aria-label="5 de 5">★</button>
+    </div>
+    <label class="fbl">¿Sobre qué parte?<select id="fbLevel"></select></label>
+    <label class="fbl">Cuéntanos (qué te gusta, qué te frustra, dónde te atascas…)<textarea id="fbMsg" maxlength="1500" rows="4" placeholder="Escribe aquí…"></textarea></label>
+    <p class="fbnote">Es anónimo: no pongas tu nombre ni datos personales.</p>
+    <p class="fberr" id="fbErr" hidden></p>
+    <div class="btns"><button id="fbSend">Enviar</button><button id="fbCancel">Cancelar</button></div>
+  </div>
+  <div id="fbDone" hidden>
+    <p class="big">¡Gracias!</p>
+    <p class="sub">Tu opinión nos ayuda a mejorar el juego.</p>
+    <div class="btns"><button id="fbClose">Volver</button></div>
+  </div>
+</div></div>
 <div class="ov" id="menuOv"><div class="card menu">
   <div class="mhead">
     <a class="mbtn" id="guideLink" href="guia.html" target="_blank" rel="noopener">Guía</a>
@@ -196,6 +234,10 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
     <div class="mright"><button class="mbtn gear" id="gearBtn" aria-label="Ajustes" title="Ajustes">⚙</button><button class="mbtn" id="exitBtn" title="Salir a la portada">Salir</button></div>
   </div>
   <div id="menuMain">
+  <div id="statsAsk" hidden>
+    <p><b>¿Nos ayudas a mejorar Papiro?</b> Con tu permiso, el juego enviará datos anónimos de tus partidas: nivel, tiempo, puntos y dónde te estrellas. Nada personal: ni nombre, ni correo, ni ubicación.</p>
+    <div class="btns"><button data-stats="yes">Sí, ayudar</button><button data-stats="no">No, gracias</button></div>
+  </div>
   <p class="sub" id="menuSub"></p>
   <div id="tutBox"></div>
   <h3 class="mh">Niveles</h3>
@@ -203,6 +245,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <h3 class="mh">Niveles extra</h3>
   <div class="lvgrid" id="spdGrid"></div>
   <p class="sub" id="menuTot"></p>
+  <button class="fbopen" data-fb>✉ Danos tu opinión</button>
   <section id="expSec" hidden>
     <h3>Expansión «La tormenta»</h3>
     <p class="sub">Próximamente, como expansión de pago: nuevos niveles donde el clima y la maquinaria de la montaña cambian las reglas del vuelo. Algunas novedades ya asoman en los niveles 10 a 16.</p>
@@ -216,9 +259,11 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
     <label class="srow"><span>Música</span><input type="range" id="musicVol" min="0" max="1" step="0.05"></label>
     <label class="srow"><span>Efectos</span><input type="range" id="sfxVol" min="0" max="1" step="0.05"></label>
     <div class="srow" id="fsRow"><span>Pantalla completa</span><button class="tog" id="setFs">Activar</button></div>
+    <div class="srow"><span>Estadísticas anónimas<small class="sdesc">Nivel, tiempo, puntos y dónde te estrellas. Nada personal.</small></span><button class="tog" id="setStats" aria-pressed="false">Desactivadas</button></div>
     <h3 class="mh">Controles</h3>
     <div class="ctrls" id="ctrlTxt"></div>
     <p class="sub">¿Dudas sobre premios, peligros o puntuación? Consulta la <a href="guia.html" target="_blank" rel="noopener">guía del juego</a>.</p>
+    <div class="btns"><button class="fbopen" data-fb>✉ Danos tu opinión</button></div>
     <button class="back" id="setBack">← Volver a los niveles</button>
   </div>
 </div></div>
@@ -256,9 +301,9 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261222a"></script>
-<script src="extras.js?v=20261222a"></script>
-<script src="audio.js?v=20261222a"></script>
+<script src="levels.js?v=20261222b"></script>
+<script src="extras.js?v=20261222b"></script>
+<script src="audio.js?v=20261222b"></script>
 <script>
 {
 // ====== Configuración ======
@@ -353,6 +398,47 @@ let dpr = 1, vw = 0, vh = 0, scale = 1;
 const cam = { x: 165, y: 684 };
 let P, particles = [], shards = [], trail = [];
 let winFx = null, confetti = [], cranes = [], seq = null;
+
+// ====== Estadísticas anónimas y opiniones (Supabase) ======
+// Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
+const GAME_VERSION = '0.9-beta';
+const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
+const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
+const STATS_KEY = 'papiro_stats_v1';
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function statsOn() { return lsGet(STATS_KEY) === 'yes'; }
+function playerId() {
+  let id = lsGet('papiro_player');
+  if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); lsSet('papiro_player', id); }
+  return id;
+}
+function sbInsert(table, row) {
+  return fetch(SB_URL + table, {
+    method: 'POST', keepalive: true,
+    headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify(row),
+  }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); });
+}
+function nextAttempt(li) {
+  let a = {}; try { a = JSON.parse(lsGet('papiro_attempts') || '{}'); } catch (e) {}
+  a[li] = (a[li] || 0) + 1; lsSet('papiro_attempts', JSON.stringify(a)); return a[li];
+}
+function logRun(outcome, extra) {
+  if (!P || P.logged || !LV) return;
+  P.logged = true;
+  if (!statsOn()) return;
+  const prg = !LV.endless && FINISH ? clamp((P.x - START.x) / Math.max(1, FINISH.x - START.x), 0, 1) : null;
+  const row = Object.assign({
+    player: playerId(), version: GAME_VERSION, level: LI, level_name: (LV.name || '').slice(0, 60), outcome,
+    time_s: Math.round(runTime * 100) / 100, hp: Math.round(clamp(P.hp, 0, 100)), items: gotItems, relics: gotRelics,
+    progress: prg === null ? null : Math.round(prg * 1000) / 1000, end_x: Math.round(P.x), end_y: Math.round(P.y),
+    attempt: nextAttempt(LI), device: isTouch ? 'touch' : 'desktop', screen_w: Math.min(32000, innerWidth), screen_h: Math.min(32000, innerHeight),
+  }, extra || {});
+  sbInsert('runs', row).catch(() => {});
+}
+function abandonRun() { if (P && P.state === 'flying' && runTime > 1) logRun('abandon'); }
+addEventListener('pagehide', abandonRun);
 const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let simT = 0, runTime = 0, acc = 0, last = performance.now();
 let shake = 0, flash = 0, puffTimer = 0, endTimer = 0;
@@ -416,6 +502,7 @@ const input = { key: false, mouseBtn: false, thrustTouches: new Map(), mouse: { 
 const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
 
 function reset() {
+  abandonRun();
   P = { x: START.x, y: START.y, vx: 0, vy: 0, a: LV && LV.vertical ? 1.25 : -0.35, av: 0, flip: 1, hp: 100, state: 'ready',
         shield: false, dash: false, dashCd: 0, boost: 0, inv: 0,
         dist: 0, trickPts: 0, tricks: 0, combo: 0, lastRing: -9, spin: 0, spinT: 0, prevA: 0 };
@@ -476,6 +563,8 @@ addEventListener('pointerup', e => { if (e.pointerType === 'mouse' && e.button =
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
 addEventListener('keydown', e => {
+  if (e.target && e.target.closest && e.target.closest('input,textarea,select')) return;
+  if ($('fbOv').classList.contains('on')) { if (e.code === 'Escape') closeFeedback(); return; }
   if (e.code === 'Space') { e.preventDefault(); input.key = true; hideHint(); if (!e.repeat) doubleTap('key'); }
   else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') tryDash();
   else if (e.code === 'KeyR' && !menuOpen()) { if (canPlay(LI)) reset(); else openMenu(); }
@@ -516,6 +605,7 @@ syncSoundBtn();
 // ====== Menú de niveles ======
 const menuOpen = () => $('menuOv').classList.contains('on');
 function openMenu() {
+  $('statsAsk').hidden = lsGet(STATS_KEY) !== null;
   const nextLv = prog.lv[0] ? Math.min(prog.unlocked, NL - 1) : 0;
   let cranes = 0, cranesMax = 0;
   const tdone = !!prog.lv[0];
@@ -567,7 +657,45 @@ function openMenu() {
   setTimeout(() => { const b = document.querySelector('.lv.next') || document.querySelector('.lv:not(:disabled)'); b && b.focus({ preventScroll: true }); }, 50);
 }
 // ====== Ajustes ======
+// --- consentimiento ---
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-stats]'); if (!b) return;
+  lsSet(STATS_KEY, b.dataset.stats); $('statsAsk').hidden = true; syncSettings();
+});
+$('setStats').addEventListener('click', () => { lsSet(STATS_KEY, statsOn() ? 'no' : 'yes'); $('statsAsk').hidden = true; syncSettings(); });
+// --- opinión ---
+let fbRating = 0;
+function openFeedback() {
+  fbRating = 0; $('fbMsg').value = ''; $('fbErr').hidden = true;
+  $('fbForm').hidden = false; $('fbDone').hidden = true; $('fbSend').disabled = false; $('fbSend').textContent = 'Enviar';
+  [...$('fbStars').children].forEach(b => b.classList.remove('on'));
+  const opts = [['general', 'El juego en general'], ['controles', 'Los controles'], ['musica', 'La música y el sonido']]
+    .concat(LEVELS.map((l, i) => ['lv' + i, l.endless ? 'Extra · ' + l.name : i ? 'Nivel ' + i + ' · ' + l.name : 'Tutorial']));
+  $('fbLevel').innerHTML = opts.map(o => '<option value="' + o[1].replace(/"/g, '') + '">' + o[1] + '</option>').join('');
+  if (LI > 0) $('fbLevel').selectedIndex = 3 + LI;
+  $('fbOv').classList.add('on');
+  setTimeout(() => $('fbStars').children[3].focus({ preventScroll: true }), 60);
+}
+function closeFeedback() { $('fbOv').classList.remove('on'); }
+document.addEventListener('click', e => { if (e.target.closest('[data-fb]')) openFeedback(); });
+$('fbStars').addEventListener('click', e => {
+  const b = e.target.closest('[data-r]'); if (!b) return;
+  fbRating = +b.dataset.r;
+  [...$('fbStars').children].forEach((x, i) => { x.classList.toggle('on', i < fbRating); x.setAttribute('aria-checked', i < fbRating); });
+});
+$('fbCancel').addEventListener('click', closeFeedback);
+$('fbClose').addEventListener('click', closeFeedback);
+$('fbSend').addEventListener('click', () => {
+  const msg = $('fbMsg').value.trim().slice(0, 1500);
+  if (!fbRating && !msg) { $('fbErr').textContent = 'Elige una valoración o escribe algo.'; $('fbErr').hidden = false; return; }
+  $('fbSend').disabled = true; $('fbSend').textContent = 'Enviando…'; $('fbErr').hidden = true;
+  sbInsert('feedback', { player: statsOn() ? playerId() : null, version: GAME_VERSION, rating: fbRating || null,
+    level_hint: $('fbLevel').value.slice(0, 60), message: msg || null, device: isTouch ? 'touch' : 'desktop' })
+    .then(() => { $('fbForm').hidden = true; $('fbDone').hidden = false; $('fbClose').focus({ preventScroll: true }); })
+    .catch(() => { $('fbErr').textContent = 'No se ha podido enviar. Comprueba tu conexión e inténtalo de nuevo.'; $('fbErr').hidden = false; $('fbSend').disabled = false; $('fbSend').textContent = 'Enviar'; });
+});
 function syncSettings() {
+  const st = statsOn(); $('setStats').textContent = st ? 'Activadas' : 'Desactivadas'; $('setStats').setAttribute('aria-pressed', st);
   const A = window.CGAudio, on = !!A && !A.prefs.muted;
   $('musicVol').value = A ? A.prefs.music : 0; $('sfxVol').value = A ? A.prefs.sfx : 0;
   $('setMute').textContent = on ? 'Activado' : 'Silenciado'; $('setMute').setAttribute('aria-pressed', on);
@@ -867,6 +995,7 @@ function collect(k) {
 function breakPlane() {
   if (P.state !== 'flying') return;
   P.state = 'broken'; P.hp = 0; shake = 16; flash = 1; endTimer = 0;
+  if (!LV.endless) logRun('crash');
   if (!LV.tutorial && !LV.endless && prog.streak) { prog.streak = 0; saveProg(); }
   if (LV.endless) endRun();
   window.CGAudio && CGAudio.crash();
@@ -889,6 +1018,7 @@ function endRun() {
   const distPts = dist * 5, relicPts = gotRelics * PTS.relic, itemPts = pickPts - relicPts, trick = P.trickPts;
   const total = distPts + itemPts + relicPts + trick;
   const rank = total >= e.ranks[0] ? 'S' : total >= e.ranks[1] ? 'A' : total >= e.ranks[2] ? 'B' : 'C';
+  logRun('endless_end', { score: total, rank, progress: null });
   prog.lives = prog.lives || {};
   if (!PREVIEW && prog.lives[e.id] > 0) prog.lives[e.id]--;
   const prev = prog.lv[LI], isRec = !prev || total > prev.score;
@@ -925,6 +1055,7 @@ function win() {
   const total = Math.round(timePts + itemPts + relicPts + hpPts + full);
   const rank = rankOf(total), pass = total >= LV.min, last = LI === NL - 1;
   P.passed = pass;
+  logRun(pass ? 'win' : 'short', { score: total, min_score: LV.min, rank: pass ? rank : '-' });
   clearCardSeq();
   winFx = { t: 0, pass, rank, fade: 1, spark: 0, burst: false };
   if (pass) {
