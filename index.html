@@ -98,6 +98,20 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   #winOv button{margin-top:8px;min-height:44px;padding:8px 22px}
 }
 .touch .key{display:none}
+/* Escena de fin de nivel: la tarjeta se va revelando paso a paso */
+@keyframes cardIn{from{transform:translateY(16px) scale(.96);opacity:0}}
+@keyframes stamp{0%{transform:rotate(45deg) scale(2.6);opacity:0}55%{transform:rotate(45deg) scale(.88);opacity:1}100%{transform:rotate(45deg) scale(1);opacity:1}}
+@keyframes stampS{0%,100%{box-shadow:0 0 30px rgba(190,220,255,.6)}50%{box-shadow:0 0 54px rgba(220,236,255,.95)}}
+@keyframes recGlow{from{text-shadow:0 0 0 rgba(200,225,255,0)}to{text-shadow:0 0 14px rgba(200,225,255,.9)}}
+#winOv.on .card{animation:cardIn .45s cubic-bezier(.2,.8,.3,1)}
+#winOv .rows span,#winNeed,#winBest,#winOv .btns{transition:opacity .28s,transform .28s}
+#winOv .card.seq .rows span:not(.in){opacity:0;transform:translateY(7px)}
+#winOv .card.seq #winRank:not(.stamp){opacity:0}
+#winOv .card.seq #winNeed:not(.in),#winOv .card.seq #winBest:not(.in){opacity:0;transform:translateY(6px)}
+#winOv .card.seq .btns:not(.in){opacity:0;transform:translateY(6px);pointer-events:none}
+#winRank.stamp{animation:stamp .5s cubic-bezier(.2,.8,.3,1.15) both}
+#winRank.stamp.S{animation:stamp .5s cubic-bezier(.2,.8,.3,1.15) both,stampS 1.6s .5s ease-in-out infinite}
+#winOv .rec{animation:recGlow .9s ease-in-out infinite alternate}
 .tz{font-size:11px;color:#cdb8ff;letter-spacing:.04em}
 #expSec{margin-top:16px;padding-top:12px;border-top:1px solid rgba(219,230,255,.2);text-align:left}
 #expSec h3{margin:0;text-align:center;font-family:"Cinzel",Georgia,serif;font-size:20px}
@@ -242,9 +256,9 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261221d"></script>
-<script src="extras.js?v=20261221d"></script>
-<script src="audio.js?v=20261221d"></script>
+<script src="levels.js?v=20261222a"></script>
+<script src="extras.js?v=20261222a"></script>
+<script src="audio.js?v=20261222a"></script>
 <script>
 {
 // ====== Configuración ======
@@ -338,6 +352,8 @@ const $ = id => document.getElementById(id);
 let dpr = 1, vw = 0, vh = 0, scale = 1;
 const cam = { x: 165, y: 684 };
 let P, particles = [], shards = [], trail = [];
+let winFx = null, confetti = [], cranes = [], seq = null;
+const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let simT = 0, runTime = 0, acc = 0, last = performance.now();
 let shake = 0, flash = 0, puffTimer = 0, endTimer = 0;
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
@@ -407,6 +423,7 @@ function reset() {
   for (const r of rings) r.hit = false; gotItems = 0; gotRelics = 0; pickPts = 0;
   for (const k of pickups) k.taken = false;
   runTime = 0; shake = 0; flash = 0; endTimer = 0;
+  winFx = null; confetti = []; cranes = []; seq = null;
   cam.x = START.x + (LV && LV.vertical ? 0 : 300); cam.y = START.y + (LV && LV.vertical ? 250 : -150);
   if (LV && LV.endless) buildEndless();
   $('winOv').classList.remove('on'); $('loseOv').classList.remove('on');
@@ -427,6 +444,7 @@ function thrusting() { return input.key || input.mouseBtn || input.thrustTouches
 
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
+  if (skipWin()) return;
   hideHint();
   if (e.pointerType === 'mouse') {
     input.mouse.on = true; input.mouse.x = e.clientX; input.mouse.y = e.clientY;
@@ -463,6 +481,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyR' && !menuOpen()) { if (canPlay(LI)) reset(); else openMenu(); }
   else if (e.code === 'Escape' || e.code === 'KeyM') { if (menuOpen() && !$('menuSet').hidden) showSettings(false); else if (menuOpen()) closeMenu(); else openMenu(); }
   else if (e.code === 'Enter' && !menuOpen()) {
+    if (skipWin()) { e.preventDefault(); return; }
     if (P.state === 'won') { if (P.passed && LI < NL - 1) loadLevel(LI + 1); else reset(); }
     else if (P.state === 'broken') { if (canPlay(LI)) reset(); else openMenu(); }
   }
@@ -475,6 +494,7 @@ function doubleTap(src) {
   if (now - (lastTap[src] || 0) < 280) { tryDash(); lastTap[src] = 0; } else lastTap[src] = now;
 }
 $('dashBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); tryDash(); });
+$('winOv').querySelector('.card').addEventListener('pointerdown', () => { if (seq && !seq.done) endSeq(); });
 $('again').addEventListener('click', e => { e.currentTarget.blur(); reset(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -633,6 +653,7 @@ function step(dt) {
     if (thrusting()) P.state = 'flying';
     else return;
   }
+  if (P.state === 'won' && winFx) { winStep(dt); return; }
   if (P.state !== 'flying') return;
 
   runTime += dt;
@@ -863,6 +884,7 @@ function breakPlane() {
 }
 
 function endRun() {
+  clearCardSeq();
   const e = LV.def, dist = Math.max(0, Math.round(P.dist / 10));
   const distPts = dist * 5, relicPts = gotRelics * PTS.relic, itemPts = pickPts - relicPts, trick = P.trickPts;
   const total = distPts + itemPts + relicPts + trick;
@@ -903,6 +925,14 @@ function win() {
   const total = Math.round(timePts + itemPts + relicPts + hpPts + full);
   const rank = rankOf(total), pass = total >= LV.min, last = LI === NL - 1;
   P.passed = pass;
+  clearCardSeq();
+  winFx = { t: 0, pass, rank, fade: 1, spark: 0, burst: false };
+  if (pass) {
+    paperBurst(P.x, P.y, 18, 260);
+    for (let i = 0; i < Math.min(gotRelics, 6); i++)
+      cranes.push({ x: P.x, y: P.y, vx: -60 + Math.random() * 180, vy: -80 - Math.random() * 60, ph: Math.random() * 6,
+        dir: Math.random() < .5 ? -1 : 1, life: 2.6 + i * .1, delay: .15 + i * .14 });
+  }
   let unlockedNow = -1;
   if (!LV.tutorial && !LV.endless) {
     prog.streak = pass && (rank === 'S' || rank === 'A') ? (prog.streak || 0) + 1 : 0;
@@ -930,8 +960,8 @@ function win() {
   ];
   if (full) rows.push(['Colección completa', '', full]);
   if (LV.speed) rows.push(['Velocidad punta', Math.round(topSpeed * .35) + ' km/h', null]);
-  $('winRows').innerHTML = rows.map(r => '<span>' + r[0] + '</span><span>' + r[1] + '</span><span>' + (r[2] === null ? '' : '+' + num(r[2])) + '</span>').join('')
-    + '<span class="tot">Total</span><span class="tot">mín. ' + num(LV.min) + '</span><span class="tot">' + num(total) + '</span>';
+  $('winRows').innerHTML = rows.map(r => '<span>' + r[0] + '</span><span>' + r[1] + '</span>' + (r[2] === null ? '<span></span>' : '<span data-v="' + Math.round(r[2]) + '">+' + num(r[2]) + '</span>')).join('')
+    + '<span class="tot">Total</span><span class="tot">mín. ' + num(LV.min) + '</span><span class="tot" data-v="' + total + '">' + num(total) + '</span>';
   $('winScore').textContent = num(total);
   const rk = $('winRank'); rk.className = pass ? rank : ''; rk.innerHTML = '<i>' + (pass ? rank : '–') + '</i>';
   const need = $('winNeed');
@@ -961,8 +991,156 @@ function win() {
     + (pass && !last
     ? '<button data-act="next">' + (LV.tutorial ? 'Empezar nivel 1' : 'Siguiente nivel') + '<span class="key"> (Enter)</span></button><button data-act="retry">Repetir<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>'
     : '<button data-act="retry">' + (pass ? 'Repetir' : 'Reintentar') + '<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>');
-  for (let i = 0; i < 40; i++) spawn(P.x, P.y, (Math.random() - .5) * 500, -Math.random() * 420, 1.4, ['#dbe6ff', '#9fd0ff', '#ffffff', '#bfe3ff'][i % 4], 3);
+  for (let i = 0; i < (pass ? 28 : 0); i++) spawn(P.x, P.y, (Math.random() - .5) * 380, -Math.random() * 300, 1, ['#dbe6ff', '#9fd0ff', '#ffffff', '#bfe3ff'][i % 4], 2.5);
   updateHud();
+}
+
+// ====== Escena de fin de nivel ======
+// Si pasas: el avión cruza la meta, hace un looping, sale disparado hacia la luz y
+// estalla una lluvia de papel. Si no llegas al mínimo: planea despacio y se desvanece.
+function winStep(dt) {
+  const W = winFx; W.t += dt;
+  let v = Math.hypot(P.vx, P.vy);
+  if (W.pass) {
+    const L0 = .28, LT = 1.3;
+    if (W.t < L0) { P.a += wrap(0 - P.a) * Math.min(1, dt * 9); v += (440 - v) * Math.min(1, dt * 5); }
+    else if (W.t < L0 + LT) {
+      P.a -= Math.PI * 2 / LT * dt; v += (440 - v) * Math.min(1, dt * 4);
+      W.spark -= dt;
+      if (W.spark <= 0) { W.spark = .022; spawn(P.x, P.y, (Math.random() - .5) * 70, (Math.random() - .5) * 70, .8, '#dbe6ff', 2.2); }
+    } else {
+      if (!W.burst) {
+        W.burst = true; flash = Math.max(flash, .3); shake = 5;
+        paperBurst(P.x, P.y, 80, 520);
+        window.CGAudio && CGAudio.pickup('shield');
+      }
+      P.a += wrap(-.32 - P.a) * Math.min(1, dt * 6); v = Math.min(1150, v + 1500 * dt);
+    }
+    if (W.t > L0 + LT + .05) W.fade = Math.max(0, W.fade - dt * 2.6);
+  } else {
+    P.a += wrap(.2 - P.a) * Math.min(1, dt * 3); v += (150 - v) * Math.min(1, dt * 1.8);
+    if (W.t > .5) W.fade = Math.max(0, W.fade - dt * 1.7);
+  }
+  P.vx = Math.cos(P.a) * v; P.vy = Math.sin(P.a) * v;
+  P.x += P.vx * dt; P.y += P.vy * dt;
+}
+const PAPER = ['#f2f6ff', '#dbe6ff', '#c3d6ff', '#e6dcff', '#ffe2bd'];
+function paperBurst(x, y, n, pow) {
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, s = pow * (.35 + Math.random() * .65);
+    confetti.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, a: Math.random() * 6, av: (Math.random() - .5) * 14,
+      w: 5 + Math.random() * 5, h: 3 + Math.random() * 3, c: PAPER[i % PAPER.length], ph: Math.random() * 6, life: 2.4 + Math.random() * 1.4 });
+  }
+}
+function updateCelebration(dt) {
+  for (const c of confetti) {
+    c.life -= dt; c.ph += dt * 5; c.a += c.av * dt;
+    c.vx *= Math.exp(-2.2 * dt); c.vy = c.vy * Math.exp(-2.2 * dt) + 260 * dt;
+    c.x += (c.vx + Math.sin(c.ph) * 40) * dt; c.y += c.vy * dt;
+  }
+  if (confetti.length) confetti = confetti.filter(c => c.life > 0);
+  for (const c of cranes) {
+    if (c.delay > 0) { c.delay -= dt; c.x = P.x; c.y = P.y; continue; }
+    c.life -= dt; c.ph += dt * 13;
+    c.vy += (-170 - c.vy) * Math.min(1, dt * 1.5);
+    c.x += (c.vx + Math.sin(c.ph * .3) * 30) * dt; c.y += c.vy * dt;
+  }
+  if (cranes.length) cranes = cranes.filter(c => c.life > 0);
+}
+function drawCelebration() {
+  if (winFx && winFx.pass && FINISH) {
+    const t = winFx.t, k = clamp(t * 2.5, 0, 1) * (1 - clamp((t - 2) / 2, 0, 1) * .5);
+    const fx = FINISH.x + FINISH.w / 2, fy = FINISH.y + FINISH.h / 2;
+    ctx.globalCompositeOperation = 'lighter';
+    glow(GLOW_PALE, fx, fy, FINISH.h * (1.1 + .7 * k), .42 * k);
+    if (winFx.burst) glow(GLOW_PALE, fx, fy - 60, 260, .25 * Math.max(0, 1 - (t - 1.6) * 1.2));
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  for (const c of cranes) {
+    if (c.delay > 0) continue;
+    const a = Math.min(1, c.life * 1.2), f = Math.sin(c.ph);
+    ctx.globalCompositeOperation = 'lighter'; glow(GLOW_PALE, c.x, c.y, 26, .35 * a); ctx.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.translate(c.x, c.y); ctx.scale(c.dir * 1.15, 1.15); ctx.globalAlpha = a;
+    ctx.lineJoin = 'round'; ctx.strokeStyle = '#05070d'; ctx.lineWidth = 1;
+    ctx.fillStyle = '#c9d6f2'; ctx.beginPath(); ctx.moveTo(-3, -1); ctx.lineTo(4, -1); ctx.lineTo(1, -1 - 13 * f); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f2f6ff'; ctx.beginPath();
+    ctx.moveTo(-12, -7); ctx.lineTo(-4, 0); ctx.lineTo(0, 3); ctx.lineTo(5, 0); ctx.lineTo(10, -9); ctx.lineTo(13, -8); ctx.lineTo(6, 1); ctx.lineTo(0, -3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e4ecff'; ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(3, 0); ctx.lineTo(0, -1 + 11 * f * .6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  for (const c of confetti) {
+    ctx.globalAlpha = Math.min(1, c.life * 1.5);
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a); ctx.scale(1, Math.cos(c.ph * 1.3));
+    ctx.fillStyle = c.c; ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// La tarjeta de resultados se revela por pasos: filas con sus puntos sumándose,
+// el total, el sello del rango y, al final, los botones. Tocar o Enter lo completa al instante.
+function tween(el, from, to, dur, pre) {
+  const t0 = performance.now(), my = seq;
+  const set = v => { el.textContent = (pre || '') + num(Math.round(v)); };
+  if (!dur) { set(to); return; }
+  (function tick(now) {
+    if (seq !== my) return;   // si se ha saltado la escena, el valor final ya está puesto
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    set(from + (to - from) * e);
+    if (k < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+function startCardSeq() {
+  const card = $('winOv').querySelector('.card');
+  if (REDUCE_MOTION) return;
+  const spans = [...$('winRows').children], scoreEl = $('winScore'), rk = $('winRank');
+  card.classList.add('seq'); scoreEl.textContent = '0';
+  const ev = []; let at = 340, run = 0;
+  for (let i = 0; i < spans.length; i += 3) {
+    const row = spans.slice(i, i + 3), pe = row[2], tot = row[0].classList.contains('tot'), v = pe.dataset.v;
+    ev.push({ at, fn: inst => {
+      row.forEach(s => s.classList.add('in'));
+      if (v === undefined) return;
+      if (tot) { tween(pe, 0, +v, inst ? 0 : 420); tween(scoreEl, run, +v, inst ? 0 : 420); run = +v; }
+      else { tween(pe, 0, +v, inst ? 0 : 280, '+'); tween(scoreEl, run, run + +v, inst ? 0 : 280); run += +v; }
+      if (!inst && window.CGAudio) CGAudio.click();
+    } });
+    at += tot ? 480 : 240;
+  }
+  ev.push({ at: at += 80, fn: inst => {
+    rk.classList.add('stamp');
+    if (!inst) { if (winFx && winFx.pass) { window.CGAudio && CGAudio.pickup(winFx.rank === 'S' ? 'relic' : 'heal'); } else window.CGAudio && CGAudio.hit(160); }
+  } });
+  ev.push({ at: at += 420, fn: () => { $('winNeed').classList.add('in'); $('winBest').classList.add('in'); } });
+  ev.push({ at: at += 280, fn: () => { $('winBtns').classList.add('in'); } });
+  const me = { ev, t0: performance.now(), i: 0, done: false };
+  seq = me;
+  (function tick(now) {
+    if (seq !== me || me.done) return;
+    while (me.i < ev.length && now - me.t0 >= ev[me.i].at) ev[me.i++].fn(false);
+    if (me.i >= ev.length) endSeq(); else requestAnimationFrame(tick);
+  })(me.t0);
+}
+function endSeq() {
+  if (!seq) return;
+  const me = seq; me.done = true;
+  while (me.i < me.ev.length) me.ev[me.i++].fn(true);
+  seq = null;
+  const card = $('winOv').querySelector('.card');
+  card.classList.remove('seq');
+  const b = $('winBtns').querySelector('button'); b && !isTouch && b.focus({ preventScroll: true });
+}
+function clearCardSeq() {
+  seq = null;
+  $('winOv').querySelector('.card').classList.remove('seq');
+  for (const id of ['winNeed', 'winBest', 'winBtns']) $(id).classList.remove('in');
+}
+// Salta la escena: primero el vuelo, luego la cuenta de puntos
+function skipWin() {
+  if (!P || P.state !== 'won' || !LV || LV.endless) return false;
+  if (!$('winOv').classList.contains('on')) { if (winFx) { winFx.t = 9; winFx.fade = 0; } endTimer = 99; return true; }
+  if (seq && !seq.done) { endSeq(); return true; }
+  return false;
 }
 
 function spawn(x, y, vx, vy, life, color, size) { particles.push({ x, y, vx, vy, life, max: life, color, size }); }
@@ -988,7 +1166,8 @@ function updateFx(dt) {
     s.vy += G * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.a += s.av * dt;
     if (!LV.vertical && s.y > GROUND_Y - 6) { s.y = GROUND_Y - 6; s.vy *= -.3; s.vx *= .7; s.av *= .6; }
   }
-  if (P.state === 'flying') { trail.push([P.x, P.y]); if (trail.length > 60) trail.shift(); }
+  updateCelebration(dt);
+  if (P.state === 'flying' || (P.state === 'won' && winFx && winFx.fade > .05)) { trail.push([P.x, P.y]); if (trail.length > 60) trail.shift(); }
   else if (trail.length) trail.shift();
 
   // Volteo suave para que el avión no quede boca abajo al ir hacia la izquierda
@@ -999,14 +1178,24 @@ function updateFx(dt) {
   shake *= Math.exp(-dt * 8); flash = Math.max(0, flash - dt * 3);
   if (P.state === 'broken' || P.state === 'won') {
     endTimer += dt;
-    if (endTimer > (LV.endless ? 1 : .7)) $(P.state === 'won' || LV.endless ? 'winOv' : 'loseOv').classList.add('on');
+    const wait = LV.endless ? 1 : P.state === 'won' ? (winFx && winFx.pass ? 2.05 : 1.1) : .7;
+    const ov = $(P.state === 'won' || LV.endless ? 'winOv' : 'loseOv');
+    if (endTimer > wait && !ov.classList.contains('on')) {
+      ov.classList.add('on');
+      if (P.state === 'won' && !LV.endless) startCardSeq();
+    }
   }
 
   // Cámara con anticipación según la velocidad
   const viewW = vw / scale, viewH = vh / scale;
   const zt = LV && LV.endless && P.state === 'flying' ? 1 - clamp((Math.hypot(P.vx, P.vy) - 500) / 1000, 0, 1) * .28 : 1;
-  zoom += (zt - zoom) * Math.min(1, dt * 2.5); scale = baseScale * zoom;
+  const zw = P.state === 'won' && winFx && winFx.pass && !LV.endless ? 1.18 : zt;
+  zoom += (zw - zoom) * Math.min(1, dt * 2.5); scale = baseScale * zoom;
   let tx = P.x + P.vx * (LV && LV.endless ? .45 : .35), ty = P.y + P.vy * (LV && LV.vertical ? .45 : .2);
+  if (P.state === 'won' && winFx && !LV.endless) {
+    if (winFx.cx === undefined) { winFx.cx = P.x + (winFx.pass ? 90 : 60); winFx.cy = P.y - (winFx.pass ? 70 : 0); }
+    tx = winFx.cx; ty = winFx.cy;
+  }
   if (P.state === 'ready') { if (LV && LV.vertical) ty = P.y + viewH * .25; else tx = P.x + viewW * .25; }
   const k = 1 - Math.exp(-dt * 4);
   cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
@@ -1032,7 +1221,8 @@ function makeGlow(r, g, b) {
 const GLOW_PALE = makeGlow(190, 220, 255), GLOW_EMBER = makeGlow(255, 140, 60);
 const GLOW_LAMP = makeGlow(150, 215, 130);
 const GLOW_SHIELD = makeGlow(185, 165, 255), GLOW_DASH = makeGlow(140, 235, 255), GLOW_TIME = makeGlow(255, 232, 190);
-function glow(img, x, y, r, a) { ctx.globalAlpha = a; ctx.drawImage(img, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; }
+let alphaMul = 1;
+function glow(img, x, y, r, a) { ctx.globalAlpha = a * alphaMul; ctx.drawImage(img, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; }
 
 // Decoración por nivel: polvo luminoso y faroles colgantes (lejos de bloques del techo, aspas y puertas)
 function makeDecor() {
@@ -1468,6 +1658,9 @@ function drawPlane() {
     }
     return;
   }
+  const fa = P.state === 'won' && winFx ? winFx.fade : 1;
+  if (fa <= .01) return;
+  alphaMul = fa;
   const dmg = 1 - P.hp / 100;
   const jit = flash > 0 ? (Math.random() - .5) * 2 * flash : 0;
   ctx.globalCompositeOperation = 'lighter';
@@ -1478,7 +1671,7 @@ function drawPlane() {
     ctx.strokeStyle = 'rgba(217,208,255,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(P.x, P.y, 26 + Math.sin(simT * 4) * 1.5, 0, 7); ctx.stroke();
   }
   if (P.boost > 0) { ctx.globalCompositeOperation = 'lighter'; glow(GLOW_DASH, P.x, P.y, 60, P.boost * 1.6); ctx.globalCompositeOperation = 'source-over'; }
-  if (P.inv > 0 && Math.floor(simT * 18) % 2) ctx.globalAlpha = .35;
+  ctx.globalAlpha = (P.inv > 0 && Math.floor(simT * 18) % 2 ? .35 : 1) * fa;
   ctx.save(); ctx.translate(P.x + jit, P.y); ctx.rotate(P.a); ctx.scale(1.3, 1.3 * P.flip);
   ctx.lineJoin = 'round'; ctx.strokeStyle = '#05070d'; ctx.lineWidth = 1.4;
   planePath([[18, 0], [-14, -10], [-8, 1]]);
@@ -1487,7 +1680,7 @@ function drawPlane() {
   ctx.fillStyle = '#aebbdb'; ctx.fill(); ctx.stroke();
   if (P.hp < 70) { ctx.strokeStyle = 'rgba(5,7,13,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-2, -5); ctx.lineTo(2, -2); ctx.lineTo(-1, 0); ctx.stroke(); }
   if (P.hp < 40) { ctx.beginPath(); ctx.moveTo(8, -2); ctx.lineTo(5, -4); ctx.lineTo(9, -5); ctx.stroke(); }
-  ctx.restore(); ctx.globalAlpha = 1;
+  ctx.restore(); ctx.globalAlpha = 1; alphaMul = 1;
 }
 function drawFloats() {
   ctx.font = `700 17px ${SERIF}`; ctx.textAlign = 'center';
@@ -1579,7 +1772,7 @@ function render() {
   const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
   ctx.save();
   ctx.translate(vw / 2 + sx, vh / 2 + sy); ctx.scale(scale, scale); ctx.translate(-cam.x, -cam.y);
-  drawWorld(); drawParticles(); drawPlane(); drawFloats();
+  drawWorld(); drawParticles(); drawPlane(); drawCelebration(); drawFloats();
   ctx.restore();
   drawOverlayUI();
 }
