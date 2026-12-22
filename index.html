@@ -359,9 +359,9 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261222i"></script>
-<script src="extras.js?v=20261222i"></script>
-<script src="audio.js?v=20261222i"></script>
+<script src="levels.js?v=20261222j"></script>
+<script src="extras.js?v=20261222j"></script>
+<script src="audio.js?v=20261222j"></script>
 <script>
 {
 // ====== Configuración ======
@@ -418,8 +418,19 @@ const PROG_KEY = 'crazygravity_progress_v2';
 let prog = { unlocked: 1, lv: {} };
 try { const p = JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); if (p && typeof p.unlocked === 'number') prog = { unlocked: 1, lv: {}, ...p }; } catch (e) {}
 const saveProg = () => { try { localStorage.setItem(PROG_KEY, JSON.stringify(prog)); } catch (e) {} };
+// Las marcas guardadas con los rangos antiguos se recalculan con los nuevos
+setTimeout(() => {
+  let ch = false;
+  for (const k in prog.lv) { const L = LEVELS[k], r = prog.lv[k]; if (!L || L.endless || L.tutorial || !r || r.score == null) continue;
+    const nr = rankOf(r.score, L); if (nr !== r.rank) { r.rank = nr; ch = true; } }
+  if (ch) saveProg();
+}, 0);
 const lvLabel = i => i === 0 ? 'Tutorial' : 'Nivel ' + i;
-function rankOf(total) { const r = total / MAXS; return r >= .85 ? 'S' : r >= .7 ? 'A' : r >= .55 ? 'B' : 'C'; }
+// Rangos sobre la puntuación máxima teórica del nivel (todo recogido, vida intacta y la mitad del tiempo de referencia).
+// Recalibrados con la beta (22-12-2026): un buen vuelo da B o A; la S exige ir a por casi todas las grullas.
+const RANK_CUT = { S: .60, A: .45, B: .35 };
+const maxScoreOf = L => (L.pickups || []).reduce((a, k) => a + (PTS[k.t] || 0), 0) + 100 * HP_PTS + FULL_BONUS + (L.par || 0) * 50;
+function rankOf(total, L) { const r = total / (L ? maxScoreOf(L) : MAXS); return r >= RANK_CUT.S ? 'S' : r >= RANK_CUT.A ? 'A' : r >= RANK_CUT.B ? 'B' : 'C'; }
 
 function loadLevel(i) {
   LI = i; LV = LEVELS[i]; WORLD_W = LV.w;
@@ -449,7 +460,7 @@ function loadLevel(i) {
   rings = (LV.rings || []).map(r => ({ ...r, hit: false }));
   zones = (LV.zones || []).map(z => ({ ...z }));
   NORMAL = pickups.filter(k => k.t !== 'relic').length; RELICS = pickups.length - NORMAL;
-  MAXS = pickups.reduce((a, k) => a + PTS[k.t], 0) + 100 * HP_PTS + FULL_BONUS + (LV.par || 0) * 50;
+  MAXS = maxScoreOf(LV);
   makeDecor();
   window.CGAudio && CGAudio.setLevel(i);
   if (!overlayOpen) window.CGAudio && CGAudio.setMode(musicMode());

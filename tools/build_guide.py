@@ -53,7 +53,7 @@ for i, lv in enumerate(LEVELS):
         + (f"<span class=tz>adelanto: {esc(' + '.join(TEASE[t] for t in tz))}</span>" if tz else '')
         + f"</td><td>{lv['min']:,}".replace(',', '.') + f"</td><td>{lv['par']} s</td>"
         f"<td>{len(kinds) - kinds.count('relic')}</td><td>{kinds.count('relic')}</td>"
-        f"<td>{round(mx * .85):,}".replace(',', '.') + f"</td><td class=f>{features(lv)}</td></tr>")
+        f"<td>{round(mx * .6):,}".replace(',', '.') + f"</td><td class=f>{features(lv)}</td></tr>")
 gallery = []
 for i, lv in enumerate(LEVELS):
     pic = img(f'nivel{i:02d}.jpg', f'Captura del nivel {i}: {lv["name"]}', 720)
@@ -288,7 +288,7 @@ td.f{{color:#c6d4f2;font-size:15px}}
     </div>
     <div class="card"><h3>Rangos</h3>
       <p style="margin:0 0 6px;color:#c6d4f2">Al superar un nivel recibes un rango según el porcentaje de la puntuación máxima posible del nivel (la que harías cogiéndolo todo, intacto y en la mitad del tiempo de referencia).</p>
-      <div class="ranks"><div class="s"><i><span>S</span></i>85 %</div><div><i><span>A</span></i>70 %</div><div><i><span>B</span></i>55 %</div><div><i><span>C</span></i>menos</div></div>
+      <div class="ranks"><div class="s"><i><span>S</span></i>60 %</div><div><i><span>A</span></i>45 %</div><div><i><span>B</span></i>35 %</div><div><i><span>C</span></i>menos</div></div>
       <div class="callout">El menú guarda tu mejor rango, tu mejor puntuación y las grullas conseguidas en cada nivel.</div>
     </div>
   </div>
