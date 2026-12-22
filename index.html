@@ -360,9 +360,9 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261222k"></script>
-<script src="extras.js?v=20261222k"></script>
-<script src="audio.js?v=20261222k"></script>
+<script src="levels.js?v=20261222l"></script>
+<script src="extras.js?v=20261222l"></script>
+<script src="audio.js?v=20261222l"></script>
 <script>
 {
 // ====== Configuración ======
@@ -370,7 +370,9 @@ const WORLD_H = 900, GROUND_Y = 860;
 const G = 620;            // gravedad (u/s²)
 // En el tutorial la gravedad es más suave: empieza al 55 % y sube poco a poco hasta el 90 % al llegar a la meta,
 // para que el salto al nivel 1 no se note de golpe.
+// Los niveles 1 y 2 siguen la rampa con su propio valor (LV.grav), para no frustrar a quien empieza.
 function gravMul() {
+  if (LV && !LV.tutorial && LV.grav) return LV.grav;
   if (!LV || !LV.tutorial || !FINISH) return 1;
   return .55 + .35 * clamp((P.x - START.x) / Math.max(1, FINISH.x - START.x), 0, 1);
 }
@@ -1055,7 +1057,7 @@ function impact(v, x, y) {
   const n = Math.min(10, Math.floor(v / 60));
   for (let i = 0; i < n; i++) spawn(x, y, (Math.random() - .5) * 200, (Math.random() - .5) * 200, .5, '#dbe6ff', 2.5);
   if (v > DMG_SAFE) {
-    const dmg = (v - DMG_SAFE) * DMG_K * (LV && LV.tutorial ? .5 : 1);   // en el tutorial los golpes dañan la mitad
+    const dmg = (v - DMG_SAFE) * DMG_K * (LV && LV.tutorial ? .5 : LV && LV.dmg ? LV.dmg : 1);   // tutorial y primeros niveles: golpes más suaves
     if (P.inv > 0) return;
     if (dmg >= P.hp && P.shield) { useShield(); return; }
     P.hp -= dmg; flash = 1; shake = Math.min(14, 3 + dmg * .25);
