@@ -266,8 +266,8 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 <div class="ov" id="shOv"><div class="card" role="dialog" aria-labelledby="shTitle">
   <h2 id="shTitle">Comparte tu marca</h2>
   <img id="shImg" alt="Imagen con tu puntuación en Papiro">
-  <p class="sub" id="shHint">Descarga la imagen y envíala por WhatsApp junto con el mensaje.</p>
-  <div class="btns"><a class="mbtn shbtn" id="shDl" download="papiro.png">Descargar imagen</a><a class="mbtn shbtn" id="shWa" target="_blank" rel="noopener">Abrir WhatsApp</a><button id="shCopy">Copiar mensaje</button></div>
+  <p class="sub" id="shHint">Descarga la imagen y envíala por WhatsApp.</p>
+  <div class="btns"><a class="mbtn shbtn" id="shDl" download="papiro.png">Descargar imagen</a><a class="mbtn shbtn" id="shWa" href="https://wa.me/" target="_blank" rel="noopener">Abrir WhatsApp</a></div>
   <div class="btns"><button id="shClose">Volver</button></div>
 </div></div>
 <div class="ov" id="lbOv"><div class="card" role="dialog" aria-labelledby="lbTitle">
@@ -372,9 +372,9 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261222n"></script>
-<script src="extras.js?v=20261222n"></script>
-<script src="audio.js?v=20261222n"></script>
+<script src="levels.js?v=20261222o"></script>
+<script src="extras.js?v=20261222o"></script>
+<script src="audio.js?v=20261222o"></script>
 <script>
 {
 // ====== Configuración ======
@@ -1528,7 +1528,7 @@ async function shareResult(btn) {
     const text = shareText(shareInfo);
     const file = new File([blob], 'papiro-marca.png', { type: 'image/png' });
     if (isTouch && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], text }); }
+      try { await navigator.share({ files: [file] }); }   // solo la imagen, sin texto
       catch (e) { if (e && e.name !== 'AbortError') openShareFallback(blob, text); }
     } else openShareFallback(blob, text);
   } catch (e) { console.warn(e); }
@@ -1538,17 +1538,11 @@ function openShareFallback(blob, text) {
   if (shareUrl) URL.revokeObjectURL(shareUrl);
   shareUrl = URL.createObjectURL(blob);
   $('shImg').src = shareUrl; $('shDl').href = shareUrl;
-  $('shWa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
-  $('shCopy').textContent = 'Copiar mensaje'; $('shCopy').dataset.text = text;
-  $('shHint').textContent = isTouch ? 'Descarga la imagen y envíala por WhatsApp junto con el mensaje.' : 'Descarga la imagen, abre WhatsApp y adjúntala al mensaje.';
+  $('shHint').textContent = isTouch ? 'Descarga la imagen y envíala por WhatsApp.' : 'Descarga la imagen, abre WhatsApp y adjúntala.';
   $('shOv').classList.add('on');
 }
 function closeShare() { $('shOv').classList.remove('on'); }
 $('shClose').addEventListener('click', closeShare);
-$('shCopy').addEventListener('click', e => {
-  const t = e.currentTarget.dataset.text || '';
-  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { e.currentTarget.textContent = '¡Copiado!'; }, () => { e.currentTarget.textContent = 'No se pudo copiar'; });
-});
 
 // Salta la escena: primero el vuelo, luego la cuenta de puntos
 function skipWin() {
