@@ -25,8 +25,13 @@
 <meta name="apple-mobile-web-app-title" content="Papiro">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Cinzel";font-weight:600;font-display:swap;src:url(fonts/cinzel-600.woff2) format("woff2")}
+@font-face{font-family:"Cinzel";font-weight:700;font-display:swap;src:url(fonts/cinzel-700.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(fonts/alegreya-sans-400.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(fonts/alegreya-sans-500.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(fonts/alegreya-sans-700.woff2) format("woff2")}
+</style>
 <style>
 :root{color-scheme:dark;--pale:#dbe6ff;--mist:#8fa6cf;--ember:#ff8f3f;--deep:#070b16;--card:rgba(8,13,26,.92)}
 *{box-sizing:border-box;min-width:0}
@@ -154,8 +159,6 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .lv.tut b{font-size:19px;white-space:nowrap}
 .lv.tut .ok{margin-left:auto;color:#fff;font-size:14px}
 #menuSet{text-align:left}
-#statsAsk{margin-top:12px;padding:12px 14px;border:1px solid rgba(219,230,255,.35);border-radius:4px;background:rgba(219,230,255,.05);text-align:left;font-size:15px}
-#statsAsk p{margin:0}#statsAsk .btns{justify-content:flex-start;margin-top:4px}
 .sdesc{display:block;color:var(--mist);font-size:13px}
 .card .fbopen{display:block;margin:14px auto 0;font-size:15px}
 #fbOv{z-index:15}
@@ -178,6 +181,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .lblist .empty{color:var(--mist);border:0;display:block}
 .lbnote{font-size:13px!important}
 .mfoot{margin-top:12px}
+.privl{text-align:center;font-size:13px!important;margin-top:10px!important}
 .lbrow{margin-top:10px;padding:8px 10px;border:1px solid rgba(219,230,255,.22);border-radius:4px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center}
 .lbrow .lbl{color:var(--mist)}
 .lbrow .lbin{display:flex;gap:6px}
@@ -291,10 +295,6 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
     <div class="mright"><button class="mbtn gear" id="gearBtn" aria-label="Ajustes" title="Ajustes">⚙</button><button class="mbtn" id="exitBtn" title="Salir a la portada">Salir</button></div>
   </div>
   <div id="menuMain">
-  <div id="statsAsk" hidden>
-    <p><b>¿Nos ayudas a mejorar Papiro?</b> Con tu permiso, el juego enviará datos anónimos de tus partidas: nivel, tiempo, puntos y dónde te estrellas. Nada personal: ni nombre, ni correo, ni ubicación.</p>
-    <div class="btns"><button data-stats="yes">Sí, ayudar</button><button data-stats="no">No, gracias</button></div>
-  </div>
   <p class="sub" id="menuSub"></p>
   <div id="tutBox"></div>
   <h3 class="mh">Niveles</h3>
@@ -303,6 +303,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <div class="lvgrid" id="spdGrid"></div>
   <p class="sub" id="menuTot"></p>
   <div class="btns mfoot"><button data-lb>🏆 Clasificación mundial</button><button data-fb>✉ Ayúdanos a mejorar</button></div>
+  <p class="sub privl"><a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></p>
   <section id="expSec" hidden>
     <h3>Expansión «La tormenta»</h3>
     <p class="sub">Próximamente, como expansión de pago: nuevos niveles donde el clima y la maquinaria de la montaña cambian las reglas del vuelo. Algunas novedades ya asoman en los niveles 10 a 16.</p>
@@ -316,7 +317,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
     <label class="srow"><span>Música</span><input type="range" id="musicVol" min="0" max="1" step="0.05"></label>
     <label class="srow"><span>Efectos</span><input type="range" id="sfxVol" min="0" max="1" step="0.05"></label>
     <div class="srow" id="fsRow"><span>Pantalla completa</span><button class="tog" id="setFs">Activar</button></div>
-    <div class="srow"><span>Estadísticas anónimas<small class="sdesc">Nivel, tiempo, puntos y dónde te estrellas. Nada personal.</small></span><button class="tog" id="setStats" aria-pressed="false">Desactivadas</button></div>
+    <div class="srow"><span>Estadísticas anónimas<small class="sdesc">Nivel, resultado, tiempo y dónde te estrellas, sin identificarte. <a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></small></span><button class="tog" id="setStats" aria-pressed="false">Desactivadas</button></div>
     <h3 class="mh">Controles</h3>
     <div class="ctrls" id="ctrlTxt"></div>
     <p class="sub">¿Dudas sobre premios, peligros o puntuación? Consulta la <a href="guia.html" target="_blank" rel="noopener">guía del juego</a>.</p>
@@ -359,9 +360,9 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261222j"></script>
-<script src="extras.js?v=20261222j"></script>
-<script src="audio.js?v=20261222j"></script>
+<script src="levels.js?v=20261222k"></script>
+<script src="extras.js?v=20261222k"></script>
+<script src="audio.js?v=20261222k"></script>
 <script>
 {
 // ====== Configuración ======
@@ -484,7 +485,16 @@ const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-function statsOn() { return lsGet(STATS_KEY) === 'yes'; }
+// Medición de audiencia sin consentimiento previo (guía AEPD de enero de 2024): datos anónimos, solo para
+// este juego, sin cruzarlos ni cederlos. No se guarda ningún identificador en el dispositivo: cada sesión
+// usa un código temporal que desaparece al cerrar el juego. Se puede desactivar en Ajustes.
+function statsOn() { return lsGet(STATS_KEY) !== 'no'; }
+const SESSION_ID = 's-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const sessAttempts = {};
+// Limpieza de lo que guardaban versiones anteriores
+try { localStorage.removeItem('papiro_attempts'); if (!localStorage.getItem('papiro_pub')) localStorage.removeItem('papiro_player'); } catch (e) {}
+// El identificador del dispositivo solo existe si el jugador publica en la clasificación (para mantener su marca)
+function existingPlayer() { return lsGet('papiro_player'); }
 function playerId() {
   let id = lsGet('papiro_player');
   if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); lsSet('papiro_player', id); }
@@ -497,17 +507,14 @@ function sbInsert(table, row) {
     body: JSON.stringify(row),
   }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); });
 }
-function nextAttempt(li) {
-  let a = {}; try { a = JSON.parse(lsGet('papiro_attempts') || '{}'); } catch (e) {}
-  a[li] = (a[li] || 0) + 1; lsSet('papiro_attempts', JSON.stringify(a)); return a[li];
-}
+function nextAttempt(li) { sessAttempts[li] = (sessAttempts[li] || 0) + 1; return sessAttempts[li]; }
 function logRun(outcome, extra) {
   if (!P || P.logged || !LV) return;
   P.logged = true;
   if (!statsOn() || PREVIEW) return;   // en modo pruebas no se envían estadísticas
   const prg = !LV.endless && FINISH ? clamp((P.x - START.x) / Math.max(1, FINISH.x - START.x), 0, 1) : null;
   const row = Object.assign({
-    player: playerId(), version: GAME_VERSION, level: LI, level_name: (LV.name || '').slice(0, 60), outcome,
+    player: SESSION_ID, version: GAME_VERSION, level: LI, level_name: (LV.name || '').slice(0, 60), outcome,
     time_s: Math.round(runTime * 100) / 100, hp: Math.round(clamp(P.hp, 0, 100)), items: gotItems, relics: gotRelics,
     progress: prg === null ? null : Math.round(prg * 1000) / 1000, end_x: Math.round(P.x), end_y: Math.round(P.y),
     attempt: nextAttempt(LI), device: isTouch ? 'touch' : 'desktop', screen_w: Math.min(32000, innerWidth), screen_h: Math.min(32000, innerHeight),
@@ -578,7 +585,7 @@ function loadLeaderboard() {
   $('lbTimeSec').hidden = endless;
   for (const id of ['lbScore', 'lbTime']) $(id).innerHTML = '<li class="empty">Cargando…</li>';
   const kinds = endless ? ['score'] : ['score', 'time'];
-  kinds.forEach(k => sbRpc('get_leaderboard', { p_level: lv, p_kind: k, p_player: playerId(), p_limit: 10 })
+  kinds.forEach(k => sbRpc('get_leaderboard', { p_level: lv, p_kind: k, p_player: existingPlayer(), p_limit: 10 })
     .then(rows => { if (me === lbReq) lbRender($(k === 'time' ? 'lbTime' : 'lbScore'), rows || [], k); })
     .catch(() => { if (me === lbReq) $(k === 'time' ? 'lbTime' : 'lbScore').innerHTML = '<li class="empty">No se ha podido cargar. Comprueba tu conexión.</li>'; }));
 }
@@ -763,7 +770,6 @@ syncSoundBtn();
 // ====== Menú de niveles ======
 const menuOpen = () => $('menuOv').classList.contains('on');
 function openMenu() {
-  $('statsAsk').hidden = lsGet(STATS_KEY) !== null;
   const nextLv = prog.lv[0] ? Math.min(prog.unlocked, NL - 1) : 0;
   let cranes = 0, cranesMax = 0;
   const tdone = !!prog.lv[0];
@@ -816,11 +822,7 @@ function openMenu() {
 }
 // ====== Ajustes ======
 // --- consentimiento ---
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-stats]'); if (!b) return;
-  lsSet(STATS_KEY, b.dataset.stats); $('statsAsk').hidden = true; syncSettings();
-});
-$('setStats').addEventListener('click', () => { lsSet(STATS_KEY, statsOn() ? 'no' : 'yes'); $('statsAsk').hidden = true; syncSettings(); });
+$('setStats').addEventListener('click', () => { lsSet(STATS_KEY, statsOn() ? 'no' : 'yes'); syncSettings(); });
 // --- opinión ---
 let fbRating = 0;
 function openFeedback() {
@@ -847,7 +849,7 @@ $('fbSend').addEventListener('click', () => {
   const msg = $('fbMsg').value.trim().slice(0, 1500);
   if (!fbRating && !msg) { $('fbErr').textContent = 'Elige una valoración o escribe algo.'; $('fbErr').hidden = false; return; }
   $('fbSend').disabled = true; $('fbSend').textContent = 'Enviando…'; $('fbErr').hidden = true;
-  sbInsert('feedback', { player: statsOn() ? playerId() : null, version: GAME_VERSION, rating: fbRating || null,
+  sbInsert('feedback', { player: null, version: GAME_VERSION, rating: fbRating || null,
     level_hint: $('fbLevel').value.slice(0, 60), message: msg || null, device: isTouch ? 'touch' : 'desktop' })
     .then(() => { $('fbForm').hidden = true; $('fbDone').hidden = false; $('fbClose').focus({ preventScroll: true }); })
     .catch(() => { $('fbErr').textContent = 'No se ha podido enviar. Comprueba tu conexión e inténtalo de nuevo.'; $('fbErr').hidden = false; $('fbSend').disabled = false; $('fbSend').textContent = 'Enviar'; });

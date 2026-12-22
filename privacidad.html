@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papiro · Privacidad</title>
+<meta name="description" content="Qué datos recoge Papiro, para qué y cómo desactivarlos.">
+<style>
+@font-face{font-family:"Cinzel";font-weight:700;font-display:swap;src:url(fonts/cinzel-700.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(fonts/alegreya-sans-400.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(fonts/alegreya-sans-700.woff2) format("woff2")}
+:root{color-scheme:dark;--deep:#070b16;--ink:#dbe6ff;--mist:#8fa6cf;--line:rgba(219,230,255,.18);--card:rgba(13,20,40,.85)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 70% 0,#16244a 0,#0b1328 40%,var(--deep) 75%) fixed;color:var(--ink);font:18px/1.6 "Alegreya Sans",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:40px 22px 60px}
+h1{font-family:"Cinzel",Georgia,serif;font-size:clamp(30px,6vw,44px);margin:0 0 4px;text-shadow:0 0 24px rgba(150,190,255,.5)}
+h2{font-family:"Cinzel",Georgia,serif;font-size:22px;margin:34px 0 8px;color:#f2f6ff}
+p,li{color:#c6d4f2}
+.sub{color:var(--mist);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:#f2f6ff;font-weight:700}
+code{font-size:.9em;color:#cfe0ff}
+a{color:#cfe0ff}
+.back{display:inline-block;margin-top:30px;padding:10px 18px;border:1px solid rgba(219,230,255,.45);border-radius:4px;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Privacidad</h1>
+  <p class="sub">Papiro (beta) · Última actualización: 22 de diciembre de 2026</p>
+
+  <div class="card">
+    <p style="margin:0"><b>En resumen:</b> Papiro no pide tu nombre, correo ni ubicación, no muestra publicidad y no vende ni cede datos a nadie. Solo envía estadísticas anónimas de las partidas para mejorar el juego, y puedes desactivarlas en ⚙ Ajustes.</p>
+  </div>
+
+  <h2>1. Estadísticas anónimas de juego</h2>
+  <p>Para saber qué niveles resultan demasiado difíciles y dónde se atasca la gente, al terminar cada intento el juego envía:</p>
+  <ul>
+    <li>el nivel, el resultado (superado, puntuación insuficiente, choque o abandono), el tiempo, los puntos, el rango y la vida restante;</li>
+    <li>los premios y grullas recogidos, hasta dónde llegaste y el punto del nivel donde terminó el intento;</li>
+    <li>si juegas con pantalla táctil u ordenador, el tamaño de la pantalla y la versión del juego.</li>
+  </ul>
+  <p>No se guarda ningún identificador en tu dispositivo para esto: cada vez que abres el juego se usa un código temporal que desaparece al cerrarlo, de modo que no se puede saber quién eres ni seguirte de un día a otro. Estos datos se usan solo para mejorar Papiro: no se cruzan con otros datos ni se ceden a terceros.</p>
+  <p><b>Cómo desactivarlas:</b> en el menú, ⚙ Ajustes → «Estadísticas anónimas» → Desactivadas.</p>
+
+  <h2>2. Opiniones</h2>
+  <p>Si usas el botón «Ayúdanos a mejorar», se envían la valoración, el tema elegido y el texto que escribas, junto con el tipo de dispositivo y la versión del juego. Es anónimo: por favor, no escribas tu nombre ni datos personales en el mensaje.</p>
+
+  <h2>3. Clasificación mundial</h2>
+  <p>Solo si decides publicar una marca, se guardan el nombre que elijas (visible para todos los jugadores), tu puntuación, tu tiempo y el rango. Para poder mejorar tu marca más adelante sin duplicarla, el juego guarda en tu dispositivo un código aleatorio que no te identifica. Usa un apodo, no tu nombre real. Si quieres que se borre una marca, pídelo en la dirección de contacto.</p>
+
+  <h2>4. Lo que se guarda solo en tu dispositivo</h2>
+  <table>
+    <tr><th>Dato</th><th>Para qué</th></tr>
+    <tr><td><code>crazygravity_progress_v2</code></td><td>Niveles desbloqueados, récords, rachas y vidas de los niveles extra.</td></tr>
+    <tr><td><code>crazygravity_audio_v1</code></td><td>Volumen de la música y los efectos.</td></tr>
+    <tr><td><code>papiro_stats_v1</code></td><td>Recordar si has desactivado las estadísticas.</td></tr>
+    <tr><td><code>papiro_name</code>, <code>papiro_pub</code>, <code>papiro_player</code></td><td>Solo si publicas en la clasificación: tu apodo, tus marcas publicadas y el código aleatorio de tu marca.</td></tr>
+  </table>
+  <p>Se borran si eliminas los datos del sitio en tu navegador.</p>
+
+  <h2>5. Dónde se guardan y cuánto tiempo</h2>
+  <p>Las estadísticas, opiniones y marcas se guardan en una base de datos de <b>Supabase</b>, en servidores de la Unión Europea (Irlanda), que actúa solo como proveedor técnico. Las estadísticas y opiniones se borran automáticamente a los 25 meses. Las marcas de la clasificación se mantienen mientras exista la clasificación.</p>
+  <p>El juego se sirve desde <b>GitHub Pages</b>, que, como cualquier servidor web, puede registrar datos técnicos de la conexión (como la dirección IP) por motivos de seguridad. Las fuentes tipográficas se sirven desde el propio sitio, sin servicios externos.</p>
+
+  <h2>6. Responsable y contacto</h2>
+  <p>Papiro es un proyecto personal en fase de pruebas, creado por <b>batistaGIS</b>. Para cualquier consulta, o para pedir que se borre una marca, escribe en <a href="https://github.com/batistaGIS/papiro/issues" target="_blank" rel="noopener">github.com/batistaGIS/papiro/issues</a>.</p>
+
+  <a class="back" href="./">← Volver al juego</a>
+</div>
+</body>
+</html>
