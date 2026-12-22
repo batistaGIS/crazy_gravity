@@ -163,6 +163,11 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .card .fbopen{display:block;margin:14px auto 0;font-size:15px}
 #fbOv{z-index:15}
 #lbOv{z-index:15}
+#shOv{z-index:16;background:rgba(4,7,14,.9)}
+#shOv .card{width:min(460px,94vw);max-height:96vh;overflow:auto}
+#shImg{display:block;width:min(320px,70vw,52vh);aspect-ratio:1;margin:10px auto 0;border-radius:6px;border:1px solid rgba(219,230,255,.25)}
+.card .shbtn{justify-self:auto;margin:0}
+#shOv .btns{flex-wrap:wrap;gap:8px}
 #lbOv,#fbOv{background:rgba(4,7,14,.9)}
 .card .lbrow .lnk{margin:0;min-height:32px;padding:2px 6px}
 .lbrow > span:first-child{text-align:center}
@@ -257,6 +262,13 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <h2>Avión roto</h2>
   <p>Un choque demasiado fuerte o un roce con las espinas de brillo ámbar. Busca otra trayectoria.</p>
   <div class="btns"><button data-act="retry">Reintentar<span class="key"> (R)</span></button><button data-act="menu">Niveles</button></div>
+</div></div>
+<div class="ov" id="shOv"><div class="card" role="dialog" aria-labelledby="shTitle">
+  <h2 id="shTitle">Comparte tu marca</h2>
+  <img id="shImg" alt="Imagen con tu puntuación en Papiro">
+  <p class="sub" id="shHint">Descarga la imagen y envíala por WhatsApp junto con el mensaje.</p>
+  <div class="btns"><a class="mbtn shbtn" id="shDl" download="papiro.png">Descargar imagen</a><a class="mbtn shbtn" id="shWa" target="_blank" rel="noopener">Abrir WhatsApp</a><button id="shCopy">Copiar mensaje</button></div>
+  <div class="btns"><button id="shClose">Volver</button></div>
 </div></div>
 <div class="ov" id="lbOv"><div class="card" role="dialog" aria-labelledby="lbTitle">
   <h2 id="lbTitle">Clasificación mundial</h2>
@@ -360,9 +372,9 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261222l"></script>
-<script src="extras.js?v=20261222l"></script>
-<script src="audio.js?v=20261222l"></script>
+<script src="levels.js?v=20261222n"></script>
+<script src="extras.js?v=20261222n"></script>
+<script src="audio.js?v=20261222n"></script>
 <script>
 {
 // ====== Configuración ======
@@ -732,6 +744,7 @@ addEventListener('keydown', e => {
   if (e.target && e.target.closest && e.target.closest('input,textarea,select')) return;
   if ($('fbOv').classList.contains('on')) { if (e.code === 'Escape') closeFeedback(); return; }
   if ($('lbOv').classList.contains('on')) { if (e.code === 'Escape') closeLeaderboard(); return; }
+  if ($('shOv').classList.contains('on')) { if (e.code === 'Escape') closeShare(); return; }
   if (e.code === 'Space') { e.preventDefault(); input.key = true; hideHint(); if (!e.repeat) doubleTap('key'); }
   else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') tryDash();
   else if (e.code === 'KeyR' && !menuOpen()) { if (canPlay(LI)) reset(); else openMenu(); }
@@ -758,6 +771,7 @@ document.addEventListener('click', e => {
   if (a === 'retry') { if (canPlay(LI)) reset(); else openMenu(); }
   else if (a === 'next') loadLevel(Math.min(LI + 1, NL - 1));
   else if (a === 'menu') openMenu();
+  else if (a === 'share') shareResult(b);
   else if (a === 'play') { if (isTouch) goFullscreen(); loadLevel(+b.dataset.lv); closeMenu(); }
 });
 $('menuBtn').addEventListener('click', e => { e.currentTarget.blur(); openMenu(); });
@@ -1203,9 +1217,12 @@ function endRun() {
   msg.push(PREVIEW ? 'Versión de prueba: vidas ilimitadas' : L > 0 ? (L === 1 ? 'Te queda 1 vida' : 'Te quedan ' + L + ' vidas') : 'Sin vidas: encadena otra racha de ' + STREAK_NEED + ' para volver');
   $('winBest').innerHTML = msg.filter(Boolean).join(' · ');
   setupLbRow(true, total, null, rank);
-  $('winBtns').innerHTML = again
+  grabShot();
+  shareInfo = { endless: true, level: LI, name: e.name, score: total, rank, dist };
+  setTimeout(prepShare, 1200);
+  $('winBtns').innerHTML = '<button data-act="share">Compartir</button>' + (again
     ? '<button data-act="retry">Otra vida<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>'
-    : '<button data-act="menu">Seguir con los niveles</button>';
+    : '<button data-act="menu">Seguir con los niveles</button>');
   P.passed = false;
 }
 
@@ -1221,6 +1238,7 @@ function win() {
   logRun(pass ? 'win' : 'short', { score: total, min_score: LV.min, rank: pass ? rank : '-' });
   clearCardSeq();
   winFx = { t: 0, pass, rank, fade: 1, spark: 0, burst: false };
+  grabShot();
   if (pass) {
     paperBurst(P.x, P.y, 18, 260);
     for (let i = 0; i < Math.min(gotRelics, 6); i++)
@@ -1282,10 +1300,13 @@ function win() {
   else if (!LV.tutorial && prog.streak) msg.unshift('Racha: ' + prog.streak + ' de ' + STREAK_NEED + ' con rango A o S');
   $('winBest').innerHTML = msg.join(' · ');
   setupLbRow(pass && !LV.tutorial, total, t, rank);
+  shareBlobP = null;
+  shareInfo = pass ? { level: LI, name: LV.name, score: total, rank: LV.tutorial ? null : rank, time: t, relics: gotRelics, relicsMax: RELICS } : null;
+  const shareBtn = pass ? '<button data-act="share">Compartir</button>' : '';
   $('winBtns').innerHTML = (unlockedNow >= 0 ? '<button data-act="play" data-lv="' + unlockedNow + '">» Jugar ' + LEVELS[unlockedNow].name + '</button>' : '')
     + (pass && !last
     ? '<button data-act="next">' + (LV.tutorial ? 'Empezar nivel 1' : 'Siguiente nivel') + '<span class="key"> (Enter)</span></button><button data-act="retry">Repetir<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>'
-    : '<button data-act="retry">' + (pass ? 'Repetir' : 'Reintentar') + '<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>');
+    : '<button data-act="retry">' + (pass ? 'Repetir' : 'Reintentar') + '<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>') + shareBtn;
   for (let i = 0; i < (pass ? 28 : 0); i++) spawn(P.x, P.y, (Math.random() - .5) * 380, -Math.random() * 300, 1, ['#dbe6ff', '#9fd0ff', '#ffffff', '#bfe3ff'][i % 4], 2.5);
   updateHud();
 }
@@ -1386,6 +1407,7 @@ function tween(el, from, to, dur, pre) {
   })(t0);
 }
 function startCardSeq() {
+  if (shareInfo) setTimeout(prepShare, 30);
   const card = $('winOv').querySelector('.card');
   if (REDUCE_MOTION) return;
   const spans = [...$('winRows').children], scoreEl = $('winScore'), rk = $('winRank');
@@ -1430,6 +1452,104 @@ function clearCardSeq() {
   $('winOv').querySelector('.card').classList.remove('seq');
   for (const id of ['winNeed', 'winBest', 'winBtns', 'lbRow']) $(id).classList.remove('in');
 }
+// ====== Compartir la marca como imagen ======
+const SHARE_URL = 'https://batistagis.github.io/papiro/';
+let winShot = null, shareInfo = null, shareUrl = null, shareBlobP = null;
+// La imagen se prepara en cuanto aparece la tarjeta: así, al pulsar Compartir, el móvil la envía al instante
+function fetchPosition(i) {
+  if (PREVIEW || !i || i.level < 1 || i.pos !== undefined) return Promise.resolve();
+  const req = sbRpc('score_position', { p_level: i.level, p_score: Math.max(0, Math.round(i.score)), p_time: i.time == null ? null : Math.round(i.time * 100) / 100, p_player: existingPlayer() })
+    .then(j => { i.pos = j; }).catch(() => { i.pos = null; });
+  return Promise.race([req, new Promise(r => setTimeout(r, 3000))]);   // sin conexión, la imagen sale sin puesto
+}
+function prepShare() { const i = shareInfo; shareBlobP = i ? fetchPosition(i).then(() => makeShareImage(i)).catch(() => null) : null; }
+function grabShot() {
+  try { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); winShot = c; } catch (e) { winShot = null; }
+}
+function shareText(i) {
+  return (i.endless ? 'He llegado a ' + num(i.dist) + ' m en el nivel extra «' + i.name + '» de Papiro, con ' + num(i.score) + ' puntos'
+    : 'He superado el ' + (i.level ? 'nivel ' + i.level + ' («' + i.name + '»)' : 'tutorial') + ' de Papiro con ' + num(i.score) + ' puntos'
+      + (i.rank ? ', rango ' + i.rank : '') + (i.time != null ? ', en ' + fmt(i.time) : ''))
+    + (posText(i) ? ' (' + posText(i) + ')' : '') + '. ¿Me superas? 🛩️\n' + SHARE_URL;
+}
+function posText(i, long) {
+  const p = i && i.pos; if (!p || !p.score_pos) return '';
+  return 'puesto ' + p.score_pos + ' de ' + p.total + ' en la clasificación mundial' + (p.time_pos ? ', ' + p.time_pos + '.º en tiempo' : '');
+}
+function diamond(g, x, y, r) { g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); }
+async function makeShareImage(i) {
+  try { await Promise.all(['700 80px Cinzel', '600 40px Cinzel', '500 40px "Alegreya Sans"', '700 40px "Alegreya Sans"'].map(f => document.fonts.load(f))); } catch (e) {}
+  const S = 1080, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'), SER = SERIF, SAN = '"Alegreya Sans",system-ui,sans-serif';
+  g.fillStyle = '#070b16'; g.fillRect(0, 0, S, S);
+  if (winShot) {
+    const k = Math.max(S / winShot.width, S / winShot.height) * 1.08, w = winShot.width * k, h = winShot.height * k;
+    g.drawImage(winShot, (S - w) / 2, (S - h) / 2 - 40, w, h);
+  }
+  let gr = g.createLinearGradient(0, 0, 0, 330); gr.addColorStop(0, 'rgba(3,6,14,.92)'); gr.addColorStop(1, 'rgba(3,6,14,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, S, 330);
+  gr = g.createLinearGradient(0, 560, 0, S); gr.addColorStop(0, 'rgba(3,6,14,0)'); gr.addColorStop(.35, 'rgba(3,6,14,.86)'); gr.addColorStop(1, 'rgba(3,6,14,.97)');
+  g.fillStyle = gr; g.fillRect(0, 560, S, S - 560);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#f2f6ff';
+  g.shadowColor = 'rgba(150,190,255,.85)'; g.shadowBlur = 34;
+  g.font = '700 128px ' + SER; g.fillText('Papiro', S / 2, 150);
+  g.shadowBlur = 14; g.fillStyle = '#cfe0ff'; g.font = '600 30px ' + SER; g.fillText('( B E T A )', S / 2, 196);
+  g.fillStyle = '#f2f6ff'; g.font = '700 40px ' + SER; g.shadowBlur = 18;
+  g.fillText(i.endless ? 'Nivel extra · ' + i.name : i.level ? 'Nivel ' + i.level + ' · ' + i.name : 'Tutorial', S / 2, 262);
+  // rango y puntuación
+  const cy = 760;
+  if (i.rank) {
+    g.shadowBlur = i.rank === 'S' ? 40 : 18; g.shadowColor = 'rgba(190,220,255,.9)';
+    diamond(g, 250, cy, 92); g.fillStyle = 'rgba(13,20,40,.9)'; g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(219,230,255,.75)'; g.stroke();
+    g.fillStyle = '#ffffff'; g.font = '700 104px ' + SER; g.textBaseline = 'middle'; g.fillText(i.rank, 250, cy + 6); g.textBaseline = 'alphabetic';
+  }
+  const tx = i.rank ? 640 : S / 2;
+  g.shadowColor = 'rgba(150,190,255,.8)'; g.shadowBlur = 24; g.fillStyle = '#f2f6ff';
+  g.font = '700 118px ' + SER; g.fillText(num(i.score), tx, cy + 22);
+  g.shadowBlur = 0; g.fillStyle = '#b9c8e8'; g.font = '500 38px ' + SAN; g.fillText('puntos', tx, cy + 70);
+  const det = i.endless ? num(i.dist) + ' m recorridos' : [i.time != null ? 'Tiempo ' + fmt(i.time) : '', i.relicsMax ? 'Grullas ' + i.relics + '/' + i.relicsMax : ''].filter(Boolean).join('   ·   ');
+  g.fillStyle = '#dbe6ff'; g.font = '700 40px ' + SAN; g.fillText(det, S / 2, 905);
+  const p = i.pos;
+  if (p && p.score_pos) {
+    const line = 'Clasificación mundial: ' + p.score_pos + '.º de ' + p.total + (p.time_pos ? '  ·  ' + p.time_pos + '.º en tiempo' : '');
+    g.font = '700 38px ' + SAN; const w = g.measureText(line).width + 64;
+    g.fillStyle = 'rgba(219,230,255,.1)'; g.strokeStyle = 'rgba(219,230,255,.5)'; g.lineWidth = 2;
+    g.beginPath(); g.roundRect ? g.roundRect(S / 2 - w / 2, 935, w, 62, 31) : g.rect(S / 2 - w / 2, 935, w, 62); g.fill(); g.stroke();
+    g.fillStyle = '#f2f6ff'; g.shadowColor = 'rgba(150,190,255,.7)'; g.shadowBlur = 12; g.fillText(line, S / 2, 979); g.shadowBlur = 0;
+  }
+  g.fillStyle = '#8fa6cf'; g.font = '500 30px ' + SAN; g.fillText('¿Me superas? Juega gratis en el navegador', S / 2, 1046);
+  return new Promise(res => c.toBlob(b => res(b), 'image/png'));
+}
+async function shareResult(btn) {
+  if (!shareInfo) return;
+  const old = btn.innerHTML; btn.disabled = true; btn.textContent = 'Preparando…';
+  try {
+    const blob = (shareBlobP && await shareBlobP) || await fetchPosition(shareInfo).then(() => makeShareImage(shareInfo));
+    const text = shareText(shareInfo);
+    const file = new File([blob], 'papiro-marca.png', { type: 'image/png' });
+    if (isTouch && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text }); }
+      catch (e) { if (e && e.name !== 'AbortError') openShareFallback(blob, text); }
+    } else openShareFallback(blob, text);
+  } catch (e) { console.warn(e); }
+  btn.disabled = false; btn.innerHTML = old;
+}
+function openShareFallback(blob, text) {
+  if (shareUrl) URL.revokeObjectURL(shareUrl);
+  shareUrl = URL.createObjectURL(blob);
+  $('shImg').src = shareUrl; $('shDl').href = shareUrl;
+  $('shWa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+  $('shCopy').textContent = 'Copiar mensaje'; $('shCopy').dataset.text = text;
+  $('shHint').textContent = isTouch ? 'Descarga la imagen y envíala por WhatsApp junto con el mensaje.' : 'Descarga la imagen, abre WhatsApp y adjúntala al mensaje.';
+  $('shOv').classList.add('on');
+}
+function closeShare() { $('shOv').classList.remove('on'); }
+$('shClose').addEventListener('click', closeShare);
+$('shCopy').addEventListener('click', e => {
+  const t = e.currentTarget.dataset.text || '';
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { e.currentTarget.textContent = '¡Copiado!'; }, () => { e.currentTarget.textContent = 'No se pudo copiar'; });
+});
+
 // Salta la escena: primero el vuelo, luego la cuenta de puntos
 function skipWin() {
   if (!P || P.state !== 'won' || !LV || LV.endless) return false;
@@ -2135,6 +2255,7 @@ function frame(now) {
   if (window.CGAudio) CGAudio.thrust(P.state === 'flying' && thrusting() && !overlayOpen && !portrait, Math.hypot(P.vx, P.vy), P.state === 'flying' && !overlayOpen && !portrait);
   updateFx(dt);
   render();
+  if (P.state === 'won' && winFx && winFx.pass && !winFx.shot && winFx.t > .95 && winFx.t < 2) { winFx.shot = true; grabShot(); }
   updateHud();
   requestAnimationFrame(frame);
 }
