@@ -328,6 +328,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 #introCv{position:absolute;inset:0;width:100%;height:100%}
 #intro .ititle{position:absolute;left:0;right:0;top:max(7vh,calc(env(safe-area-inset-top) + 18px));text-align:center;pointer-events:none;padding:0 16px}
 #intro .kick{margin:0;color:var(--mist);font-size:clamp(14px,2.2vw,19px);letter-spacing:.04em}
+#intro h1 .beta{font-size:.32em;font-weight:700;letter-spacing:.06em;color:#cfe0ff;vertical-align:.9em;text-shadow:0 0 14px rgba(150,190,255,.5)}
 #intro h1{margin:.08em 0 0;font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:clamp(44px,9.5vw,128px);line-height:1;color:#f2f6ff;text-shadow:0 0 28px rgba(150,190,255,.55),0 0 80px rgba(110,150,240,.35)}
 #intro .orn{width:min(360px,60vw);height:1px;margin:16px auto 0;background:linear-gradient(90deg,transparent,#dbe6ff,transparent);position:relative}
 #intro .orn::after{content:"";position:absolute;left:50%;top:-5px;width:9px;height:9px;background:#f2f6ff;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 12px #bfe3ff}
@@ -341,14 +342,14 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </style>
 <div id="intro" role="dialog" aria-label="Portada de Papiro">
   <canvas id="introCv" aria-hidden="true"></canvas>
-  <div class="ititle"><p class="kick">Un avión de papel contra la gravedad</p><h1>Papiro</h1><div class="orn"></div></div>
+  <div class="ititle"><p class="kick">Un avión de papel contra la gravedad</p><h1>Papiro <span class="beta">(beta)</span></h1><div class="orn"></div></div>
   <div class="iplay"><button id="introPlay">Jugar</button><p class="ihint" id="introHint">Pulsa Enter o haz clic para empezar</p><a href="guia.html" target="_blank" rel="noopener" id="introGuide">Guía del juego</a></div>
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261222d"></script>
-<script src="extras.js?v=20261222d"></script>
-<script src="audio.js?v=20261222d"></script>
+<script src="levels.js?v=20261222e"></script>
+<script src="extras.js?v=20261222e"></script>
+<script src="audio.js?v=20261222e"></script>
 <script>
 {
 // ====== Configuración ======
