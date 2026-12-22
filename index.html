@@ -347,9 +347,9 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </div>
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
-<script src="levels.js?v=20261222f"></script>
-<script src="extras.js?v=20261222f"></script>
-<script src="audio.js?v=20261222f"></script>
+<script src="levels.js?v=20261222g"></script>
+<script src="extras.js?v=20261222g"></script>
+<script src="audio.js?v=20261222g"></script>
 <script>
 {
 // ====== Configuración ======
@@ -375,7 +375,9 @@ const LEVELS = [...(window.CG_LEVELS || [])];
 const NL = LEVELS.length;                       // niveles de la progresión (tutorial + 16)
 const EXTRAS = window.CG_EXTRAS || [];
 const EX0 = NL;                                 // índice del primer nivel extra
-const PREVIEW = true;                           // versión de prueba: todos los niveles y extras abiertos
+// Niveles bloqueados: se abren superando el anterior; los extras, con rachas.
+// Para probarlo todo abierto, añade ?pruebas al final de la dirección.
+const PREVIEW = new URLSearchParams(location.search).has('pruebas');
 const EXTRA_LIVES = 3;
 function makeExtraLevel(e) {
   const v = e.world === 'v';
@@ -473,7 +475,7 @@ function nextAttempt(li) {
 function logRun(outcome, extra) {
   if (!P || P.logged || !LV) return;
   P.logged = true;
-  if (!statsOn()) return;
+  if (!statsOn() || PREVIEW) return;   // en modo pruebas no se envían estadísticas
   const prg = !LV.endless && FINISH ? clamp((P.x - START.x) / Math.max(1, FINISH.x - START.x), 0, 1) : null;
   const row = Object.assign({
     player: playerId(), version: GAME_VERSION, level: LI, level_name: (LV.name || '').slice(0, 60), outcome,
@@ -498,6 +500,7 @@ function setupLbRow(ok, score, time, rank) {
   const row = $('lbRow');
   if (!LV || LV.tutorial || LI < 1) { row.hidden = true; lbCur = null; return; }
   row.hidden = false;
+  if (PREVIEW) ok = false;   // en modo pruebas no se publica en la clasificación
   lbCur = ok ? { level: LI, score: Math.max(0, Math.round(score)), time: time == null ? null : Math.round(time * 100) / 100, rank } : null;
   const pub = pubMap()[LI];
   const better = lbCur && (!pub || pub.s == null || lbCur.score > pub.s || (lbCur.time != null && (pub.t == null || lbCur.time < pub.t)));
