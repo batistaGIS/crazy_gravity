@@ -2,8 +2,8 @@
 
 Juego 2D de habilidad y física con un avión de papel en una caverna oscura.
 
-- **Jugar:** abre `index.html` (o la web de GitHub Pages del repositorio).
-- **Guía del juego:** `guia.html`.
+- **Jugar:** https://batistagis.github.io/papiro/ (o abre `index.html` en local).
+- **Guía del juego:** https://batistagis.github.io/papiro/guia.html
 
 ## Archivos
 
