@@ -92,6 +92,11 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .card h2::after{content:"";display:block;width:160px;height:1px;margin:12px auto 0;background:linear-gradient(90deg,transparent,var(--pale),transparent)}
 .card .big{font-family:"Cinzel",Georgia,serif;font-size:42px;font-weight:700;font-variant-numeric:tabular-nums;margin:8px 0 0;text-shadow:0 0 18px rgba(150,190,255,.5)}
 .card p{margin:8px 0 0}
+.pbar{position:relative;height:8px;margin:16px 4px 0;background:rgba(219,230,255,.12);border-radius:4px}
+.pbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#7fa8e6,#dbe6ff)}
+.pbar b{position:absolute;top:-5px;width:2px;height:18px;margin-left:-1px;background:#bfe3ff;box-shadow:0 0 8px #bfe3ff}
+#loseTxt .rec,.lhint{font-size:14px}
+.lhint{color:var(--mist)}
 .rank{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px}
 #winOv .card{width:min(420px,92vw);max-height:96vh;overflow:auto;padding:18px 24px 20px}
 #winRank{font-family:"Cinzel",Georgia,serif;font-size:68px;font-weight:700;line-height:1;width:80px;height:80px;display:grid;place-items:center;border:1px solid rgba(219,230,255,.45);transform:rotate(45deg)}
@@ -260,7 +265,8 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 </div></div>
 <div class="ov" id="loseOv"><div class="card">
   <h2>Avión roto</h2>
-  <p>Un choque demasiado fuerte o un roce con las espinas de brillo ámbar. Busca otra trayectoria.</p>
+  <div id="loseProg" hidden><div class="pbar"><i id="loseBarNow"></i><b id="loseBarBest" title="Tu mejor intento"></b></div><p id="loseTxt"></p></div>
+  <p class="lhint" id="loseHint">Pulsa Espacio o haz clic para volar otra vez</p>
   <div class="btns"><button data-act="retry">Reintentar<span class="key"> (R)</span></button><button data-act="menu">Niveles</button></div>
 </div></div>
 <div class="ov" id="shOv"><div class="card" role="dialog" aria-labelledby="shTitle">
@@ -329,6 +335,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
     <label class="srow"><span>Música</span><input type="range" id="musicVol" min="0" max="1" step="0.05"></label>
     <label class="srow"><span>Efectos</span><input type="range" id="sfxVol" min="0" max="1" step="0.05"></label>
     <div class="srow" id="fsRow"><span>Pantalla completa</span><button class="tog" id="setFs">Activar</button></div>
+    <div class="srow"><span>Fantasma<small class="sdesc">Tu mejor vuelo en cada nivel vuela a tu lado. Se guarda solo en este dispositivo.</small></span><button class="tog" id="setGhost" aria-pressed="true">Activado</button></div>
     <div class="srow"><span>Estadísticas anónimas<small class="sdesc">Nivel, resultado, tiempo y dónde te estrellas, sin identificarte. <a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></small></span><button class="tog" id="setStats" aria-pressed="false">Desactivadas</button></div>
     <h3 class="mh">Controles</h3>
     <div class="ctrls" id="ctrlTxt"></div>
@@ -493,7 +500,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9-beta';
+const GAME_VERSION = '0.9.1-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -535,6 +542,72 @@ function logRun(outcome, extra) {
   }, extra || {});
   sbInsert('runs', row).catch(() => {});
 }
+// ====== Fantasma y mejor distancia (solo en este dispositivo, nunca se envía) ======
+// Se graba cada vuelo y se guarda el mejor por nivel: si aún no lo has superado, el que llegó más lejos;
+// si ya lo superaste, el más rápido. En el siguiente intento vuela a tu lado como una silueta.
+const GHOST_KEY = 'papiro_ghost_v1', GHOST_ON_KEY = 'papiro_ghost_on', GHOST_HZ = 20, GHOST_MAX = 20 * 150;
+let ghosts = {};
+try { ghosts = JSON.parse(lsGet(GHOST_KEY) || '{}') || {}; } catch (e) { ghosts = {}; }
+const ghostOn = () => lsGet(GHOST_ON_KEY) !== 'no';
+let gRec = null, ghost = null, bestMark = null;
+const tracked = () => LV && !LV.endless && FINISH;
+function progressNow() { return tracked() ? clamp((P.x - START.x) / Math.max(1, FINISH.x - START.x), 0, 1) : 0; }
+function ghostStart() {
+  const g = tracked() ? ghosts[LI] : null;
+  ghost = g && g.d && g.d.length > 5 && ghostOn() ? g : null;
+  bestMark = g && g.best > .02 && g.best < .999 && !(prog.lv[LI] && !LV.tutorial) ? g.best : null;
+  gRec = tracked() ? { d: [] } : null;
+}
+function ghostRecord() {
+  if (!gRec || gRec.d.length >= GHOST_MAX * 3) return;
+  while (gRec.d.length / 3 <= P.gt * GHOST_HZ) gRec.d.push(Math.round(P.x), Math.round(P.y), Math.round(P.a * 100));
+}
+// Guarda el vuelo si es mejor que el anterior y devuelve { p, best, prev, isBest }
+function ghostFinish(pass) {
+  if (!gRec) return null;
+  const p = pass === null ? progressNow() : pass ? 1 : progressNow(), old = ghosts[LI];
+  const prevBest = old ? old.best || 0 : 0, t = Math.round(runTime * 100) / 100;
+  const better = !old || !old.d ? true : pass !== !!old.pass ? pass : pass ? t < old.t : p > (old.p || 0) + .002;
+  const g = better ? { pass: !!pass, t, p, d: gRec.d } : { ...old };
+  g.best = Math.max(prevBest, p);
+  ghosts[LI] = g; gRec = null;
+  try { localStorage.setItem(GHOST_KEY, JSON.stringify(ghosts)); }
+  catch (e) { try { const k = {}; k[LI] = g; ghosts = k; localStorage.setItem(GHOST_KEY, JSON.stringify(k)); } catch (e2) {} }
+  return { p, best: g.best, prev: prevBest, isBest: p > prevBest + .002 };
+}
+function ghostPose() {
+  if (!ghost || P.state !== 'flying') return null;
+  const d = ghost.d, n = d.length / 3, f = P.gt * GHOST_HZ, i = Math.floor(f);
+  if (i >= n - 1) return null;
+  const k = f - i, j = i * 3, a0 = d[j + 2] / 100, a1 = d[j + 5] / 100;
+  return { x: d[j] + (d[j + 3] - d[j]) * k, y: d[j + 1] + (d[j + 4] - d[j + 1]) * k, a: a0 + wrap(a1 - a0) * k };
+}
+function drawGhost() {
+  const g = ghostPose(); if (!g) return;
+  const flip = Math.cos(g.a) < 0 ? -1 : 1;
+  ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.a); ctx.scale(1.3, 1.3 * flip);
+  ctx.globalAlpha = .6; ctx.lineJoin = 'round'; ctx.lineWidth = 1.4; ctx.setLineDash([3, 2.5]);
+  ctx.strokeStyle = '#bfe3ff'; ctx.fillStyle = 'rgba(160,205,255,.16)';
+  planePath([[18, 0], [-14, -10], [-8, 1]]); ctx.fill(); ctx.stroke();
+  planePath([[18, 0], [-8, 1], [-12, 8]]); ctx.fill(); ctx.stroke();
+  ctx.restore(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+}
+// Marca en el mundo: hasta dónde llegaste en tu mejor intento
+function drawBestMark() {
+  if (bestMark === null) return;
+  const x = START.x + bestMark * (FINISH.x - START.x);
+  const vx0 = cam.x - vw / 2 / scale - 80, vx1 = cam.x + vw / 2 / scale + 80;
+  if (x < vx0 || x > vx1) return;
+  ctx.setLineDash([6, 10]); ctx.strokeStyle = 'rgba(191,227,255,.35)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, GROUND_Y); ctx.stroke(); ctx.setLineDash([]);
+  const ty = clamp(cam.y - vh / 2 / scale + 70, 30, GROUND_Y - 40);
+  ctx.fillStyle = 'rgba(8,13,26,.8)'; ctx.strokeStyle = 'rgba(191,227,255,.5)'; ctx.lineWidth = 1;
+  rr(x - 62, ty - 15, 124, 28, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#dbeeff'; ctx.font = `700 13px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('Tu mejor · ' + Math.round(bestMark * 100) + ' %', x, ty);
+  ctx.textBaseline = 'alphabetic';
+}
+
 // ====== Clasificación mundial ======
 function pubMap() { try { return JSON.parse(lsGet('papiro_pub') || '{}'); } catch (e) { return {}; } }
 function sbRpc(fn, args) {
@@ -680,10 +753,11 @@ const input = { key: false, mouseBtn: false, thrustTouches: new Map(), mouse: { 
 const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
 
 function reset() {
+  if (P && P.state === 'flying' && runTime > 1) ghostFinish(null);
   abandonRun();
   P = { x: START.x, y: START.y, vx: 0, vy: 0, a: LV && LV.vertical ? 1.25 : -0.35, av: 0, flip: 1, hp: 100, state: 'ready',
         shield: false, dash: false, dashCd: 0, boost: 0, inv: 0,
-        dist: 0, trickPts: 0, tricks: 0, combo: 0, lastRing: -9, spin: 0, spinT: 0, prevA: 0 };
+        gt: 0, dist: 0, trickPts: 0, tricks: 0, combo: 0, lastRing: -9, spin: 0, spinT: 0, prevA: 0 };
   particles = []; shards = []; trail = []; floats = []; weatherNow = { wind: 0, rain: 0 }; topSpeed = 0;
   for (const r of rings) r.hit = false; gotItems = 0; gotRelics = 0; pickPts = 0;
   for (const k of pickups) k.taken = false;
@@ -692,6 +766,7 @@ function reset() {
   cam.x = START.x + (LV && LV.vertical ? 0 : 300); cam.y = START.y + (LV && LV.vertical ? 250 : -150);
   if (LV && LV.endless) buildEndless();
   $('winOv').classList.remove('on'); $('loseOv').classList.remove('on');
+  ghostStart();
   updateHud();
 }
 
@@ -711,6 +786,7 @@ cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (skipWin()) return;
   hideHint();
+  if (quickRetry()) { /* sigue: el mismo toque o clic ya propulsa */ }
   if (e.pointerType === 'mouse') {
     input.mouse.on = true; input.mouse.x = e.clientX; input.mouse.y = e.clientY;
     if (e.button === 0) { input.mouseBtn = true; doubleTap('mouse'); }
@@ -745,7 +821,7 @@ addEventListener('keydown', e => {
   if ($('fbOv').classList.contains('on')) { if (e.code === 'Escape') closeFeedback(); return; }
   if ($('lbOv').classList.contains('on')) { if (e.code === 'Escape') closeLeaderboard(); return; }
   if ($('shOv').classList.contains('on')) { if (e.code === 'Escape') closeShare(); return; }
-  if (e.code === 'Space') { e.preventDefault(); input.key = true; hideHint(); if (!e.repeat) doubleTap('key'); }
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat && !menuOpen()) quickRetry(); input.key = true; hideHint(); if (!e.repeat) doubleTap('key'); }
   else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') tryDash();
   else if (e.code === 'KeyR' && !menuOpen()) { if (canPlay(LI)) reset(); else openMenu(); }
   else if (e.code === 'Escape' || e.code === 'KeyM') { if (menuOpen() && !$('menuSet').hidden) showSettings(false); else if (menuOpen()) closeMenu(); else openMenu(); }
@@ -757,6 +833,11 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); input.key = false; } });
 addEventListener('blur', () => { input.key = false; input.mouseBtn = false; input.thrustTouches.clear(); joy.id = null; });
+// Reintento instantáneo tras un choque: Espacio, clic o toque fuera de la tarjeta
+function quickRetry() {
+  if (!P || P.state !== 'broken' || !LV || LV.endless || endTimer < .25 || overlayOpen || !canPlay(LI)) return false;
+  reset(); return true;
+}
 const lastTap = {};
 function doubleTap(src) {
   const now = performance.now();
@@ -838,6 +919,7 @@ function openMenu() {
 }
 // ====== Ajustes ======
 // --- consentimiento ---
+$('setGhost').addEventListener('click', () => { lsSet(GHOST_ON_KEY, ghostOn() ? 'no' : 'yes'); syncSettings(); });
 $('setStats').addEventListener('click', () => { lsSet(STATS_KEY, statsOn() ? 'no' : 'yes'); syncSettings(); });
 // --- opinión ---
 let fbRating = 0;
@@ -871,6 +953,7 @@ $('fbSend').addEventListener('click', () => {
     .catch(() => { $('fbErr').textContent = 'No se ha podido enviar. Comprueba tu conexión e inténtalo de nuevo.'; $('fbErr').hidden = false; $('fbSend').disabled = false; $('fbSend').textContent = 'Enviar'; });
 });
 function syncSettings() {
+  const gh = ghostOn(); $('setGhost').textContent = gh ? 'Activado' : 'Desactivado'; $('setGhost').setAttribute('aria-pressed', gh);
   const st = statsOn(); $('setStats').textContent = st ? 'Activadas' : 'Desactivadas'; $('setStats').setAttribute('aria-pressed', st);
   const A = window.CGAudio, on = !!A && !A.prefs.muted;
   $('musicVol').value = A ? A.prefs.music : 0; $('sfxVol').value = A ? A.prefs.sfx : 0;
@@ -960,7 +1043,7 @@ function step(dt) {
   if (P.state === 'won' && winFx) { winStep(dt); return; }
   if (P.state !== 'flying') return;
 
-  runTime += dt;
+  runTime += dt; P.gt += dt;   // P.gt: reloj del fantasma (los premios de tiempo no lo alteran)
   if (LV.endless) {
     P.dist = Math.max(P.dist, LV.vertical ? P.y - START.y : P.x - START.x);
     const dd = clamp(P.dist / LV.def.ramp, 0, 1), ph = LV.def.physics;
@@ -995,6 +1078,11 @@ function step(dt) {
     P.vx *= ns / sp; P.vy *= ns / sp;
   }
   P.x += P.vx * dt; P.y += P.vy * dt;
+  ghostRecord();
+  if (bestMark !== null && !P.beatBest && progressNow() > bestMark + .005) {
+    P.beatBest = true; floatText(P.x, P.y - 40, '¡Más lejos que nunca!');
+    window.CGAudio && CGAudio.pickup('heal');
+  }
 
   collide();
   if (P.state === 'flying') {
@@ -1171,7 +1259,7 @@ function collect(k) {
 function breakPlane() {
   if (P.state !== 'flying') return;
   P.state = 'broken'; P.hp = 0; shake = 16; flash = 1; endTimer = 0;
-  if (!LV.endless) logRun('crash');
+  if (!LV.endless) { logRun('crash'); fillLose(ghostFinish(false)); }
   if (!LV.tutorial && !LV.endless && prog.streak) { prog.streak = 0; saveProg(); }
   if (LV.endless) endRun();
   window.CGAudio && CGAudio.crash();
@@ -1186,6 +1274,16 @@ function breakPlane() {
     av: (Math.random() - .5) * 10,
   });
   for (let i = 0; i < 24; i++) spawn(P.x, P.y, (Math.random() - .5) * 420, (Math.random() - .5) * 420, .9, i % 3 ? '#dbe6ff' : '#ff8f3f', 3);
+}
+
+function fillLose(r) {
+  const el = $('loseProg');
+  if (!r) { el.hidden = true; return; }
+  el.hidden = false;
+  const pc = Math.round(r.p * 100), bp = Math.round(r.best * 100);
+  $('loseBarNow').style.width = pc + '%'; $('loseBarBest').style.left = bp + '%';
+  $('loseTxt').innerHTML = 'Has llegado al <b>' + pc + ' %</b> del recorrido'
+    + (r.isBest && r.prev > 0 ? '<br><span class="rec">¡Tu mejor distancia!</span>' : r.isBest ? '' : '<br>Tu mejor: ' + bp + ' %');
 }
 
 function endRun() {
@@ -1235,6 +1333,7 @@ function win() {
   const total = Math.round(timePts + itemPts + relicPts + hpPts + full);
   const rank = rankOf(total), pass = total >= LV.min, last = LI === NL - 1;
   P.passed = pass;
+  if (!LV.endless) ghostFinish(pass);
   logRun(pass ? 'win' : 'short', { score: total, min_score: LV.min, rank: pass ? rank : '-' });
   clearCardSeq();
   winFx = { t: 0, pass, rank, fade: 1, spark: 0, burst: false };
@@ -1594,7 +1693,7 @@ function updateFx(dt) {
   shake *= Math.exp(-dt * 8); flash = Math.max(0, flash - dt * 3);
   if (P.state === 'broken' || P.state === 'won') {
     endTimer += dt;
-    const wait = LV.endless ? 1 : P.state === 'won' ? (winFx && winFx.pass ? 2.05 : 1.1) : .7;
+    const wait = LV.endless ? 1 : P.state === 'won' ? (winFx && winFx.pass ? 2.05 : 1.1) : .45;
     const ov = $(P.state === 'won' || LV.endless ? 'winOv' : 'loseOv');
     if (endTimer > wait && !ov.classList.contains('on')) {
       ov.classList.add('on');
@@ -2188,7 +2287,7 @@ function render() {
   const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
   ctx.save();
   ctx.translate(vw / 2 + sx, vh / 2 + sy); ctx.scale(scale, scale); ctx.translate(-cam.x, -cam.y);
-  drawWorld(); drawParticles(); drawPlane(); drawCelebration(); drawFloats();
+  drawWorld(); drawBestMark(); drawParticles(); drawGhost(); drawPlane(); drawCelebration(); drawFloats();
   ctx.restore();
   drawOverlayUI();
 }
@@ -2261,7 +2360,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-if (isTouch) { $('pwKey').hidden = true; document.body.classList.add('touch'); }
+if (isTouch) { $('pwKey').hidden = true; document.body.classList.add('touch'); $('loseHint').textContent = 'Toca la pantalla para volar otra vez'; }
 $('rotFs').hidden = !document.documentElement.requestFullscreen;
 $('rotFs').addEventListener('click', e => { e.stopPropagation(); goFullscreen(); });
 resize();
