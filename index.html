@@ -424,7 +424,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
 <script src="levels.js?v=20261223a"></script>
-<script src="routes.js?v=20261223a"></script>
+<script src="routes.js?v=20261223b"></script>
 <script src="extras.js?v=20261223a"></script>
 <script src="audio.js?v=20261223a"></script>
 <script>
@@ -566,7 +566,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9.7-beta';
+const GAME_VERSION = '0.9.8-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -606,6 +606,7 @@ function logRun(outcome, extra) {
     progress: prg === null ? null : Math.round(prg * 1000) / 1000, end_x: Math.round(P.x), end_y: Math.round(P.y),
     attempt: nextAttempt(LI), device: isTouch ? 'touch' : 'desktop', screen_w: Math.min(32000, innerWidth), screen_h: Math.min(32000, innerHeight),
   }, extra || {});
+  if (LV.routeAt) row.route = P.route || null;
   sbInsert('runs', row).catch(() => {});
 }
 // ====== Fantasma y mejor distancia (solo en este dispositivo, nunca se envía) ======
@@ -889,7 +890,7 @@ function reset() {
   abandonRun();
   P = { x: START.x, y: START.y, vx: 0, vy: 0, a: LV && LV.vertical ? 1.25 : -0.35, av: 0, flip: 1, hp: 100, state: 'ready',
         shield: false, dash: false, dashCd: 0, boost: 0, inv: 0,
-        gt: 0, cpNext: 0, dist: 0, trickPts: 0, tricks: 0, combo: 0, lastRing: -9, spin: 0, spinT: 0, prevA: 0 };
+        gt: 0, cpNext: 0, route: '', dist: 0, trickPts: 0, tricks: 0, combo: 0, lastRing: -9, spin: 0, spinT: 0, prevA: 0 };
   particles = []; shards = []; trail = []; floats = []; weatherNow = { wind: 0, rain: 0 }; topSpeed = 0;
   for (const r of rings) r.hit = false; gotItems = 0; gotRelics = 0; pickPts = 0;
   for (const k of pickups) k.taken = false;
@@ -1219,6 +1220,9 @@ function step(dt) {
   }
   P.x += P.vx * dt; P.y += P.vy * dt;
   ghostRecord(); checkSplits();
+  // Niveles con rutas: carril por el que va el avión en la mitad de cada tramo (a arriba, m medio, b abajo)
+  if (LV.routeAt && P.route.length < LV.routeAt.length && P.x >= LV.routeAt[P.route.length])
+    P.route += P.y < LV.lanes[0] ? 'a' : P.y < LV.lanes[1] ? 'm' : 'b';
   if (bestMark !== null && !P.beatBest && progressNow() > bestMark + .005) {
     P.beatBest = true; floatText(P.x, P.y - 40, '¡Más lejos que nunca!');
     window.CGAudio && CGAudio.pickup('heal');

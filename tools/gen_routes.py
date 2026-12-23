@@ -36,16 +36,24 @@ def three_galleries():
     for a, b in SECTIONS:
         blocks += [[a, UP[1], b - a, MID[0] - UP[1]], [a, MID[1], b - a, LOW[0] - MID[1]]]     # las dos losas
         spikes.append({'x': a + 100, 'w': b - a - 200, 'top': 1})                             # techo de espinas
-        zones.append({'k': 'wind', 'x': a, 'y': 0, 'w': b - a, 'h': UP[1], 'fx': 300, 'fy': 0, 'turb': .25})
+        zones.append({'k': 'wind', 'x': a, 'y': 0, 'w': b - a, 'h': UP[1], 'fx': 420, 'fy': 0, 'turb': .25})
         blocks += slalom(a, b, 4)
-    # Ruta de arriba, 2.º tramo: una compuerta que cuelga del techo y obliga a esperar el momento
-    movers.append({'x': 4800, 'w': 80, 'h': 200, 'base': 20, 'amp': 110, 'speed': 1.1, 'ph': 0})
+    # Equilibrio (23-12, tras la primera partida: el centro ganaba en tiempo Y en puntos):
+    # arriba, la más rápida: viento más fuerte y anillos turbo que lanzan por encima de la velocidad máxima
+    rings = [{'x': x, 'y': 145, 'r': 75} for x in (1300, 2500, 3950, 5450)]
+    # 2.º tramo de arriba: una compuerta que cuelga del techo, más rápida para que la espera sea corta
+    movers.append({'x': 4800, 'w': 80, 'h': 200, 'base': -10, 'amp': 90, 'speed': 1.8, 'ph': 0})
+    # en medio, la de los puntos pero lenta: pilares que obligan a zigzaguear y erizos a destiempo
+    blocks += [[1400, MID[0], 50, 110], [2150, MID[1] - 110, 50, 110],
+               [3950, MID[0], 50, 110], [4550, MID[1] - 110, 50, 110], [5550, MID[0], 50, 110]]
     # Ruta del medio: erizos y aspas
     orbs += [{'x': 1550, 'y': 450, 'r': 30, 'amp': 0, 'speed': 1, 'ph': 0},
              {'x': 2000, 'y': 400, 'r': 28, 'amp': 55, 'speed': 1.4, 'ph': 0},
              {'x': 2750, 'y': 470, 'r': 30, 'amp': 0, 'speed': 1, 'ph': 0},
              {'x': 4800, 'y': 405, 'r': 26, 'amp': 40, 'speed': 1.2, 'ph': 1},
-             {'x': 5350, 'y': 480, 'r': 30, 'amp': 0, 'speed': 1, 'ph': 0}]
+             {'x': 5350, 'y': 480, 'r': 30, 'amp': 0, 'speed': 1, 'ph': 0},
+             {'x': 4950, 'y': 380, 'r': 26, 'amp': 50, 'speed': 1.6, 'ph': 0},
+             {'x': 5200, 'y': 500, 'r': 26, 'amp': 50, 'speed': 1.6, 'ph': 3.14}]
     # aspas pegadas a una losa, para que siempre quede un paso por el otro lado
     fans += [{'x': 2350, 'y': 385, 'r': 55, 'speed': 1.5}, {'x': 4250, 'y': 495, 'r': 55, 'speed': 1.7}]
     # Premios
@@ -59,7 +67,9 @@ def three_galleries():
         {'t': 'time', 'x': 3450, 'y': 440},                                                   # sala del cruce
     ]
     lv.update({'blocks': blocks, 'movers': movers, 'spikes': spikes, 'fans': fans, 'orbs': orbs, 'zones': zones,
-               'pickups': pickups, 'par': 34, 'min': 2300,
+               'rings': rings, 'pickups': pickups, 'par': 34, 'min': 2300,
+               # para la telemetría: en qué carril va el avión al pasar por la mitad de cada tramo
+               'routeAt': [2100, 4800], 'lanes': [290, 590],
                'signs': [{'x': 300, 'x2': 1000, 'tmax': 9,
                           'd': 'Tres caminos: arriba, el rápido (cuidado con el techo); en medio, el de las grullas; abajo, el seguro.',
                           't': 'Tres caminos: arriba, el rápido (cuidado con el techo); en medio, el de las grullas; abajo, el seguro.'},
