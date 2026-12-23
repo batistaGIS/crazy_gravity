@@ -67,6 +67,12 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 #tip.on{opacity:.95}
 @media (max-height:520px){#tip{font-size:13px;max-width:360px}}
 #spd{font-family:"Cinzel",Georgia,serif;font-size:clamp(20px,3vw,28px);font-weight:700;color:#cff6ff;text-shadow:0 0 14px rgba(140,235,255,.7);font-variant-numeric:tabular-nums;margin-top:2px}
+#split{font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:clamp(18px,2.6vw,24px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transition:opacity .25s}
+.trow{display:flex;align-items:baseline;gap:12px}
+#split.on{opacity:1}
+#split.ahead{color:#9fe8b0;text-shadow:0 0 12px rgba(120,230,160,.55)}
+#split.behind{color:#ffb37a;text-shadow:0 0 12px rgba(255,150,80,.5)}
+#split small{font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:500;font-size:13px;color:var(--mist);margin-left:6px}
 #lvl{font-family:"Cinzel",Georgia,serif;font-size:15px;font-weight:700;margin-top:4px}
 .pw{display:flex;gap:8px;font-size:14px;font-weight:700}
 #pwShield{color:#d9d0ff;text-shadow:0 0 10px rgba(185,165,255,.8)}
@@ -80,7 +86,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .hbtn{pointer-events:auto;width:46px;height:46px;border-radius:50%;background:rgba(8,13,26,.6);border:1px solid rgba(219,230,255,.35);font-size:22px;line-height:1}
 </style>
 <div id="hud">
-  <div><div id="time">00:00.00</div><div id="lvl"></div><div id="best"></div><div id="items"></div><div id="spd" hidden></div></div>
+  <div><div class="trow"><div id="time">00:00.00</div><div id="split" aria-live="polite"></div></div><div id="lvl"></div><div id="best"></div><div id="items"></div><div id="spd" hidden></div></div>
   <div id="tip" aria-live="polite"></div>
   <div class="right">
     <div class="st"><span id="hpTxt">Avión intacto</span><div class="bar"><i id="hp"></i></div><div class="pw"><span id="pwShield" hidden>◆ Escudo</span><span id="pwDash" hidden>» Impulso<small id="pwKey"> · 2× ESPACIO</small></span></div></div>
@@ -104,6 +110,8 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .pbar b{position:absolute;top:-5px;width:2px;height:18px;margin-left:-1px;background:#bfe3ff;box-shadow:0 0 8px #bfe3ff}
 #loseTxt .rec,.lhint{font-size:14px}
 .lhint{color:var(--mist)}
+#winBest .tbig{font-size:1.12em;font-weight:700;color:#fff}
+#winBest .tpos{color:#9fe8b0;font-weight:700}
 .rank{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px}
 #winOv .card{width:min(420px,92vw);max-height:96vh;overflow:auto;padding:18px 24px 20px}
 #winRank{font-family:"Cinzel",Georgia,serif;font-size:68px;font-weight:700;line-height:1;width:80px;height:80px;display:grid;place-items:center;border:1px solid rgba(219,230,255,.45);transform:rotate(45deg)}
@@ -546,7 +554,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9.3-beta';
+const GAME_VERSION = '0.9.4-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -595,14 +603,42 @@ const GHOST_KEY = 'papiro_ghost_v1', GHOST_ON_KEY = 'papiro_ghost_on', GHOST_HZ 
 let ghosts = {};
 try { ghosts = JSON.parse(lsGet(GHOST_KEY) || '{}') || {}; } catch (e) { ghosts = {}; }
 const ghostOn = () => lsGet(GHOST_ON_KEY) !== 'no';
-let gRec = null, ghost = null, bestMark = null;
+let gRec = null, ghost = null, bestMark = null, gRef = null, splitT = [];
+// Parciales contra tu mejor vuelo: al 25, 50 y 75 % del recorrido y en la meta
+const CP = [.25, .5, .75];
 const tracked = () => LV && !LV.endless && FINISH;
 function progressNow() { return tracked() ? clamp((P.x - START.x) / Math.max(1, FINISH.x - START.x), 0, 1) : 0; }
 function ghostStart() {
   const g = tracked() ? ghosts[LI] : null;
   ghost = g && g.d && g.d.length > 5 && ghostOn() ? g : null;
   bestMark = g && g.best > .02 && g.best < .999 && !(prog.lv[LI] && !LV.tutorial) ? g.best : null;
-  gRec = tracked() ? { d: [] } : null;
+  gRec = tracked() ? { d: [], cp: [] } : null;
+  // Tiempo de tu mejor vuelo en cada parcial: el oficial si se guardó; si no (vuelos antiguos), el real de la grabación
+  gRef = g && g.d ? g : null; splitT = [];
+  if (gRef) CP.forEach((c, k) => {
+    if (gRef.cp && gRef.cp[k] != null) { splitT[k] = { t: gRef.cp[k], real: false }; return; }
+    const tx = START.x + c * (FINISH.x - START.x), d = gRef.d;
+    for (let i = 0; i < d.length; i += 3) if (d[i] >= tx) { splitT[k] = { t: i / 3 / GHOST_HZ, real: true }; break; }
+  });
+  hideSplit();
+}
+let splitTimer = 0;
+const fmtDelta = d => (d < 0 ? '−' : '+') + Math.abs(d).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' s';
+function showSplit(d, label) {
+  const el = $('split');
+  el.className = 'on ' + (d < 0 ? 'ahead' : 'behind');
+  el.innerHTML = fmtDelta(d) + '<small>' + label + '</small>';
+  clearTimeout(splitTimer); splitTimer = setTimeout(hideSplit, 2200);
+}
+function hideSplit() { const el = $('split'); if (el) el.classList.remove('on'); }
+function checkSplits() {
+  if (!gRec) return;
+  const pr = progressNow();
+  while (P.cpNext < CP.length && pr >= CP[P.cpNext]) {
+    const k = P.cpNext++, ref = splitT[k];
+    gRec.cp[k] = Math.round(runTime * 100) / 100;
+    if (ref) showSplit((ref.real ? P.gt : runTime) - ref.t, 'vs. tu mejor · ' + Math.round(CP[k] * 100) + ' %');
+  }
 }
 function ghostRecord() {
   if (!gRec || gRec.d.length >= GHOST_MAX * 3) return;
@@ -614,7 +650,7 @@ function ghostFinish(pass) {
   const p = pass === null ? progressNow() : pass ? 1 : progressNow(), old = ghosts[LI];
   const prevBest = old ? old.best || 0 : 0, t = Math.round(runTime * 100) / 100;
   const better = !old || !old.d ? true : pass !== !!old.pass ? pass : pass ? t < old.t : p > (old.p || 0) + .002;
-  const g = better ? { pass: !!pass, t, p, d: gRec.d } : { ...old };
+  const g = better ? { pass: !!pass, t, p, d: gRec.d, cp: gRec.cp } : { ...old };
   g.best = Math.max(prevBest, p);
   ghosts[LI] = g; gRec = null;
   try { localStorage.setItem(GHOST_KEY, JSON.stringify(ghosts)); }
@@ -841,7 +877,7 @@ function reset() {
   abandonRun();
   P = { x: START.x, y: START.y, vx: 0, vy: 0, a: LV && LV.vertical ? 1.25 : -0.35, av: 0, flip: 1, hp: 100, state: 'ready',
         shield: false, dash: false, dashCd: 0, boost: 0, inv: 0,
-        gt: 0, dist: 0, trickPts: 0, tricks: 0, combo: 0, lastRing: -9, spin: 0, spinT: 0, prevA: 0 };
+        gt: 0, cpNext: 0, dist: 0, trickPts: 0, tricks: 0, combo: 0, lastRing: -9, spin: 0, spinT: 0, prevA: 0 };
   particles = []; shards = []; trail = []; floats = []; weatherNow = { wind: 0, rain: 0 }; topSpeed = 0;
   for (const r of rings) r.hit = false; gotItems = 0; gotRelics = 0; pickPts = 0;
   for (const k of pickups) k.taken = false;
@@ -1167,7 +1203,7 @@ function step(dt) {
     P.vx *= ns / sp; P.vy *= ns / sp;
   }
   P.x += P.vx * dt; P.y += P.vy * dt;
-  ghostRecord();
+  ghostRecord(); checkSplits();
   if (bestMark !== null && !P.beatBest && progressNow() > bestMark + .005) {
     P.beatBest = true; floatText(P.x, P.y - 40, '¡Más lejos que nunca!');
     window.CGAudio && CGAudio.pickup('heal');
@@ -1426,6 +1462,7 @@ function win() {
   const total = Math.round(timePts + itemPts + relicPts + hpPts + full);
   const rank = rankOf(total), pass = total >= LV.min, last = LI === NL - 1;
   P.passed = pass;
+  if (!LV.endless && gRef && gRef.pass && pass) showSplit(t - gRef.t, 'vs. tu mejor tiempo');
   if (!LV.endless) ghostFinish(pass);
   logRun(pass ? 'win' : 'short', { score: total, min_score: LV.min, rank: pass ? rank : '-' });
   clearCardSeq();
@@ -1486,8 +1523,10 @@ function win() {
     need.innerHTML = 'Te faltaron <b>' + num(LV.min - total) + '</b> puntos para pasar (mínimo ' + num(LV.min) + ').<br>Recoge más premios y grullas, llega con más vida o vuela más rápido.';
   }
   const msg = [];
+  if (recT) msg.push('<span class="rec tbig">⏱ ¡' + fmtDelta(t - prev.time) + '! Nuevo mejor tiempo</span>');
+  else if (pass && prev && prev.time != null && !LV.tutorial) msg.push('<span class="tbig">⏱ A ' + fmtDelta(t - prev.time).slice(1) + ' de tu mejor tiempo (' + fmt(prev.time) + ')</span>');
+  else if (prev && !LV.tutorial && prev.time != null) msg.push('Mejor tiempo: ' + fmt(prev.time));
   if (recS) msg.push('<span class="rec">¡Nueva mejor puntuación!</span>'); else if (prev && !LV.tutorial) msg.push('Mejor puntuación: ' + num(prev.score));
-  if (recT) msg.push('<span class="rec">¡Nuevo mejor tiempo!</span>'); else if (prev && !LV.tutorial) msg.push('Mejor tiempo: ' + fmt(prev.time));
   if (unlockedNow >= 0) msg.unshift('<span class="rec">¡Racha de ' + STREAK_NEED + '! Nivel extra «' + LEVELS[unlockedNow].name + '» con ' + EXTRA_LIVES + ' vidas.</span>');
   else if (!LV.tutorial && prog.streak) msg.unshift('Racha: ' + prog.streak + ' de ' + STREAK_NEED + ' con rango A o S');
   $('winBest').innerHTML = msg.join(' · ');
@@ -1655,7 +1694,14 @@ function fetchPosition(i) {
     .then(j => { i.pos = j; }).catch(() => { i.pos = null; });
   return Promise.race([req, new Promise(r => setTimeout(r, 3000))]);   // sin conexión, la imagen sale sin puesto
 }
-function prepShare() { const i = shareInfo; shareBlobP = i ? fetchPosition(i).then(() => makeShareImage(i)).catch(() => null) : null; }
+function prepShare() { const i = shareInfo; shareBlobP = i ? fetchPosition(i).then(() => { showTimePos(i); return makeShareImage(i); }).catch(() => null) : null; }
+// En la tarjeta: en qué puesto mundial quedaría tu tiempo (sin contar tu propia marca anterior)
+function showTimePos(i) {
+  const p = i && i.pos;
+  if (!p || !p.time_pos || i !== shareInfo || i.endless || !$('winOv').classList.contains('on') || $('winBest').querySelector('.tpos')) return;
+  const el = $('winBest'), txt = '<span class="tpos">' + (p.time_pos === 1 ? '¡El mejor tiempo del mundo!' : 'Tu tiempo sería el ' + p.time_pos + '.º de ' + p.total + ' del mundo') + '</span>';
+  el.innerHTML = el.innerHTML ? txt + ' · ' + el.innerHTML : txt;
+}
 function grabShot() {
   try { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); winShot = c; } catch (e) { winShot = null; }
 }
