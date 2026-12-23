@@ -4,7 +4,7 @@ import json, sys, html
 src = sys.argv[1] if len(sys.argv) > 1 else 'levels.js'
 out = sys.argv[2] if len(sys.argv) > 2 else 'guia.html'
 s = open(src, encoding='utf-8').read()
-LEVELS = json.loads(s[s.index('=') + 1:s.rindex(';')])
+LEVELS = json.JSONDecoder().raw_decode(s, s.index('[', s.index('CG_LEVELS')))[0]
 
 PTS = {'heal': 150, 'time': 150, 'shield': 300, 'dash': 300, 'relic': 1000}
 TEASE = {'wind': 'viento', 'rain': 'lluvia', 'turbine': 'turbina', 'grav': 'gravedad invertida'}
@@ -99,8 +99,21 @@ page = f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Papiro · Guía del juego</title>
-<meta name="claude:search" content="Guía oficial de Papiro, un juego 2D de habilidad y física con un avión de papel en una caverna. Explica los controles de ordenador y móvil, la física del vuelo, los peligros, los premios, la puntuación mínima y los rangos, la lista de niveles con sus requisitos, la expansión La tormenta y consejos. Estética oscura de caverna con tipografía grabada.">
+<title>Papiro · Mil grullas y un avión de papel</title>
+<meta name="description" content="Papiro es un juego de habilidad gratis en el navegador: pilota un avión de papel por las cavernas de la montaña para rescatar las grullas que se llevó la tormenta, contra el reloj. Historia, récords y guía del juego.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Papiro">
+<meta property="og:title" content="Papiro · Mil grullas y un avión de papel">
+<meta property="og:description" content="La tormenta se llevó las últimas grullas de papel a la montaña. Solo un avión es lo bastante rápido para traerlas de vuelta. Juega gratis en el navegador.">
+<meta property="og:url" content="https://batistagis.github.io/papiro/guia.html">
+<meta property="og:image" content="https://batistagis.github.io/papiro/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un avión de papel vuela entre esferas de espinas hacia una grulla de papel brillante">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
 @font-face{{font-family:"Cinzel";font-weight:600;font-display:swap;src:url(fonts/cinzel-600.woff2) format("woff2")}}
 @font-face{{font-family:"Cinzel";font-weight:700;font-display:swap;src:url(fonts/cinzel-700.woff2) format("woff2")}}
@@ -135,7 +148,18 @@ b{{color:#fff}}
 .facts{{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px}}
 .facts div{{font-family:"Cinzel",Georgia,serif;font-size:30px}}
 .facts small{{display:block;font-family:"Alegreya Sans",sans-serif;font-size:14px;color:var(--mist)}}
-@media(max-width:760px){{.hero .wrap{{grid-template-columns:1fr}}.hero .art{{max-width:220px;order:-1}}}}
+.cta{{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}}
+.cta a{{font-family:"Cinzel",Georgia,serif;font-weight:700;text-decoration:none;border-radius:4px;padding:12px 22px;min-height:48px;display:inline-flex;align-items:center}}
+.cta .play{{font-size:19px;color:#fff;background:rgba(219,230,255,.12);border:1px solid rgba(219,230,255,.7);box-shadow:0 0 28px rgba(150,190,255,.3)}}
+.cta .play:hover,.cta .play:focus-visible{{background:rgba(219,230,255,.22)}}
+.cta .sec{{font-size:16px;color:#cfe0ff;border:1px solid var(--line)}}
+.cta .sec:hover,.cta .sec:focus-visible{{border-color:rgba(219,230,255,.5)}}
+.hero .free{{font-size:15px;color:var(--mist);margin:10px 0 0}}
+.hero .art i{{position:absolute;width:20%;height:20%;opacity:.85;animation:drift 7s ease-in-out infinite}}
+.hero .art i svg{{position:static;width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(255,232,190,.5));animation:none}}
+.hero .art .c1{{left:6%;top:10%}}.hero .art .c2{{right:4%;top:22%;animation-delay:-2.4s;width:15%;height:15%}}.hero .art .c3{{left:16%;bottom:8%;animation-delay:-4.6s;width:13%;height:13%}}
+@keyframes drift{{50%{{transform:translate(8px,-12px) rotate(4deg)}}}}
+@media(max-width:760px){{.hero .wrap{{grid-template-columns:1fr}}.hero .art{{max-width:150px;order:-1;margin-bottom:-10px}}}}
 nav.toc{{position:sticky;top:0;z-index:5;background:rgba(7,11,22,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}}
 nav.toc .scroll{{display:flex;gap:4px;overflow-x:auto;padding:8px 0;white-space:nowrap}}
 nav.toc a{{flex:none;text-decoration:none;color:var(--mist);padding:8px 12px;border-radius:4px;font-size:15px}}
@@ -145,16 +169,18 @@ html{{scroll-padding-top:64px;scroll-behavior:smooth}}
 </style>
 <header class="hero"><div class="wrap">
   <div>
-    <p class="kick">Guía del juego</p>
+    <p class="kick">Un avión de papel contra la gravedad · beta</p>
     <h1>Papiro</h1>
-    <p>Un avión de papel, una caverna oscura y la gravedad siempre tirando hacia abajo. Llega a la meta de cada nivel con el avión entero y con puntos suficientes para abrir el siguiente.</p>
-    <div class="facts"><div>{n_levels}<small>niveles + tutorial</small></div><div>{total_cranes}<small>grullas de papel</small></div><div>5<small>tipos de premio</small></div></div>
+    <p>Mil grullas de papel cumplen un deseo. La tormenta se llevó las últimas montaña adentro, y solo hay una forma de papel lo bastante rápida para traerlas de vuelta.</p>
+    <div class="cta"><a class="play" href="./">▶ Jugar ahora</a><a class="sec" href="#historia">La historia</a><a class="sec" href="#objetivo">Cómo se juega</a></div>
+    <p class="free">Gratis, en el navegador del móvil o del ordenador, sin instalar nada.</p>
+    <div class="facts"><div>{n_levels}<small>niveles + tutorial</small></div><div>{total_cranes}<small>grullas perdidas</small></div><div>3<small>niveles extra</small></div><div>1<small>reto nuevo cada día</small></div></div>
   </div>
-  <div class="art" aria-hidden="true"><div class="glow"></div>{ICON['plane']}</div>
+  <div class="art" aria-hidden="true"><div class="glow"></div>{ICON['plane']}<i class="c1">{ICON['relic']}</i><i class="c2">{ICON['relic']}</i><i class="c3">{ICON['relic']}</i></div>
 </div></header>
 <nav class="toc" aria-label="Secciones"><div class="wrap scroll">
-  <a href="#objetivo">Objetivo</a><a href="#controles">Controles</a><a href="#vuelo">El vuelo</a><a href="#peligros">Peligros</a>
-  <a href="#premios">Premios</a><a href="#puntos">Puntuación</a><a href="#niveles">Niveles</a><a href="#tormenta">Expansión</a><a href="#consejos">Consejos</a><a href="#ajustes">Ajustes</a>
+  <a href="#historia">Historia</a><a href="#contrarreloj">Contrarreloj</a><a href="#objetivo">Cómo se juega</a><a href="#controles">Controles</a><a href="#vuelo">El vuelo</a><a href="#peligros">Peligros</a>
+  <a href="#premios">Premios</a><a href="#puntos">Puntuación</a><a href="#niveles">Niveles</a><a href="#extras">Extras y reto</a><a href="#tormenta">Expansión</a><a href="#consejos">Consejos</a><a href="#ajustes">Ajustes</a>
 </div></nav>
 
 <style>
@@ -172,6 +198,60 @@ kbd{{font:600 14px "Alegreya Sans",sans-serif;border:1px solid rgba(219,230,255,
 .steps b{{display:block;font-family:"Cinzel",Georgia,serif}}
 </style>
 <main>
+<style>
+.story{{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;counter-reset:ch}}
+.story article{{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 20px 18px}}
+.story article::before{{counter-increment:ch;content:counter(ch,upper-roman);position:absolute;top:12px;right:16px;font:700 15px "Cinzel",Georgia,serif;color:var(--mist)}}
+.story h3{{font-size:20px;margin:0 0 8px;padding-right:30px}}
+.story p{{margin:0;color:#c6d4f2}}
+.legend{{display:grid;grid-template-columns:88px minmax(0,1fr);gap:20px;align-items:center;margin-top:20px;padding:20px 22px;border:1px solid rgba(255,232,190,.35);border-radius:6px;background:linear-gradient(90deg,rgba(255,232,190,.08),transparent)}}
+.legend svg{{width:88px;height:88px;filter:drop-shadow(0 0 12px rgba(255,232,190,.45))}}
+.legend h3{{font-size:20px;color:#ffe9c4;margin-bottom:6px}}
+.legend p{{margin:0;color:#d8ccb4}}
+@media(max-width:560px){{.legend{{grid-template-columns:1fr}}.legend svg{{width:64px;height:64px}}}}
+.speed{{background:linear-gradient(180deg,transparent,rgba(120,230,160,.06) 30%,rgba(120,230,160,.06) 70%,transparent)}}
+.speed .card h3 .tag{{font:700 13px "Alegreya Sans",sans-serif;color:#9fe8b0;margin-left:6px}}
+.split{{font:700 20px "Cinzel",Georgia,serif;font-variant-numeric:tabular-nums}}
+.split.a{{color:#9fe8b0}}.split.b{{color:#ffb37a}}
+.recs{{margin-top:18px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}}
+@media(max-width:800px){{.recs{{grid-template-columns:1fr}}}}
+.recs ol{{list-style:none;margin:0;padding:0;columns:2 260px;column-gap:24px}}
+.recs li{{break-inside:avoid;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line)}}
+.recs li .n{{font-family:"Cinzel",Georgia,serif;color:var(--mist)}}
+.recs li .t{{font:700 16px "Cinzel",Georgia,serif;color:#fff;font-variant-numeric:tabular-nums}}
+.recs li small{{display:block;color:var(--mist);font-size:13px}}
+.recs li.empty{{display:block;color:var(--mist)}}
+.grid4{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}}
+.daily{{border-color:rgba(255,214,140,.5);background:linear-gradient(90deg,rgba(255,214,140,.1),transparent)}}
+.daily h3{{color:#ffe7bd}}
+</style>
+<section id="historia"><div class="wrap">
+  <h2>La historia</h2>
+  <p class="lead">Papiro no vuela por volar: cada grulla que rescatas es parte de un deseo que aún puede cumplirse.</p>
+  <div class="story">
+    <article><h3>La plegadora</h3><p>En un pueblo al pie de la montaña, una vieja plegadora de papel llevaba toda la vida doblando grullas. Dicen que quien pliega mil ve cumplido un deseo. A ella ya casi no le faltaban.</p></article>
+    <article><h3>La tormenta</h3><p>La noche en que iba a terminar, una tormenta abrió de golpe la ventana y se llevó las grullas montaña adentro, por grietas y cavernas donde nunca entra la luz. {total_cranes} quedaron atrapadas en lo más hondo.</p></article>
+    <article><h3>La última hoja</h3><p>Las grullas planean despacio y la montaña es profunda: para alcanzarlas hacía falta algo más rápido. Con la última hoja que le quedaba no plegó una grulla. Plegó un avión, y lo llamó Papiro.</p></article>
+    <article><h3>Contra el reloj</h3><p>Lejos de las manos que la plegaron, la humedad de la cueva va ablandando cada grulla. Por eso cada segundo cuenta: cruza las cavernas, rescátalas y llega al Corazón de la montaña lo antes posible.</p></article>
+  </div>
+  <div class="legend">{ICON['relic']}<div><h3>La leyenda de las mil grullas</h3><p>En Japón, la grulla es símbolo de larga vida y buena fortuna, y una antigua tradición cuenta que quien pliega mil grullas de papel —un <i>senbazuru</i>— ve cumplido un deseo. Todavía hoy se regalan guirnaldas de mil grullas a quien está enfermo, a los recién casados o como ofrenda por la paz. En Papiro, las grullas de papel son el premio más valioso de cada nivel: tres por nivel, siempre en los rincones más arriesgados.</p></div></div>
+</div></section>
+
+<section id="contrarreloj" class="speed"><div class="wrap">
+  <h2>Cada segundo cuenta</h2>
+  <p class="lead">Los puntos te abren niveles, pero lo que de verdad enfrenta a los pilotos es el cronómetro. Papiro te da todo lo necesario para bajar tus tiempos décima a décima.</p>
+  <div class="grid4">
+    <div class="card"><h3>Tu fantasma</h3>Tu mejor vuelo de cada nivel vuela contigo como una silueta punteada. Si aún no has superado el nivel, es el que llegó más lejos; si ya lo superaste, el más rápido. Se guarda solo en tu dispositivo.</div>
+    <div class="card"><h3>Parciales en directo</h3>Al 25, 50 y 75 % del recorrido y en la meta, junto al cronómetro aparece cuánto le sacas a tu mejor vuelo: <span class="split a">−0,42 s</span> si vas por delante, <span class="split b">+0,31 s</span> si vas por detrás.</div>
+    <div class="card"><h3>Clasificación mundial</h3>Al superar un nivel puedes publicar tu marca con un apodo. Cada nivel tiene dos tablas, mejor puntuación y mejor tiempo, y la tarjeta final te dice qué puesto tendría tu tiempo.</div>
+    <div class="card daily"><h3>★ Reto del día</h3>Cada día un nivel extra distinto —Velocidad, Acrobacia o Caída libre— con el mismo recorrido para todos y su propia clasificación. Intentos ilimitados hasta medianoche (hora de Canarias).</div>
+  </div>
+  <div class="recs">
+    <div class="card"><h3>Récords de tiempo <span class="tag" id="recState">en directo</span></h3><ol id="recList"><li class="empty">Cargando los récords…</li></ol></div>
+    <div class="card daily"><h3>Reto de hoy <span class="tag" id="dayName"></span></h3><ol id="dayList" style="columns:1"><li class="empty">Cargando…</li></ol><p style="margin:10px 0 0;font-size:15px"><a href="./">Juega el reto de hoy →</a></p></div>
+  </div>
+</div></section>
+
 <section id="objetivo"><div class="wrap">
   <h2>Llega a la meta, entero y con puntos</h2>
   <p class="lead">Cada nivel empieza en la plataforma de <b>Salida</b> y termina bajo el arco de luz de la <b>Meta</b>. El cronómetro arranca con tu primer impulso.</p>
@@ -252,10 +332,10 @@ kbd{{font:600 14px "Alegreya Sans",sans-serif;border:1px solid rgba(219,230,255,
   <p class="lead">Todos suman puntos. Vuelve a aparecer todo al reiniciar el nivel, también el Impulso.</p>
   <div class="items">
     <div class="item">{ICON['heal']}<div><h3>Esencia</h3><p>Repara 35 puntos del avión (hasta el 100%).</p><span class="pts">+150 puntos</span></div></div>
-    <div class="item">{ICON['time']}<div><h3>Reloj de arena</h3><p>Resta 2 segundos al cronómetro, que también cuentan en la puntuación.</p><span class="pts">+150 puntos</span></div></div>
+    <div class="item">{ICON['time']}<div><h3>Reloj de arena</h3><p>Resta 2 segundos al cronómetro, que también cuentan en la puntuación. A veces el camino más rápido pasa por desviarse a por uno.</p><span class="pts">+150 puntos</span></div></div>
     <div class="item">{ICON['shield']}<div><h3>Escudo</h3><p>Te salva una vez de las espinas o de un choque que te rompería. El avión rebota y queda intocable un segundo. Mientras lo llevas, verás un anillo violeta.</p><span class="pts">+300 puntos</span></div></div>
     <div class="item">{ICON['dash']}<div><h3>Impulso</h3><p>Desbloquea una embestida hacia donde apunta el morro, más rápida que la velocidad máxima normal. Se recarga en 1,2 segundos.</p><span class="pts">+300 puntos</span></div></div>
-    <div class="item">{ICON['relic']}<div><h3>Grulla de papel</h3><p>El premio especial: tres por nivel, casi siempre en sitios arriesgados (junto a espinas, entre brazos de aspas, pegadas al techo).</p><span class="pts">+1.000 puntos</span></div></div>
+    <div class="item">{ICON['relic']}<div><h3>Grulla de papel</h3><p>El premio especial y el corazón de la historia: las grullas perdidas de la plegadora. Tres por nivel, casi siempre en sitios arriesgados (junto a espinas, entre brazos de aspas, pegadas al techo).</p><span class="pts">+1.000 puntos</span></div></div>
   </div>
 </div></section>
 
@@ -331,6 +411,20 @@ td.f{{color:#c6d4f2;font-size:15px}}
 .storm .feat b{{display:block;font-family:"Cinzel",Georgia,serif;font-size:17px}}
 .storm .feat i{{font-style:normal;font-size:13px;color:#cdb8ff}}
 </style>
+<section id="extras"><div class="wrap">
+  <h2>Niveles extra y reto del día</h2>
+  <p class="lead">Tres niveles sin meta que se generan mientras vuelas: llega lo más lejos que puedas antes de romper el avión. La distancia, los premios, las grullas y las acrobacias suman puntos.</p>
+  <div class="grid2">
+    <div class="card"><h3>» Velocidad</h3>Pisa a fondo por un corredor sin muros verticales. Los anillos te lanzan más allá del límite de velocidad y el viento a favor también.</div>
+    <div class="card"><h3>» Acrobacia</h3>Encadena anillos para multiplicar el combo y haz loopings completos (una vuelta entera en menos de 3 segundos) para ganar puntos extra.</div>
+    <div class="card"><h3>» Caída libre</h3>Lánzate en picado por un pozo vertical. Esquiva las cornisas con espinas y usa los anillos para caer aún más rápido.</div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>Cómo se abren</h3>Supera <b>3 niveles seguidos con rango A o S</b> y se abre un nivel extra con <b>3 vidas</b>; cada vuelo gasta una. Los tres se van turnando: cada racha abre el siguiente.</div>
+    <div class="card daily"><h3>★ El reto del día, abierto a todos</h3>No hace falta racha: desde el menú puedes jugar el extra del día sin gastar vidas y con intentos ilimitados. El recorrido es el mismo para todos ese día, así que la clasificación del reto es una carrera de verdad.</div>
+  </div>
+</div></section>
+
 <section id="tormenta" class="storm"><div class="wrap">
   <h2>Expansión «La tormenta»</h2>
   <p class="lead">Próximamente, como expansión de pago: niveles nuevos donde el clima y la maquinaria de la montaña cambian las reglas del vuelo. En los niveles 10 a 16 ya puedes probar algunas novedades; la sección aparece en el menú al desbloquear el nivel 10.</p>
@@ -355,6 +449,8 @@ td.f{{color:#c6d4f2;font-size:15px}}
     <div class="card"><h3>El escudo da segundas oportunidades</h3>Con escudo puedes arriesgar a por una grulla junto a las espinas. Sin él, piénsalo dos veces.</div>
     <div class="card"><h3>La vida también puntúa</h3>Llegar intacto vale hasta 1.000 puntos. Una esencia antes de la meta puede darte el mínimo.</div>
     <div class="card"><h3>Mira el contador</h3>Arriba a la izquierda ves el mínimo del nivel y los premios y grullas que llevas.</div>
+    <div class="card"><h3>Corre contra tu fantasma</h3>Cuando ya domines un nivel, sigue a tu fantasma y busca dónde le ganas tiempo. Los parciales te dicen en qué tramo lo has conseguido.</div>
+    <div class="card"><h3>Reintenta sin pensarlo</h3>Tras un choque, toca la pantalla o pulsa <kbd>Espacio</kbd> y vuelves a volar al momento. La tarjeta te dice hasta qué porcentaje del recorrido llegaste.</div>
   </div>
 </div></section>
 
@@ -362,11 +458,43 @@ td.f{{color:#c6d4f2;font-size:15px}}
   <h2>Sonido, progreso y ajustes</h2>
   <div class="grid2">
     <div class="card"><h3>Sonido</h3>El juego tiene música ambiental y efectos generados en el propio navegador. Empiezan con tu primer toque o clic. El botón <b>♪</b> lo silencia todo, y el menú de niveles tiene volumen para música y efectos.</div>
-    <div class="card"><h3>Progreso guardado</h3>Los niveles desbloqueados, tus mejores puntuaciones, tiempos, rangos y grullas se guardan en el navegador del dispositivo donde juegas. Si cambias de navegador o de dispositivo, empiezas de cero.</div>
+    <div class="card"><h3>Progreso guardado</h3>Los niveles desbloqueados, tus mejores puntuaciones, tiempos, rangos, grullas y fantasmas se guardan en el navegador del dispositivo donde juegas. Si cambias de navegador o de dispositivo, empiezas de cero.</div>
+    <div class="card"><h3>Fantasma y estadísticas</h3>En <b>Ajustes</b> (⚙ en el menú) puedes desactivar el fantasma y las estadísticas anónimas que nos ayudan a mejorar el juego. Más detalles en la <a href="privacidad.html">política de privacidad</a>.</div>
+    <div class="card"><h3>Instálalo como app</h3><b>Android (Chrome)</b>: menú ⋮ → «Añadir a pantalla de inicio» o «Instalar aplicación». <b>iPhone (Safari)</b>: botón compartir → «Añadir a pantalla de inicio». Se abre a pantalla completa, y cuando haya una versión nueva el juego te mostrará un botón <b>Actualizar</b>.</div>
   </div>
 </div></section>
 </main>
-<footer style="border-top:1px solid var(--line);padding:18px 0;color:var(--mist);font-size:14px"><div class="wrap">Papiro · Guía del juego. Los datos de los niveles se generan a partir de los archivos del juego.</div></footer>
+<section style="padding:30px 0 40px;text-align:center"><div class="wrap">
+  <h2 style="font-size:clamp(26px,4vw,34px)">Las grullas te esperan</h2>
+  <p style="color:#c6d4f2;margin:8px 0 18px">Quedan {total_cranes} en la montaña. ¿Cuánto tardarás en traerlas de vuelta?</p>
+  <div class="cta" style="justify-content:center"><a class="play" href="./">▶ Jugar ahora</a></div>
+</div></section>
+<footer style="border-top:1px solid var(--line);padding:18px 0;color:var(--mist);font-size:14px"><div class="wrap">Papiro (beta) · <a href="./">Jugar</a> · <a href="privacidad.html">Privacidad</a> · ¿Ideas o fallos? Cuéntanoslo desde «Ayúdanos a mejorar» en el menú del juego. Los datos de los niveles se generan a partir de los archivos del juego.</div></footer>
+<script>
+(() => {{
+  // Récords de tiempo y reto de hoy, leídos de la clasificación mundial del juego (solo lectura)
+  const URL_ = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
+  const NAMES = {json.dumps([lv['name'] for lv in LEVELS], ensure_ascii=False)};
+  const rpc = (fn, args) => fetch(URL_ + fn, {{ method: 'POST', headers: {{ apikey: KEY, 'Content-Type': 'application/json' }}, body: JSON.stringify(args) }}).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({{ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }})[c]);
+  const sec = t => t.toLocaleString('es-ES', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}) + ' s';
+  const recList = document.getElementById('recList');
+  Promise.all(NAMES.map((n, i) => i ? rpc('get_leaderboard', {{ p_level: i, p_kind: 'time', p_limit: 1 }}).then(r => r && r[0]).catch(() => null) : null))
+    .then(rows => {{
+      const li = rows.map((r, i) => r && r.time_s != null ? '<li><span class="n">' + i + '</span><span>' + esc(NAMES[i]) + '<small>' + esc(r.name) + '</small></span><span class="t">' + sec(r.time_s) + '</span></li>' : '').join('');
+      recList.innerHTML = li || '<li class="empty">Todavía no hay récords. ¡Sé el primero!</li>';
+    }}).catch(() => {{ recList.innerHTML = '<li class="empty">No se han podido cargar los récords.</li>'; document.getElementById('recState').textContent = ''; }});
+  // Reto de hoy: el mismo cálculo que el juego (días desde 1970 módulo 3, hora de Canarias)
+  let day; try {{ day = new Intl.DateTimeFormat('sv-SE', {{ timeZone: 'Atlantic/Canary' }}).format(new Date()); }} catch (e) {{ day = new Date().toISOString().slice(0, 10); }}
+  const [y, m, d] = day.split('-').map(Number), k = Math.round(Date.UTC(y, m - 1, d) / 864e5) % 3;
+  document.getElementById('dayName').textContent = ['Velocidad', 'Acrobacia', 'Caída libre'][k];
+  const dayList = document.getElementById('dayList');
+  rpc('get_daily', {{ p_day: day, p_limit: 5 }}).then(rows => {{
+    dayList.innerHTML = rows && rows.length ? rows.map(r => '<li><span class="n">' + r.pos + '</span><span>' + esc(r.name) + (r.dist != null ? '<small>' + r.dist.toLocaleString('es-ES') + ' m</small>' : '') + '</span><span class="t">' + r.score.toLocaleString('es-ES') + '</span></li>').join('')
+      : '<li class="empty">Nadie ha publicado todavía. ¡Sé el primero de hoy!</li>';
+  }}).catch(() => {{ dayList.innerHTML = '<li class="empty">No se ha podido cargar.</li>'; }});
+}})();
+</script>
 </body>
 </html>
 '''
