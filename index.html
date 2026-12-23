@@ -282,6 +282,8 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .card .lv.speed{gap:2px;min-height:58px;border-color:rgba(140,235,255,.6);background:linear-gradient(90deg,rgba(140,235,255,.14),transparent)}
 .lv.speed b{color:#cff6ff;font-size:19px;white-space:nowrap}
 .lv.speed .pv{font-size:12px;color:#cff6ff}
+.card .lv.special{grid-column:1/-1;min-height:58px;border-color:rgba(190,240,200,.55);background:linear-gradient(90deg,rgba(150,230,170,.12),transparent)}
+.lv.special b{color:#d6f5dd;font-size:19px}
 .lv.next{border-color:#fff;box-shadow:0 0 16px rgba(190,220,255,.35)}
 .lv:disabled{opacity:.35;cursor:not-allowed}
 @media (max-height:520px){.menu{padding:10px 14px}.menu h2{font-size:22px}.mh{margin-top:10px;font-size:14px}.card .lv.tut{min-height:46px}.lvgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:8px}.card .lv{min-height:54px;padding:5px 8px}.menu .sub{margin-top:4px;font-size:14px}}
@@ -363,6 +365,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <div class="lvgrid" id="lvGrid"></div>
   <h3 class="mh">Niveles extra</h3>
   <div class="lvgrid" id="spdGrid"></div>
+  <div id="spcBox"></div>
   <p class="sub" id="menuTot"></p>
   <div class="btns mfoot"><button data-lb>🏆 Clasificación mundial</button><button data-fb>✉ Ayúdanos a mejorar</button></div>
   <p class="sub privl"><a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></p>
@@ -424,6 +427,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
 <script src="levels.js?v=20261223a"></script>
+<script src="routes.js?v=20261223a"></script>
 <script src="extras.js?v=20261223a"></script>
 <script src="audio.js?v=20261223a"></script>
 <script>
@@ -473,6 +477,13 @@ function makeExtraLevel(e) {
   };
 }
 for (const e of EXTRAS) LEVELS.push(makeExtraLevel(e));
+// Niveles especiales (routes.js): fuera de la numeración, con número fijo desde el 20 para que sus marcas,
+// fantasmas y estadísticas no se mezclen con otros niveles si algún día se añaden más extras.
+const SP0 = 20, SPECIALS = window.CG_SPECIAL || [], SPECIAL_AT = 6;   // se abre al superar el nivel 5
+if (LEVELS.length > SP0) console.warn('Hay más de 3 niveles extra: los especiales deben empezar después');
+while (SPECIALS.length && LEVELS.length < SP0) LEVELS.push(null);
+for (const L of SPECIALS) LEVELS.push({ ...L, special: 1 });
+const specialOpen = () => PREVIEW || prog.unlocked >= SPECIAL_AT;
 // Reto del día: un nivel extra con recorrido fijo para todos ese día (zona horaria de Canarias), sin vidas
 let DAILY = null;
 function dailyDay() { try { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Atlantic/Canary' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
@@ -501,7 +512,7 @@ setTimeout(() => {
     const nr = rankOf(r.score, L); if (nr !== r.rank) { r.rank = nr; ch = true; } }
   if (ch) saveProg();
 }, 0);
-const lvLabel = i => i === 0 ? 'Tutorial' : 'Nivel ' + i;
+const lvLabel = i => i === 0 ? 'Tutorial' : LEVELS[i] && LEVELS[i].special ? 'Nivel especial' : 'Nivel ' + i;
 // Rangos sobre la puntuación máxima teórica del nivel (todo recogido, vida intacta y la mitad del tiempo de referencia).
 // Recalibrados con la beta (22-12-2026): un buen vuelo da B o A; la S exige ir a por casi todas las grullas.
 const RANK_CUT = { S: .60, A: .45, B: .35 };
@@ -554,7 +565,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9.5-beta';
+const GAME_VERSION = '0.9.6-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -798,7 +809,7 @@ function openLeaderboard(lv) {
   const sel = $('lbLevel');
   const D = dailyInfo();
   sel.innerHTML = (D.k >= 0 ? '<option value="daily">★ Reto de hoy · ' + esc(D.name) + '</option>' : '')
-    + LEVELS.map((l, i) => i ? '<option value="' + i + '">' + (l.endless ? 'Extra · ' + esc(l.name) : 'Nivel ' + i + ' · ' + esc(l.name)) + '</option>' : '').join('');
+    + LEVELS.map((l, i) => i && l ? '<option value="' + i + '">' + (l.endless ? 'Extra · ' + esc(l.name) : lvLabel(i) + ' · ' + esc(l.name)) + '</option>' : '').join('');
   sel.value = lv === 'daily' || (DAILY && DAILY.li === lv && D.k >= 0) ? 'daily' : String(lv >= 1 ? lv : 1);
   $('lbOv').classList.add('on'); loadLeaderboard();
   setTimeout(() => sel.focus({ preventScroll: true }), 60);
@@ -1016,6 +1027,13 @@ function openMenu() {
       + (rec ? '<br>Récord: ' + num(rec.score) + ' pts · ' + num(rec.dist || 0) + ' m' : '')
       + (PREVIEW && L <= 0 ? '<br><span class="pv">Versión de prueba: abierto</span>' : '') + '</small></button>';
   }).join('');
+  $('spcBox').innerHTML = SPECIALS.length ? '<h3 class="mh">Nivel especial</h3><div class="lvgrid">' + SPECIALS.map((L, k) => {
+    const i = SP0 + k, rec = prog.lv[i], open = specialOpen();
+    return '<button class="lv special" data-act="play" data-lv="' + i + '"' + (open ? '' : ' disabled') + '><b>◇ ' + esc(L.name) + '</b><small>'
+      + (open ? 'Tres caminos: el rápido, el de las grullas y el seguro. Elige el tuyo.' : 'Se abre al superar el nivel ' + (SPECIAL_AT - 1))
+      + (rec ? '<br>Mejor: ' + num(rec.score) + ' pts · ' + fmt(rec.time) : '') + '</small>'
+      + (rec ? '<span class="rk">' + rec.rank + '</span><span class="cr">' + '✦'.repeat(rec.relics || 0) + '</span>' : '') + '</button>';
+  }).join('') + '</div>' : '';
   const done = Object.keys(prog.lv).filter(k => +k > 0 && +k < NL).length;
   $('menuSub').textContent = !prog.lv[0] ? 'Si es tu primera vez, empieza por el tutorial.' : 'Supera la puntuación mínima de cada nivel para abrir el siguiente. Una racha de ' + STREAK_NEED + ' con rango A o S abre un nivel extra.';
   showSettings(false);
@@ -1053,7 +1071,7 @@ function openFeedback() {
   $('fbForm').hidden = false; $('fbDone').hidden = true; $('fbSend').disabled = false; $('fbSend').textContent = 'Enviar';
   [...$('fbStars').children].forEach(b => b.classList.remove('on'));
   const opts = [['general', 'El juego en general'], ['controles', 'Los controles'], ['musica', 'La música y el sonido']]
-    .concat(LEVELS.map((l, i) => ['lv' + i, l.endless ? 'Extra · ' + l.name : i ? 'Nivel ' + i + ' · ' + l.name : 'Tutorial']));
+    .concat(LEVELS.map((l, i) => l && ['lv' + i, l.endless ? 'Extra · ' + l.name : i ? lvLabel(i) + ' · ' + l.name : 'Tutorial']).filter(Boolean));
   $('fbLevel').innerHTML = opts.map(o => '<option value="' + o[1].replace(/"/g, '') + '">' + o[1] + '</option>').join('');
   if (LI > 0) $('fbLevel').selectedIndex = 3 + LI;
   $('fbOv').classList.add('on');
@@ -1488,7 +1506,7 @@ function win() {
   const prev = prog.lv[LI];
   let recS = false, recT = false;
   if (pass) {
-    if (!LV.speed) prog.unlocked = Math.max(prog.unlocked, Math.min(LI + 1, NL - 1));
+    if (!LV.speed && !LV.special) prog.unlocked = Math.max(prog.unlocked, Math.min(LI + 1, NL - 1));
     const r = prev ? { ...prev } : {};
     if (!prev || total > prev.score) { r.score = total; r.rank = rank; recS = !!prev; }
     if (!prev || t < prev.time) { r.time = t; recT = !!prev; }
@@ -1535,7 +1553,7 @@ function win() {
   shareInfo = pass ? { level: LI, name: LV.name, score: total, rank: LV.tutorial ? null : rank, time: t, relics: gotRelics, relicsMax: RELICS } : null;
   const shareBtn = pass ? '<button data-act="share">Compartir</button>' : '';
   $('winBtns').innerHTML = (unlockedNow >= 0 ? '<button data-act="play" data-lv="' + unlockedNow + '">» Jugar ' + LEVELS[unlockedNow].name + '</button>' : '')
-    + (pass && !last
+    + (pass && !last && !LV.special
     ? '<button data-act="next">' + (LV.tutorial ? 'Empezar nivel 1' : 'Siguiente nivel') + '<span class="key"> (Enter)</span></button><button data-act="retry">Repetir<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>'
     : '<button data-act="retry">' + (pass ? 'Repetir' : 'Reintentar') + '<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>') + shareBtn;
   for (let i = 0; i < (pass ? 28 : 0); i++) spawn(P.x, P.y, (Math.random() - .5) * 380, -Math.random() * 300, 1, ['#dbe6ff', '#9fd0ff', '#ffffff', '#bfe3ff'][i % 4], 2.5);
@@ -1707,7 +1725,7 @@ function grabShot() {
 }
 function shareText(i) {
   return (i.endless ? 'He llegado a ' + num(i.dist) + ' m en ' + (i.daily ? 'el reto del día' : 'el nivel extra') + ' «' + i.name + '» de Papiro, con ' + num(i.score) + ' puntos'
-    : 'He superado el ' + (i.level ? 'nivel ' + i.level + ' («' + i.name + '»)' : 'tutorial') + ' de Papiro con ' + num(i.score) + ' puntos'
+    : 'He superado el ' + (i.level ? lvLabel(i.level).toLowerCase() + ' («' + i.name + '»)' : 'tutorial') + ' de Papiro con ' + num(i.score) + ' puntos'
       + (i.rank ? ', rango ' + i.rank : '') + (i.time != null ? ', en ' + fmt(i.time) : ''))
     + (posText(i) ? ' (' + posText(i) + ')' : '') + '. ¿Me superas? 🛩️\n' + SHARE_URL;
 }
@@ -1734,7 +1752,7 @@ async function makeShareImage(i) {
   g.font = '700 128px ' + SER; g.fillText('Papiro', S / 2, 150);
   g.shadowBlur = 14; g.fillStyle = '#cfe0ff'; g.font = '600 30px ' + SER; g.fillText('( B E T A )', S / 2, 196);
   g.fillStyle = '#f2f6ff'; g.font = '700 40px ' + SER; g.shadowBlur = 18;
-  g.fillText(i.endless ? (i.daily ? 'Reto del día · ' : 'Nivel extra · ') + i.name : i.level ? 'Nivel ' + i.level + ' · ' + i.name : 'Tutorial', S / 2, 262);
+  g.fillText(i.endless ? (i.daily ? 'Reto del día · ' : 'Nivel extra · ') + i.name : i.level ? lvLabel(i.level) + ' · ' + i.name : 'Tutorial', S / 2, 262);
   // rango y puntuación
   const cy = 760;
   if (i.rank) {
