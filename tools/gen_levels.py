@@ -387,11 +387,14 @@ def level_one():
     lv = base_level('La caverna', 5200, 4800)
     lv['finish'] = {'x': 4800, 'y': 330, 'w': 170, 'h': 420}
     lv.update({
-        'blocks': [[720, 620, 80, 240], [950, 0, 80, 330], [1300, 560, 80, 300], [2050, 0, 480, 270],
+        'blocks': [[860, 720, 80, 140], [950, 0, 80, 330], [1300, 560, 80, 300], [2050, 0, 480, 270],
                    [2050, 560, 480, 300], [4200, 0, 100, 470], [4500, 450, 100, 410]],
         'movers': [{'x': 2780, 'w': 80, 'h': 220, 'base': 330, 'amp': 110, 'speed': .9, 'ph': 0}],
         'spikes': [{'x': 1420, 'w': 560}, {'x': 3550, 'w': 520}],
         'fans': [{'x': 3200, 'y': 450, 'r': 140, 'speed': 1.7}],
+        'signs': [{'x': 300, 'x2': 1250, 'tmax': 7,
+                   'd': 'Vuela con toques cortos de ESPACIO: apunta un poco hacia arriba para saltar los pilares y deja que el avión planee.',
+                   't': 'Vuela con toques cortos del dedo propulsor: apunta un poco hacia arriba para saltar los pilares y deja que el avión planee.'}],
         'orbs': [{'x': 3680, 'y': 230, 'r': 34, 'amp': 0, 'speed': 1, 'ph': 0},
                  {'x': 3820, 'y': 610, 'r': 38, 'amp': 0, 'speed': 1, 'ph': 0},
                  {'x': 3990, 'y': 400, 'r': 32, 'amp': 0, 'speed': 1, 'ph': 0}],
