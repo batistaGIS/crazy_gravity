@@ -282,8 +282,6 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .card .lv.speed{gap:2px;min-height:58px;border-color:rgba(140,235,255,.6);background:linear-gradient(90deg,rgba(140,235,255,.14),transparent)}
 .lv.speed b{color:#cff6ff;font-size:19px;white-space:nowrap}
 .lv.speed .pv{font-size:12px;color:#cff6ff}
-.card .lv.special{grid-column:1/-1;min-height:58px;border-color:rgba(190,240,200,.55);background:linear-gradient(90deg,rgba(150,230,170,.12),transparent)}
-.lv.special b{color:#d6f5dd;font-size:19px}
 .lv.next{border-color:#fff;box-shadow:0 0 16px rgba(190,220,255,.35)}
 .lv:disabled{opacity:.35;cursor:not-allowed}
 @media (max-height:520px){.menu{padding:10px 14px}.menu h2{font-size:22px}.mh{margin-top:10px;font-size:14px}.card .lv.tut{min-height:46px}.lvgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:8px}.card .lv{min-height:54px;padding:5px 8px}.menu .sub{margin-top:4px;font-size:14px}}
@@ -365,7 +363,6 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <div class="lvgrid" id="lvGrid"></div>
   <h3 class="mh">Niveles extra</h3>
   <div class="lvgrid" id="spdGrid"></div>
-  <div id="spcBox"></div>
   <p class="sub" id="menuTot"></p>
   <div class="btns mfoot"><button data-lb>🏆 Clasificación mundial</button><button data-fb>✉ Ayúdanos a mejorar</button></div>
   <p class="sub privl"><a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></p>
@@ -479,11 +476,15 @@ function makeExtraLevel(e) {
 for (const e of EXTRAS) LEVELS.push(makeExtraLevel(e));
 // Niveles especiales (routes.js): fuera de la numeración, con número fijo desde el 20 para que sus marcas,
 // fantasmas y estadísticas no se mezclen con otros niveles si algún día se añaden más extras.
-const SP0 = 20, SPECIALS = window.CG_SPECIAL || [], SPECIAL_AT = 6;   // se abre al superar el nivel 5
+const SP0 = 20, SPECIALS = window.CG_SPECIAL || [];   // se muestran como niveles 17, 18…; el 17 se abre al superar el 16
 if (LEVELS.length > SP0) console.warn('Hay más de 3 niveles extra: los especiales deben empezar después');
 while (SPECIALS.length && LEVELS.length < SP0) LEVELS.push(null);
 for (const L of SPECIALS) LEVELS.push({ ...L, special: 1 });
-const specialOpen = () => PREVIEW || prog.unlocked >= SPECIAL_AT;
+const specialOpen = () => PREVIEW || !!prog.lv[NL - 1];
+const shownNum = i => LEVELS[i] && LEVELS[i].special ? NL + i - SP0 : i;        // número que ve el jugador
+const nextOf = i => i === NL - 1 && SPECIALS.length ? SP0 : i + 1;
+const hasNext = i => !(LEVELS[i] && LEVELS[i].special) && (i < NL - 1 || (i === NL - 1 && SPECIALS.length > 0));
+const ORDER = [...Array(NL).keys(), ...SPECIALS.map((_, k) => SP0 + k), ...EXTRAS.map((_, k) => EX0 + k)];   // orden en listas
 // Reto del día: un nivel extra con recorrido fijo para todos ese día (zona horaria de Canarias), sin vidas
 let DAILY = null;
 function dailyDay() { try { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Atlantic/Canary' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
@@ -512,7 +513,7 @@ setTimeout(() => {
     const nr = rankOf(r.score, L); if (nr !== r.rank) { r.rank = nr; ch = true; } }
   if (ch) saveProg();
 }, 0);
-const lvLabel = i => i === 0 ? 'Tutorial' : LEVELS[i] && LEVELS[i].special ? 'Nivel especial' : 'Nivel ' + i;
+const lvLabel = i => i === 0 ? 'Tutorial' : 'Nivel ' + shownNum(i);
 // Rangos sobre la puntuación máxima teórica del nivel (todo recogido, vida intacta y la mitad del tiempo de referencia).
 // Recalibrados con la beta (22-12-2026): un buen vuelo da B o A; la S exige ir a por casi todas las grullas.
 const RANK_CUT = { S: .60, A: .45, B: .35 };
@@ -565,7 +566,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9.6-beta';
+const GAME_VERSION = '0.9.7-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -809,7 +810,7 @@ function openLeaderboard(lv) {
   const sel = $('lbLevel');
   const D = dailyInfo();
   sel.innerHTML = (D.k >= 0 ? '<option value="daily">★ Reto de hoy · ' + esc(D.name) + '</option>' : '')
-    + LEVELS.map((l, i) => i && l ? '<option value="' + i + '">' + (l.endless ? 'Extra · ' + esc(l.name) : lvLabel(i) + ' · ' + esc(l.name)) + '</option>' : '').join('');
+    + ORDER.map(i => { const l = LEVELS[i]; return i && l ? '<option value="' + i + '">' + (l.endless ? 'Extra · ' + esc(l.name) : lvLabel(i) + ' · ' + esc(l.name)) + '</option>' : ''; }).join('');
   sel.value = lv === 'daily' || (DAILY && DAILY.li === lv && D.k >= 0) ? 'daily' : String(lv >= 1 ? lv : 1);
   $('lbOv').classList.add('on'); loadLeaderboard();
   setTimeout(() => sel.focus({ preventScroll: true }), 60);
@@ -958,7 +959,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'Escape' || e.code === 'KeyM') { if (menuOpen() && !$('menuSet').hidden) showSettings(false); else if (menuOpen()) closeMenu(); else openMenu(); }
   else if (e.code === 'Enter' && !menuOpen()) {
     if (skipWin()) { e.preventDefault(); return; }
-    if (P.state === 'won') { if (P.passed && LI < NL - 1) loadLevel(LI + 1); else reset(); }
+    if (P.state === 'won') { if (P.passed && hasNext(LI)) loadLevel(nextOf(LI)); else reset(); }
     else if (P.state === 'broken') { if (canPlay(LI)) reset(); else openMenu(); }
   }
 });
@@ -981,7 +982,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
   if (a === 'retry') { if (canPlay(LI)) reset(); else openMenu(); }
-  else if (a === 'next') loadLevel(Math.min(LI + 1, NL - 1));
+  else if (a === 'next') { if (hasNext(LI)) loadLevel(nextOf(LI)); }
   else if (a === 'menu') openMenu();
   else if (a === 'share') shareResult(b);
   else if (a === 'play') { if (isTouch) goFullscreen(); DAILY = null; loadLevel(+b.dataset.lv); closeMenu(); }
@@ -1004,14 +1005,17 @@ function openMenu() {
   const tdone = !!prog.lv[0];
   $('tutBox').innerHTML = '<button class="lv tut' + (tdone ? '' : ' next') + '" data-act="play" data-lv="0"><b>Tutorial</b><small>Aprende los controles, los premios y los peligros en un recorrido seguro</small>'
     + '<span class="ok">' + (tdone ? '✓ Completado' : 'Empieza aquí') + '</span></button>';
-  $('lvGrid').innerHTML = LEVELS.slice(0, NL).map((L, i) => {
+  const spNext = specialOpen() && !!prog.lv[NL - 1] && !prog.lv[SP0];
+  $('lvGrid').innerHTML = ORDER.filter(i => i < NL || LEVELS[i].special).map(i => {
+    const L = LEVELS[i];
     if (i === 0) return '';
-    const rec = prog.lv[i], locked = !PREVIEW && i > prog.unlocked;
+    const rec = prog.lv[i], locked = L.special ? !specialOpen() : !PREVIEW && i > prog.unlocked;
     const rc = L.pickups.filter(p => p.t === 'relic').length; cranesMax += rc; cranes += rec ? rec.relics || 0 : 0;
     const name = String(L.name).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-    return '<button class="lv' + (i === nextLv && !rec ? ' next' : '') + '" data-act="play" data-lv="' + i + '"' + (locked ? ' disabled' : '') + '>'
-      + '<b>' + i + '</b><small>' + (locked ? 'Bloqueado' : name) + '</small>'
-      + (L.teaser && !locked ? '<span class="tz">adelanto</span>' : '')
+    const isNext = L.special ? spNext : i === nextLv && !rec && !spNext;
+    return '<button class="lv' + (isNext ? ' next' : '') + '" data-act="play" data-lv="' + i + '"' + (locked ? ' disabled' : '') + '>'
+      + '<b>' + shownNum(i) + '</b><small>' + (locked ? 'Bloqueado' : name) + '</small>'
+      + (L.teaser && !locked ? '<span class="tz">adelanto</span>' : '') + (L.special && !locked ? '<span class="tz">tres rutas</span>' : '')
       + (rec && i > 0 ? '<span class="rk">' + rec.rank + '</span><span class="cr">' + '✦'.repeat(rec.relics || 0) + '</span>' : '')
       + '</button>';
   }).join('');
@@ -1027,17 +1031,10 @@ function openMenu() {
       + (rec ? '<br>Récord: ' + num(rec.score) + ' pts · ' + num(rec.dist || 0) + ' m' : '')
       + (PREVIEW && L <= 0 ? '<br><span class="pv">Versión de prueba: abierto</span>' : '') + '</small></button>';
   }).join('');
-  $('spcBox').innerHTML = SPECIALS.length ? '<h3 class="mh">Nivel especial</h3><div class="lvgrid">' + SPECIALS.map((L, k) => {
-    const i = SP0 + k, rec = prog.lv[i], open = specialOpen();
-    return '<button class="lv special" data-act="play" data-lv="' + i + '"' + (open ? '' : ' disabled') + '><b>◇ ' + esc(L.name) + '</b><small>'
-      + (open ? 'Tres caminos: el rápido, el de las grullas y el seguro. Elige el tuyo.' : 'Se abre al superar el nivel ' + (SPECIAL_AT - 1))
-      + (rec ? '<br>Mejor: ' + num(rec.score) + ' pts · ' + fmt(rec.time) : '') + '</small>'
-      + (rec ? '<span class="rk">' + rec.rank + '</span><span class="cr">' + '✦'.repeat(rec.relics || 0) + '</span>' : '') + '</button>';
-  }).join('') + '</div>' : '';
-  const done = Object.keys(prog.lv).filter(k => +k > 0 && +k < NL).length;
+  const done = Object.keys(prog.lv).filter(k => (+k > 0 && +k < NL) || (LEVELS[k] && LEVELS[k].special)).length;
   $('menuSub').textContent = !prog.lv[0] ? 'Si es tu primera vez, empieza por el tutorial.' : 'Supera la puntuación mínima de cada nivel para abrir el siguiente. Una racha de ' + STREAK_NEED + ' con rango A o S abre un nivel extra.';
   showSettings(false);
-  $('menuTot').textContent = 'Niveles superados: ' + done + ' de ' + (NL - 1) + ' · Grullas: ' + cranes + ' de ' + cranesMax
+  $('menuTot').textContent = 'Niveles superados: ' + done + ' de ' + (NL - 1 + SPECIALS.length) + ' · Grullas: ' + cranes + ' de ' + cranesMax
     + (EXTRAS.length ? ' · Racha: ' + (prog.streak || 0) + '/' + STREAK_NEED + ' (próximo extra: ' + EXTRAS[(prog.extraNext || 0) % EXTRAS.length].name + ')' : '');
   // Expansión: se muestra a partir del nivel 10
   const showExp = prog.unlocked >= 10;
@@ -1531,9 +1528,11 @@ function win() {
     $('winTitle').textContent = 'Tutorial completado';
     need.className = 'need ok'; need.innerHTML = 'Ya conoces la caverna. En los niveles necesitarás una <b>puntuación mínima</b> para avanzar.';
   } else if (pass) {
-    $('winTitle').textContent = last ? '¡Montaña conquistada!' : 'Nivel superado';
+    const total17 = NL - 1 + SPECIALS.length, fin = LV.special ? !hasNext(LI) && LI === SP0 + SPECIALS.length - 1 : last && !SPECIALS.length;
+    $('winTitle').textContent = fin || last ? '¡Montaña conquistada!' : 'Nivel superado';
     need.className = 'need ok';
-    need.innerHTML = last ? 'Has superado los ' + (NL - 1) + ' niveles. Vuelve a por las grullas y los rangos S.'
+    need.innerHTML = fin ? 'Has superado los ' + total17 + ' niveles. Vuelve a por las grullas y los rangos S.'
+      : last ? 'Has superado los ' + (NL - 1) + ' niveles. Se ha abierto el <b>nivel ' + NL + '</b>: «' + esc(SPECIALS[0].name) + '».'
       : 'Mínimo ' + num(LV.min) + ' · te sobraron <b>' + num(total - LV.min) + '</b> puntos';
   } else {
     $('winTitle').textContent = 'Puntuación insuficiente';
@@ -1553,7 +1552,7 @@ function win() {
   shareInfo = pass ? { level: LI, name: LV.name, score: total, rank: LV.tutorial ? null : rank, time: t, relics: gotRelics, relicsMax: RELICS } : null;
   const shareBtn = pass ? '<button data-act="share">Compartir</button>' : '';
   $('winBtns').innerHTML = (unlockedNow >= 0 ? '<button data-act="play" data-lv="' + unlockedNow + '">» Jugar ' + LEVELS[unlockedNow].name + '</button>' : '')
-    + (pass && !last && !LV.special
+    + (pass && hasNext(LI)
     ? '<button data-act="next">' + (LV.tutorial ? 'Empezar nivel 1' : 'Siguiente nivel') + '<span class="key"> (Enter)</span></button><button data-act="retry">Repetir<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>'
     : '<button data-act="retry">' + (pass ? 'Repetir' : 'Reintentar') + '<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>') + shareBtn;
   for (let i = 0; i < (pass ? 28 : 0); i++) spawn(P.x, P.y, (Math.random() - .5) * 380, -Math.random() * 300, 1, ['#dbe6ff', '#9fd0ff', '#ffffff', '#bfe3ff'][i % 4], 2.5);

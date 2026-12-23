@@ -5,6 +5,13 @@ src = sys.argv[1] if len(sys.argv) > 1 else 'levels.js'
 out = sys.argv[2] if len(sys.argv) > 2 else 'guia.html'
 s = open(src, encoding='utf-8').read()
 LEVELS = json.JSONDecoder().raw_decode(s, s.index('[', s.index('CG_LEVELS')))[0]
+# Niveles especiales (routes.js): se muestran como 17, 18… y en la base de datos llevan el número 20, 21…
+import os as _os
+_rp = _os.path.join(_os.path.dirname(_os.path.abspath(src)), 'routes.js')
+if _os.path.exists(_rp):
+    _r = open(_rp, encoding='utf-8').read()
+    for _k, _lv in enumerate(json.JSONDecoder().raw_decode(_r, _r.index('[', _r.index('CG_SPECIAL')))[0]):
+        _lv['special'] = 20 + _k; LEVELS.append(_lv)
 
 PTS = {'heal': 150, 'time': 150, 'shield': 300, 'dash': 300, 'relic': 1000}
 TEASE = {'wind': 'viento', 'rain': 'lluvia', 'turbine': 'turbina', 'grav': 'gravedad invertida'}
@@ -28,7 +35,7 @@ def img(name, alt, w=960):
 
 
 def features(lv):
-    f = []
+    f = ['tres rutas (rápida, grullas y segura)'] if lv.get('special') else []
     if any(not s_.get('top') for s_ in lv['spikes']): f.append('espinas')
     if any(s_.get('top') for s_ in lv['spikes']): f.append('espinas en el techo')
     if lv['movers']: f.append('bloques móviles')
@@ -381,7 +388,7 @@ td.f{{color:#c6d4f2;font-size:15px}}
 
 <section id="niveles"><div class="wrap">
   <h2>Los {n_levels} niveles</h2>
-  <p class="lead">El <b>Tutorial</b> enseña los controles y los premios en un recorrido seguro, sin puntuación mínima. Después, cada nivel es más largo, con huecos más estrechos y obstáculos más rápidos.</p>
+  <p class="lead">El <b>Tutorial</b> enseña los controles y los premios en un recorrido seguro, sin puntuación mínima. Después, cada nivel es más largo, con huecos más estrechos y obstáculos más rápidos. El <b>nivel 17, «Las tres galerías»</b>, se abre al superar el 16 y es el primero con varios caminos: arriba el rápido, en medio el de las grullas y abajo el seguro. Puedes cambiar de camino a mitad del nivel.</p>
   <div class="scroll"><table>
     <tr><th>#</th><th>Nivel</th><th>Mínimo</th><th>Tiempo de ref.</th><th>Premios</th><th>Grullas</th><th>Para rango S</th><th>Qué encontrarás</th></tr>
     {''.join(rows)}
@@ -474,12 +481,12 @@ td.f{{color:#c6d4f2;font-size:15px}}
 (() => {{
   // Récords de tiempo y reto de hoy, leídos de la clasificación mundial del juego (solo lectura)
   const URL_ = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
-  const NAMES = {json.dumps([lv['name'] for lv in LEVELS], ensure_ascii=False)};
+  const NAMES = {json.dumps([lv['name'] for lv in LEVELS], ensure_ascii=False)}, IDS = {json.dumps([lv.get('special', i) for i, lv in enumerate(LEVELS)])};
   const rpc = (fn, args) => fetch(URL_ + fn, {{ method: 'POST', headers: {{ apikey: KEY, 'Content-Type': 'application/json' }}, body: JSON.stringify(args) }}).then(r => r.ok ? r.json() : Promise.reject(r.status));
   const esc = t => String(t).replace(/[&<>"']/g, c => ({{ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }})[c]);
   const sec = t => t.toLocaleString('es-ES', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}) + ' s';
   const recList = document.getElementById('recList');
-  Promise.all(NAMES.map((n, i) => i ? rpc('get_leaderboard', {{ p_level: i, p_kind: 'time', p_limit: 1 }}).then(r => r && r[0]).catch(() => null) : null))
+  Promise.all(NAMES.map((n, i) => i ? rpc('get_leaderboard', {{ p_level: IDS[i], p_kind: 'time', p_limit: 1 }}).then(r => r && r[0]).catch(() => null) : null))
     .then(rows => {{
       const li = rows.map((r, i) => r && r.time_s != null ? '<li><span class="n">' + i + '</span><span>' + esc(NAMES[i]) + '<small>' + esc(r.name) + '</small></span><span class="t">' + sec(r.time_s) + '</span></li>' : '').join('');
       recList.innerHTML = li || '<li class="empty">Todavía no hay récords. ¡Sé el primero!</li>';
