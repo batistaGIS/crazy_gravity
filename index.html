@@ -163,6 +163,11 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .card .lv.tut{width:100%;flex-direction:row;align-items:center;gap:14px;min-height:56px;border-color:rgba(219,230,255,.5)}
 .lv.tut b{font-size:19px;white-space:nowrap}
 .lv.tut .ok{margin-left:auto;color:#fff;font-size:14px}
+#dailyBox{margin-top:8px}
+.card .lv.tut.daily{border-color:rgba(255,214,140,.65);background:linear-gradient(90deg,rgba(255,214,140,.14),transparent)}
+.lv.daily b{color:#ffe7bd}
+.lv.daily .ok{white-space:nowrap}
+#dailyBox .dlb{display:block;margin:4px 0 0 auto;font-size:14px}
 #menuSet{text-align:left}
 .sdesc{display:block;color:var(--mist);font-size:13px}
 .card .fbopen{display:block;margin:14px auto 0;font-size:15px}
@@ -315,6 +320,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <div id="menuMain">
   <p class="sub" id="menuSub"></p>
   <div id="tutBox"></div>
+  <div id="dailyBox"></div>
   <h3 class="mh">Niveles</h3>
   <div class="lvgrid" id="lvGrid"></div>
   <h3 class="mh">Niveles extra</h3>
@@ -429,7 +435,17 @@ function makeExtraLevel(e) {
   };
 }
 for (const e of EXTRAS) LEVELS.push(makeExtraLevel(e));
-const canPlay = i => !LEVELS[i].endless || PREVIEW || ((prog.lives || {})[LEVELS[i].extra] || 0) > 0;
+// Reto del día: un nivel extra con recorrido fijo para todos ese día (zona horaria de Canarias), sin vidas
+let DAILY = null;
+function dailyDay() { try { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Atlantic/Canary' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+function dailyInfo() {
+  const day = dailyDay(), [y, m, d] = day.split('-').map(Number), n = Math.round(Date.UTC(y, m - 1, d) / 864e5);
+  const id = ['speed', 'acro', 'vert'][n % 3], k = EXTRAS.findIndex(e => e.id === id);   // el mismo cálculo que hace la base de datos
+  let h = 2166136261; for (const c of 'papiro-' + day) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return { day, id, k, li: EX0 + k, seed: h >>> 0, name: k >= 0 ? EXTRAS[k].name : '' };
+}
+const dailyRec = () => prog.daily && prog.daily.day === dailyDay() ? prog.daily : null;
+const canPlay = i => !LEVELS[i].endless || PREVIEW || (DAILY && DAILY.li === i) || ((prog.lives || {})[LEVELS[i].extra] || 0) > 0;
 const STREAK_NEED = 3;                          // racha de niveles seguidos con rango A o S
 let LV, LI = 0, WORLD_W = 5000, START = { x: 165, y: 684 }, PAD, FINISH;
 let blocks = [], movers = [], spikes = [], fans = [], orbs = [], pickups = [], signs = [], lanterns = [], motes = [], zones = [];
@@ -500,7 +516,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9.1-beta';
+const GAME_VERSION = '0.9.2-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -624,11 +640,13 @@ function setupLbRow(ok, score, time, rank) {
   if (!LV || LV.tutorial || LI < 1) { row.hidden = true; lbCur = null; return; }
   row.hidden = false;
   if (PREVIEW) ok = false;   // en modo pruebas no se publica en la clasificación
-  lbCur = ok ? { level: LI, score: Math.max(0, Math.round(score)), time: time == null ? null : Math.round(time * 100) / 100, rank } : null;
-  const pub = pubMap()[LI];
+  const daily = DAILY && DAILY.li === LI ? { day: DAILY.day, id: DAILY.id, dist: Math.max(0, Math.round(P.dist / 10)) } : null;
+  const key = daily ? 'd' + daily.day : LI;
+  lbCur = ok ? { level: LI, key, daily, score: Math.max(0, Math.round(score)), time: time == null ? null : Math.round(time * 100) / 100, rank } : null;
+  const pub = pubMap()[key];
   const better = lbCur && (!pub || pub.s == null || lbCur.score > pub.s || (lbCur.time != null && (pub.t == null || lbCur.time < pub.t)));
   if (!better) { row.innerHTML = '<button class="lnk" data-lb>🏆 Ver la clasificación mundial</button>'; return; }
-  row.innerHTML = '<span class="lbl">' + (pub ? '¡Has mejorado tu marca! Publícala' : 'Publica tu marca') + ' en la clasificación mundial:</span>'
+  row.innerHTML = '<span class="lbl">' + (pub ? '¡Has mejorado tu marca! Publícala' : 'Publica tu marca') + (daily ? ' en el reto del día:' : ' en la clasificación mundial:') + '</span>'
     + '<span class="lbin"><input id="lbName" maxlength="16" autocomplete="nickname" enterkeyhint="send" placeholder="Tu nombre" aria-label="Tu nombre en la clasificación" value="' + esc(lsGet('papiro_name') || '') + '">'
     + '<button id="lbPub">Publicar</button></span><span class="lbmsg" id="lbMsg"></span>';
 }
@@ -639,12 +657,16 @@ function publishScore() {
   if (!NAME_RE.test(name)) { msg.textContent = name.length < 2 || name.length > 16 ? NAME_ERR.nombre_largo : NAME_ERR.nombre_caracteres; inp.focus(); return; }
   btn.disabled = true; btn.textContent = 'Publicando…'; msg.textContent = '';
   const c = lbCur;
-  sbRpc('submit_score', { p_player: playerId(), p_name: name, p_level: c.level, p_score: c.score, p_time: c.time, p_rank: c.rank, p_version: GAME_VERSION })
+  (c.daily
+    ? sbRpc('submit_daily', { p_player: playerId(), p_name: name, p_day: c.daily.day, p_extra: c.daily.id, p_score: c.score, p_dist: c.daily.dist, p_version: GAME_VERSION })
+    : sbRpc('submit_score', { p_player: playerId(), p_name: name, p_level: c.level, p_score: c.score, p_time: c.time, p_rank: c.rank, p_version: GAME_VERSION }))
     .then(j => {
       lsSet('papiro_name', j.name || name);
-      const m = pubMap(); m[c.level] = { s: j.score, t: j.time }; lsSet('papiro_pub', JSON.stringify(m));
+      const m = pubMap(); m[c.key] = { s: j.score, t: j.time == null ? null : j.time }; lsSet('papiro_pub', JSON.stringify(m));
       if (lbCur !== c) return;
-      $('lbRow').innerHTML = '<span>Publicado como <b>' + esc(j.name || name) + '</b> · puesto <b>' + j.score_pos + '</b> de ' + j.total + ' en puntos'
+      $('lbRow').innerHTML = c.daily
+        ? '<span>Publicado como <b>' + esc(j.name || name) + '</b> · puesto <b>' + j.pos + '</b> de ' + j.total + ' en el reto de hoy</span><button class="lnk" data-lb>Ver clasificación</button>'
+        : '<span>Publicado como <b>' + esc(j.name || name) + '</b> · puesto <b>' + j.score_pos + '</b> de ' + j.total + ' en puntos'
         + (j.time_pos ? ' · <b>' + j.time_pos + 'º</b> en tiempo' : '') + '</span><button class="lnk" data-lb>Ver clasificación</button>';
     })
     .catch(e => {
@@ -657,7 +679,7 @@ document.addEventListener('click', e => { if (e.target.closest('#lbPub')) publis
 document.addEventListener('keydown', e => { if (e.target && e.target.id === 'lbName' && e.key === 'Enter') { e.preventDefault(); publishScore(); } });
 
 function lbItem(r, kind) {
-  const v = kind === 'time' ? fmt(r.time_s) : num(r.score) + (r.rank ? '<small>' + esc(r.rank) + '</small>' : '');
+  const v = kind === 'time' ? fmt(r.time_s) : kind === 'daily' ? num(r.score) + (r.dist != null ? '<small>' + num(r.dist) + ' m</small>' : '') : num(r.score) + (r.rank ? '<small>' + esc(r.rank) + '</small>' : '');
   return '<li class="' + (r.mine ? 'mine ' : '') + (r.pos <= 3 ? 'top' : '') + '"><span class="p">' + r.pos + '</span><span class="n">' + esc(r.name) + '</span><span class="v">' + v + '</span></li>';
 }
 function lbRender(el, rows, kind) {
@@ -668,6 +690,13 @@ function lbRender(el, rows, kind) {
 }
 let lbReq = 0;
 function loadLeaderboard() {
+  if ($('lbLevel').value === 'daily') {
+    const me = ++lbReq; $('lbTimeSec').hidden = true; $('lbScore').innerHTML = '<li class="empty">Cargando…</li>';
+    sbRpc('get_daily', { p_day: dailyDay(), p_player: existingPlayer(), p_limit: 10 })
+      .then(rows => { if (me === lbReq) lbRender($('lbScore'), rows || [], 'daily'); })
+      .catch(() => { if (me === lbReq) $('lbScore').innerHTML = '<li class="empty">No se ha podido cargar. Comprueba tu conexión.</li>'; });
+    return;
+  }
   const lv = +$('lbLevel').value, me = ++lbReq, endless = !!(LEVELS[lv] && LEVELS[lv].endless);
   $('lbTimeSec').hidden = endless;
   for (const id of ['lbScore', 'lbTime']) $(id).innerHTML = '<li class="empty">Cargando…</li>';
@@ -678,15 +707,17 @@ function loadLeaderboard() {
 }
 function openLeaderboard(lv) {
   const sel = $('lbLevel');
-  sel.innerHTML = LEVELS.map((l, i) => i ? '<option value="' + i + '">' + (l.endless ? 'Extra · ' + esc(l.name) : 'Nivel ' + i + ' · ' + esc(l.name)) + '</option>' : '').join('');
-  sel.value = String(lv >= 1 ? lv : 1);
+  const D = dailyInfo();
+  sel.innerHTML = (D.k >= 0 ? '<option value="daily">★ Reto de hoy · ' + esc(D.name) + '</option>' : '')
+    + LEVELS.map((l, i) => i ? '<option value="' + i + '">' + (l.endless ? 'Extra · ' + esc(l.name) : 'Nivel ' + i + ' · ' + esc(l.name)) + '</option>' : '').join('');
+  sel.value = lv === 'daily' || (DAILY && DAILY.li === lv && D.k >= 0) ? 'daily' : String(lv >= 1 ? lv : 1);
   $('lbOv').classList.add('on'); loadLeaderboard();
   setTimeout(() => sel.focus({ preventScroll: true }), 60);
 }
 function closeLeaderboard() { $('lbOv').classList.remove('on'); }
 $('lbLevel').addEventListener('change', loadLeaderboard);
 $('lbClose').addEventListener('click', closeLeaderboard);
-document.addEventListener('click', e => { if (e.target.closest('[data-lb]')) openLeaderboard(LI); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-lb]'); if (b) openLeaderboard(b.dataset.lb === 'daily' ? 'daily' : LI); });
 
 function abandonRun() { if (P && P.state === 'flying' && runTime > 1) logRun('abandon'); }
 addEventListener('pagehide', abandonRun);
@@ -707,7 +738,7 @@ function rng32(seed) {
 function buildEndless() {
   blocks = blocks.filter(b => b.kind);
   movers = []; spikes = []; fans = []; orbs = []; pickups = []; zones = []; rings = [];
-  gen = { r: rng32((Math.random() * 4294967295) >>> 0), n: 0, next: LV.vertical ? 1100 : 1100, tick: 0 };
+  gen = { r: rng32(DAILY ? DAILY.seed : (Math.random() * 4294967295) >>> 0), n: 0, next: LV.vertical ? 1100 : 1100, tick: 0 };
   pickups.push(LV.vertical ? { t: 'dash', x: LV.w / 2 + 160, y: 380, taken: false } : { t: 'dash', x: 700, y: 520, taken: false });
   extendWorld();
 }
@@ -853,7 +884,8 @@ document.addEventListener('click', e => {
   else if (a === 'next') loadLevel(Math.min(LI + 1, NL - 1));
   else if (a === 'menu') openMenu();
   else if (a === 'share') shareResult(b);
-  else if (a === 'play') { if (isTouch) goFullscreen(); loadLevel(+b.dataset.lv); closeMenu(); }
+  else if (a === 'play') { if (isTouch) goFullscreen(); DAILY = null; loadLevel(+b.dataset.lv); closeMenu(); }
+  else if (a === 'daily') { const D = dailyInfo(); if (D.k < 0) return; if (isTouch) goFullscreen(); DAILY = D; loadLevel(D.li); closeMenu(); }
 });
 $('menuBtn').addEventListener('click', e => { e.currentTarget.blur(); openMenu(); });
 // El navegador solo deja sonar el audio tras un gesto del jugador
@@ -883,6 +915,10 @@ function openMenu() {
       + (rec && i > 0 ? '<span class="rk">' + rec.rank + '</span><span class="cr">' + '✦'.repeat(rec.relics || 0) + '</span>' : '')
       + '</button>';
   }).join('');
+  const D = dailyInfo(), dr = dailyRec();
+  $('dailyBox').innerHTML = D.k < 0 ? '' : '<button class="lv tut daily" data-act="daily"><b>★ Reto del día</b><small>' + esc(D.name) + ' · un recorrido nuevo cada día, el mismo para todos. Intentos ilimitados.</small>'
+    + '<span class="ok">' + (dr ? 'Tu mejor hoy: ' + num(dr.score) : 'Juega el de hoy') + '</span></button>'
+    + '<button class="lnk dlb" data-lb="daily">🏆 Clasificación del reto de hoy</button>';
   const lives = prog.lives || {};
   $('spdGrid').innerHTML = EXTRAS.map((e, k) => {
     const i = EX0 + k, L = lives[e.id] || 0, rec = prog.lv[i], open = PREVIEW || L > 0;
@@ -1294,7 +1330,9 @@ function endRun() {
   const rank = total >= e.ranks[0] ? 'S' : total >= e.ranks[1] ? 'A' : total >= e.ranks[2] ? 'B' : 'C';
   logRun('endless_end', { score: total, rank, progress: null });
   prog.lives = prog.lives || {};
-  if (!PREVIEW && prog.lives[e.id] > 0) prog.lives[e.id]--;
+  if (!PREVIEW && !DAILY && prog.lives[e.id] > 0) prog.lives[e.id]--;
+  const dPrev = DAILY ? (prog.daily && prog.daily.day === DAILY.day ? prog.daily : null) : null, dRec = DAILY && (!dPrev || total > dPrev.score);
+  if (dRec) prog.daily = { day: DAILY.day, score: total, dist };
   const prev = prog.lv[LI], isRec = !prev || total > prev.score;
   prog.lv[LI] = isRec ? { score: total, rank, dist: Math.max(dist, prev ? prev.dist || 0 : 0) } : { ...prev, dist: Math.max(dist, prev.dist || 0) };
   saveProg();
@@ -1307,19 +1345,21 @@ function endRun() {
     + '<span class="tot">Total</span><span class="tot"></span><span class="tot">' + num(total) + '</span>';
   $('winScore').textContent = num(total);
   const rk = $('winRank'); rk.className = rank; rk.innerHTML = '<i>' + rank + '</i>';
-  $('winTitle').textContent = 'Fin del vuelo · ' + e.name;
+  $('winTitle').textContent = (DAILY ? 'Reto del día · ' : 'Fin del vuelo · ') + e.name;
   const need = $('winNeed'); need.className = 'need ok';
   need.innerHTML = 'Has llegado a <b>' + num(dist) + ' m</b>';
   const L = prog.lives[e.id] || 0, again = canPlay(LI);
   const msg = [isRec && prev ? '<span class="rec">¡Nuevo récord!</span>' : prev ? 'Récord: ' + num(prev.score) + ' pts · ' + num(prev.dist || 0) + ' m' : ''];
-  msg.push(PREVIEW ? 'Versión de prueba: vidas ilimitadas' : L > 0 ? (L === 1 ? 'Te queda 1 vida' : 'Te quedan ' + L + ' vidas') : 'Sin vidas: encadena otra racha de ' + STREAK_NEED + ' para volver');
+  if (DAILY) { msg[0] = dRec && dPrev ? '<span class="rec">¡Tu mejor marca de hoy!</span>' : dPrev ? 'Tu mejor de hoy: ' + num(dPrev.score) + ' pts' : ''; msg.push('Intentos ilimitados hasta medianoche'); }
+  else msg.push(PREVIEW ? 'Versión de prueba: vidas ilimitadas' : L > 0 ? (L === 1 ? 'Te queda 1 vida' : 'Te quedan ' + L + ' vidas') : 'Sin vidas: encadena otra racha de ' + STREAK_NEED + ' para volver');
   $('winBest').innerHTML = msg.filter(Boolean).join(' · ');
   setupLbRow(true, total, null, rank);
   grabShot();
-  shareInfo = { endless: true, level: LI, name: e.name, score: total, rank, dist };
+  shareInfo = { endless: true, daily: !!DAILY, level: LI, name: e.name, score: total, rank, dist };
+  if (DAILY) shareInfo.pos = null;   // el puesto mundial del extra no aplica al reto
   setTimeout(prepShare, 1200);
   $('winBtns').innerHTML = '<button data-act="share">Compartir</button>' + (again
-    ? '<button data-act="retry">Otra vida<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>'
+    ? '<button data-act="retry">' + (DAILY ? 'Otra vez' : 'Otra vida') + '<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>'
     : '<button data-act="menu">Seguir con los niveles</button>');
   P.passed = false;
 }
@@ -1567,7 +1607,7 @@ function grabShot() {
   try { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); winShot = c; } catch (e) { winShot = null; }
 }
 function shareText(i) {
-  return (i.endless ? 'He llegado a ' + num(i.dist) + ' m en el nivel extra «' + i.name + '» de Papiro, con ' + num(i.score) + ' puntos'
+  return (i.endless ? 'He llegado a ' + num(i.dist) + ' m en ' + (i.daily ? 'el reto del día' : 'el nivel extra') + ' «' + i.name + '» de Papiro, con ' + num(i.score) + ' puntos'
     : 'He superado el ' + (i.level ? 'nivel ' + i.level + ' («' + i.name + '»)' : 'tutorial') + ' de Papiro con ' + num(i.score) + ' puntos'
       + (i.rank ? ', rango ' + i.rank : '') + (i.time != null ? ', en ' + fmt(i.time) : ''))
     + (posText(i) ? ' (' + posText(i) + ')' : '') + '. ¿Me superas? 🛩️\n' + SHARE_URL;
@@ -1595,7 +1635,7 @@ async function makeShareImage(i) {
   g.font = '700 128px ' + SER; g.fillText('Papiro', S / 2, 150);
   g.shadowBlur = 14; g.fillStyle = '#cfe0ff'; g.font = '600 30px ' + SER; g.fillText('( B E T A )', S / 2, 196);
   g.fillStyle = '#f2f6ff'; g.font = '700 40px ' + SER; g.shadowBlur = 18;
-  g.fillText(i.endless ? 'Nivel extra · ' + i.name : i.level ? 'Nivel ' + i.level + ' · ' + i.name : 'Tutorial', S / 2, 262);
+  g.fillText(i.endless ? (i.daily ? 'Reto del día · ' : 'Nivel extra · ') + i.name : i.level ? 'Nivel ' + i.level + ' · ' + i.name : 'Tutorial', S / 2, 262);
   // rango y puntuación
   const cy = 760;
   if (i.rank) {
@@ -2327,10 +2367,12 @@ function updateHud() {
   if (t !== lastTxt) { $('time').textContent = t; lastTxt = t; }
   const rec = prog.lv[LI];
   const lv = (prog.lives || {})[LV.extra] || 0;
-  const bt = LV.endless ? (rec ? 'Récord ' + num(rec.score) + ' pts · ' + num(rec.dist || 0) + ' m' : 'Sin meta: llega lo más lejos posible') + (PREVIEW ? '' : ' · Vidas ' + '●'.repeat(lv))
+  const dr = DAILY ? dailyRec() : null;
+  const bt = DAILY ? (dr ? 'Tu mejor hoy ' + num(dr.score) + ' pts · ' + num(dr.dist || 0) + ' m' : 'Llega lo más lejos posible') + ' · Intentos ilimitados'
+    : LV.endless ? (rec ? 'Récord ' + num(rec.score) + ' pts · ' + num(rec.dist || 0) + ' m' : 'Sin meta: llega lo más lejos posible') + (PREVIEW ? '' : ' · Vidas ' + '●'.repeat(lv))
     : (LV.tutorial ? 'Llega a la meta' : 'Mínimo ' + num(LV.min) + ' pts') + (rec && !LV.tutorial ? ' · Mejor ' + num(rec.score) : '');
   if ($('best').textContent !== bt) $('best').textContent = bt;
-  const lt = LV.endless ? 'Nivel extra · ' + LV.name : lvLabel(LI) + (LI ? ' · ' + LV.name : '');
+  const lt = DAILY ? 'Reto del día · ' + LV.name : LV.endless ? 'Nivel extra · ' + LV.name : lvLabel(LI) + (LI ? ' · ' + LV.name : '');
   if ($('lvl').textContent !== lt) $('lvl').textContent = lt;
   const hp = Math.round(P.hp);
   if (hp !== lastHp) {
