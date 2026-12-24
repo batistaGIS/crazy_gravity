@@ -181,12 +181,12 @@ html{{scroll-padding-top:64px;scroll-behavior:smooth}}
     <p>Mil grullas de papel cumplen un deseo. La tormenta se llevó las últimas montaña adentro, y solo hay una forma de papel lo bastante rápida para traerlas de vuelta.</p>
     <div class="cta"><a class="play" href="./">▶ Jugar ahora</a><a class="sec" href="#historia">La historia</a><a class="sec" href="#objetivo">Cómo se juega</a></div>
     <p class="free">Gratis, en el navegador del móvil o del ordenador, sin instalar nada.</p>
-    <div class="facts"><div>{n_levels}<small>niveles + tutorial</small></div><div>{total_cranes}<small>grullas perdidas</small></div><div>3<small>niveles extra</small></div><div>1<small>reto nuevo cada día</small></div></div>
+    <div class="facts"><div>{n_levels}<small>niveles + tutorial</small></div><div>1000<small>grullas por devolver</small></div><div>3<small>niveles extra</small></div><div>1<small>reto nuevo cada día</small></div></div>
   </div>
   <div class="art" aria-hidden="true"><div class="glow"></div>{ICON['plane']}<i class="c1">{ICON['relic']}</i><i class="c2">{ICON['relic']}</i><i class="c3">{ICON['relic']}</i></div>
 </div></header>
 <nav class="toc" aria-label="Secciones"><div class="wrap scroll">
-  <a href="#historia">Historia</a><a href="#contrarreloj">Contrarreloj</a><a href="#objetivo">Cómo se juega</a><a href="#controles">Controles</a><a href="#vuelo">El vuelo</a><a href="#peligros">Peligros</a>
+  <a href="#historia">Historia</a><a href="#contrarreloj">Contrarreloj</a><a href="#taller">El taller</a><a href="#objetivo">Cómo se juega</a><a href="#controles">Controles</a><a href="#vuelo">El vuelo</a><a href="#peligros">Peligros</a>
   <a href="#premios">Premios</a><a href="#puntos">Puntuación</a><a href="#niveles">Niveles</a><a href="#extras">Extras y reto</a><a href="#tormenta">Expansión</a><a href="#consejos">Consejos</a><a href="#ajustes">Ajustes</a>
 </div></nav>
 
@@ -237,11 +237,11 @@ kbd{{font:600 14px "Alegreya Sans",sans-serif;border:1px solid rgba(219,230,255,
   <p class="lead">Papiro no vuela por volar: cada grulla que rescatas es parte de un deseo que aún puede cumplirse.</p>
   <div class="story">
     <article><h3>La plegadora</h3><p>En un pueblo al pie de la montaña, una vieja plegadora de papel llevaba toda la vida doblando grullas. Dicen que quien pliega mil ve cumplido un deseo. A ella ya casi no le faltaban.</p></article>
-    <article><h3>La tormenta</h3><p>La noche en que iba a terminar, una tormenta abrió de golpe la ventana y se llevó las grullas montaña adentro, por grietas y cavernas donde nunca entra la luz. {total_cranes} quedaron atrapadas en lo más hondo.</p></article>
+    <article><h3>La tormenta</h3><p>La noche en que iba a terminar, una tormenta abrió de golpe la ventana y se llevó mil grullas montaña adentro y las repartió por grietas y cavernas donde nunca entra la luz.</p></article>
     <article><h3>La última hoja</h3><p>Las grullas planean despacio y la montaña es profunda: para alcanzarlas hacía falta algo más rápido. Con la última hoja que le quedaba no plegó una grulla. Plegó un avión, y lo llamó Papiro.</p></article>
     <article><h3>Contra el reloj</h3><p>Lejos de las manos que la plegaron, la humedad de la cueva va ablandando cada grulla. Por eso cada segundo cuenta: cruza las cavernas, rescátalas y llega al Corazón de la montaña lo antes posible.</p></article>
   </div>
-  <div class="legend">{ICON['relic']}<div><h3>La leyenda de las mil grullas</h3><p>En Japón, la grulla es símbolo de larga vida y buena fortuna, y una antigua tradición cuenta que quien pliega mil grullas de papel —un <i>senbazuru</i>— ve cumplido un deseo. Todavía hoy se regalan guirnaldas de mil grullas a quien está enfermo, a los recién casados o como ofrenda por la paz. En Papiro, las grullas de papel son el premio más valioso de cada nivel: tres por nivel, siempre en los rincones más arriesgados.</p></div></div>
+  <div class="legend">{ICON['relic']}<div><h3>La leyenda de las mil grullas</h3><p>En Japón, la grulla es símbolo de larga vida y buena fortuna, y una antigua tradición cuenta que quien pliega mil grullas de papel —un <i>senbazuru</i>— ve cumplido un deseo. Todavía hoy se regalan guirnaldas de mil grullas a quien está enfermo, a los recién casados o como ofrenda por la paz. En Papiro, cada grulla que llevas hasta la meta vuelve a casa. Cuando devuelvas mil, se cumplirá tu deseo.</p></div></div>
 </div></section>
 
 <section id="contrarreloj" class="speed"><div class="wrap">
@@ -251,12 +251,32 @@ kbd{{font:600 14px "Alegreya Sans",sans-serif;border:1px solid rgba(219,230,255,
     <div class="card"><h3>Tu fantasma</h3>Tu mejor vuelo de cada nivel vuela contigo como una silueta punteada. Si aún no has superado el nivel, es el que llegó más lejos; si ya lo superaste, el más rápido. Se guarda solo en tu dispositivo.</div>
     <div class="card"><h3>Parciales en directo</h3>Al 25, 50 y 75 % del recorrido y en la meta, junto al cronómetro aparece cuánto le sacas a tu mejor vuelo: <span class="split a">−0,42 s</span> si vas por delante, <span class="split b">+0,31 s</span> si vas por detrás.</div>
     <div class="card"><h3>Clasificación mundial</h3>Al superar un nivel puedes publicar tu marca con un apodo. Cada nivel tiene dos tablas, mejor puntuación y mejor tiempo, y la tarjeta final te dice qué puesto tendría tu tiempo.</div>
-    <div class="card daily"><h3>★ Reto del día</h3>Cada día un nivel extra distinto —Velocidad, Acrobacia o Caída libre— con el mismo recorrido para todos y su propia clasificación. Intentos ilimitados hasta medianoche (hora de Canarias).</div>
+    <div class="card daily"><h3>★ Reto del día</h3>Un día, distancia en un nivel extra; al siguiente, contrarreloj en un nivel normal. El mismo recorrido para todos, su propia clasificación y tu fantasma del día. Intentos ilimitados hasta medianoche (hora de Canarias).</div>
   </div>
   <div class="recs">
     <div class="card"><h3>Récords de tiempo <span class="tag" id="recState">en directo</span></h3><ol id="recList"><li class="empty">Cargando los récords…</li></ol></div>
     <div class="card daily"><h3>Reto de hoy <span class="tag" id="dayName"></span></h3><ol id="dayList" style="columns:1"><li class="empty">Cargando…</li></ol><p style="margin:10px 0 0;font-size:15px"><a href="./">Juega el reto de hoy →</a></p></div>
   </div>
+</div></section>
+
+<style>
+.taller{{background:linear-gradient(180deg,transparent,rgba(255,232,190,.05) 30%,rgba(255,232,190,.05) 70%,transparent)}}
+.taller figure{{margin:0 0 18px;border:1px solid var(--line);border-radius:6px;overflow:hidden}}
+.taller figure img{{display:block;width:100%;height:auto}}
+.wish{{border-color:rgba(255,232,190,.45);background:linear-gradient(90deg,rgba(255,232,190,.1),transparent)}}
+.wish h3{{color:#ffe9c4}}
+</style>
+<section id="taller" class="taller"><div class="wrap">
+  <h2>El taller</h2>
+  <p class="lead">Una cueva tranquila donde cuelgan las grullas que has devuelto. Cada una te acerca a un papel o una estela nuevos para tu avión.</p>
+  {('<figure>' + img('taller.png', 'El taller: el avión con papel de rayas y estela de pétalos, y el selector de colores', 1100) + '</figure>') if shots else ''}
+  <div class="grid4">
+    <div class="card"><h3>Papeles</h3>Colores y estampados que se abren cada 50 grullas, desde la primera a las 25.</div>
+    <div class="card"><h3>Estelas</h3>De colores, chispas, pétalos, estrellas, confeti… Se abren entre medias: a las 75, 125, 175 grullas…</div>
+    <div class="card"><h3>Logros</h3>Ocho retos —un rango S, la cima, las tres galerías, el contrarreloj…— con papeles y estelas que no se consiguen de otra forma.</div>
+    <div class="card wish"><h3>✦ El deseo</h3>Con mil grullas se cumple: eliges libremente el color de tu avión y de su estela.</div>
+  </div>
+  <p style="color:var(--mist);font-size:15px;margin-top:14px">Cada nivel guarda solo su parte de las mil —más cuanto más difícil es—, y el taller te dice dónde quedan. Para devolverlas todas hay que recorrer la montaña entera.</p>
 </div></section>
 
 <section id="objetivo"><div class="wrap">
@@ -342,7 +362,7 @@ kbd{{font:600 14px "Alegreya Sans",sans-serif;border:1px solid rgba(219,230,255,
     <div class="item">{ICON['time']}<div><h3>Reloj de arena</h3><p>Resta 2 segundos al cronómetro, que también cuentan en la puntuación. A veces el camino más rápido pasa por desviarse a por uno.</p><span class="pts">+150 puntos</span></div></div>
     <div class="item">{ICON['shield']}<div><h3>Escudo</h3><p>Te salva una vez de las espinas o de un choque que te rompería. El avión rebota y queda intocable un segundo. Mientras lo llevas, verás un anillo violeta.</p><span class="pts">+300 puntos</span></div></div>
     <div class="item">{ICON['dash']}<div><h3>Impulso</h3><p>Desbloquea una embestida hacia donde apunta el morro, más rápida que la velocidad máxima normal. Se recarga en 1,2 segundos.</p><span class="pts">+300 puntos</span></div></div>
-    <div class="item">{ICON['relic']}<div><h3>Grulla de papel</h3><p>El premio especial y el corazón de la historia: las grullas perdidas de la plegadora. Tres por nivel, casi siempre en sitios arriesgados (junto a espinas, entre brazos de aspas, pegadas al techo).</p><span class="pts">+1.000 puntos</span></div></div>
+    <div class="item">{ICON['relic']}<div><h3>Grulla de papel</h3><p>El premio especial y el corazón de la historia: las grullas perdidas de la plegadora. Tres por nivel, casi siempre en sitios arriesgados (junto a espinas, entre brazos de aspas, pegadas al techo). Las que llevas a la meta cuentan para <a href="#taller">el taller</a>.</p><span class="pts">+1.000 puntos</span></div></div>
   </div>
 </div></section>
 
@@ -428,7 +448,7 @@ td.f{{color:#c6d4f2;font-size:15px}}
   </div>
   <div class="grid2" style="margin-top:16px">
     <div class="card"><h3>Cómo se abren</h3>Supera <b>3 niveles seguidos con rango A o S</b> y se abre un nivel extra con <b>3 vidas</b>; cada vuelo gasta una. Los tres se van turnando: cada racha abre el siguiente.</div>
-    <div class="card daily"><h3>★ El reto del día, abierto a todos</h3>No hace falta racha: desde el menú puedes jugar el extra del día sin gastar vidas y con intentos ilimitados. El recorrido es el mismo para todos ese día, así que la clasificación del reto es una carrera de verdad.</div>
+    <div class="card daily"><h3>★ El reto del día, abierto a todos</h3>No hace falta racha: desde el menú juegas el reto sin gastar vidas y con intentos ilimitados. Los días alternan: distancia en un extra o contrarreloj en un nivel normal, donde manda el cronómetro. El recorrido es el mismo para todos, así que la clasificación es una carrera de verdad.</div>
   </div>
 </div></section>
 
@@ -465,7 +485,7 @@ td.f{{color:#c6d4f2;font-size:15px}}
   <h2>Sonido, progreso y ajustes</h2>
   <div class="grid2">
     <div class="card"><h3>Sonido</h3>El juego tiene música ambiental y efectos generados en el propio navegador. Empiezan con tu primer toque o clic. El botón <b>♪</b> lo silencia todo, y el menú de niveles tiene volumen para música y efectos.</div>
-    <div class="card"><h3>Progreso guardado</h3>Los niveles desbloqueados, tus mejores puntuaciones, tiempos, rangos, grullas y fantasmas se guardan en el navegador del dispositivo donde juegas. Si cambias de navegador o de dispositivo, empiezas de cero.</div>
+    <div class="card"><h3>Progreso guardado</h3>Los niveles desbloqueados, tus mejores puntuaciones, tiempos, rangos, grullas, fantasmas y lo que abras en el taller se guardan en el navegador del dispositivo donde juegas. Si cambias de navegador o de dispositivo, empiezas de cero.</div>
     <div class="card"><h3>Fantasma y estadísticas</h3>En <b>Ajustes</b> (⚙ en el menú) puedes desactivar el fantasma y las estadísticas anónimas que nos ayudan a mejorar el juego. Más detalles en la <a href="privacidad.html">política de privacidad</a>.</div>
     <div class="card"><h3>Instálalo como app</h3><b>Android (Chrome)</b>: menú ⋮ → «Añadir a pantalla de inicio» o «Instalar aplicación». <b>iPhone (Safari)</b>: botón compartir → «Añadir a pantalla de inicio». Se abre a pantalla completa, y cuando haya una versión nueva el juego te mostrará un botón <b>Actualizar</b>.</div>
   </div>
@@ -473,7 +493,7 @@ td.f{{color:#c6d4f2;font-size:15px}}
 </main>
 <section style="padding:30px 0 40px;text-align:center"><div class="wrap">
   <h2 style="font-size:clamp(26px,4vw,34px)">Las grullas te esperan</h2>
-  <p style="color:#c6d4f2;margin:8px 0 18px">Quedan {total_cranes} en la montaña. ¿Cuánto tardarás en traerlas de vuelta?</p>
+  <p style="color:#c6d4f2;margin:8px 0 18px">Mil grullas esperan en la montaña. ¿Cuánto tardarás en traerlas de vuelta?</p>
   <div class="cta" style="justify-content:center"><a class="play" href="./">▶ Jugar ahora</a></div>
 </div></section>
 <footer style="border-top:1px solid var(--line);padding:18px 0;color:var(--mist);font-size:14px"><div class="wrap">Papiro (beta) · <a href="./">Jugar</a> · <a href="privacidad.html">Privacidad</a> · ¿Ideas o fallos? Cuéntanoslo desde «Ayúdanos a mejorar» en el menú del juego. Los datos de los niveles se generan a partir de los archivos del juego.</div></footer>
@@ -491,13 +511,14 @@ td.f{{color:#c6d4f2;font-size:15px}}
       const li = rows.map((r, i) => r && r.time_s != null ? '<li><span class="n">' + i + '</span><span>' + esc(NAMES[i]) + '<small>' + esc(r.name) + '</small></span><span class="t">' + sec(r.time_s) + '</span></li>' : '').join('');
       recList.innerHTML = li || '<li class="empty">Todavía no hay récords. ¡Sé el primero!</li>';
     }}).catch(() => {{ recList.innerHTML = '<li class="empty">No se han podido cargar los récords.</li>'; document.getElementById('recState').textContent = ''; }});
-  // Reto de hoy: el mismo cálculo que el juego (días desde 1970 módulo 3, hora de Canarias)
+  // Reto de hoy: el mismo cálculo que el juego (hora de Canarias). Desde el 25-12-2026 alternan distancia (extra) y contrarreloj (nivel normal)
   let day; try {{ day = new Intl.DateTimeFormat('sv-SE', {{ timeZone: 'Atlantic/Canary' }}).format(new Date()); }} catch (e) {{ day = new Date().toISOString().slice(0, 10); }}
-  const [y, m, d] = day.split('-').map(Number), k = Math.round(Date.UTC(y, m - 1, d) / 864e5) % 3;
-  document.getElementById('dayName').textContent = ['Velocidad', 'Acrobacia', 'Caída libre'][k];
+  const [y, m, d] = day.split('-').map(Number), n = Math.round(Date.UTC(y, m - 1, d) / 864e5), N0 = Math.round(Date.UTC(2026, 11, 25) / 864e5), LVS = [2, 4, 1, 5, 3, 6, 8, 7];
+  const crono = n >= N0 && (n - N0) % 2 === 1, lvn = crono ? LVS[Math.floor((n - N0 - 1) / 2) % LVS.length] : 0;
+  document.getElementById('dayName').textContent = crono ? 'Contrarreloj · Nivel ' + lvn + ' · ' + NAMES[lvn] : ['Velocidad', 'Acrobacia', 'Caída libre'][n % 3];
   const dayList = document.getElementById('dayList');
   rpc('get_daily', {{ p_day: day, p_limit: 5 }}).then(rows => {{
-    dayList.innerHTML = rows && rows.length ? rows.map(r => '<li><span class="n">' + r.pos + '</span><span>' + esc(r.name) + (r.dist != null ? '<small>' + r.dist.toLocaleString('es-ES') + ' m</small>' : '') + '</span><span class="t">' + r.score.toLocaleString('es-ES') + '</span></li>').join('')
+    dayList.innerHTML = rows && rows.length ? rows.map(r => '<li><span class="n">' + r.pos + '</span><span>' + esc(r.name) + (crono ? '' : r.dist != null ? '<small>' + r.dist.toLocaleString('es-ES') + ' m</small>' : '') + '</span><span class="t">' + (crono && r.time_s != null ? sec(r.time_s) : r.score.toLocaleString('es-ES')) + '</span></li>').join('')
       : '<li class="empty">Nadie ha publicado todavía. ¡Sé el primero de hoy!</li>';
   }}).catch(() => {{ dayList.innerHTML = '<li class="empty">No se ha podido cargar.</li>'; }});
 }})();
