@@ -551,7 +551,7 @@ let LV, LI = 0, WORLD_W = 5000, START = { x: 165, y: 684 }, PAD, FINISH;
 let blocks = [], movers = [], spikes = [], fans = [], orbs = [], pickups = [], signs = [], lanterns = [], motes = [], zones = [];
 let NORMAL = 0, RELICS = 0, MAXS = 1;
 let maxSpeedL = 640, thrustL = 1350, boostMaxL = 1050, turnMaxL = 6.2, gen = null, rings = [], topSpeed = 0, zoom = 1, baseScale = 1;
-let floats = [], gotItems = 0, gotRelics = 0, pickPts = 0;
+let floats = [], gotItems = 0, gotRelics = 0, gotClocks = 0, pickPts = 0;
 const PROG_KEY = 'crazygravity_progress_v2';
 let prog = { unlocked: 1, lv: {} };
 try { const p = JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); if (p && typeof p.unlocked === 'number') prog = { unlocked: 1, lv: {}, ...p }; } catch (e) {}
@@ -616,7 +616,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9.12-beta';
+const GAME_VERSION = '0.9.13-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -653,6 +653,8 @@ function logRun(outcome, extra) {
   const row = Object.assign({
     player: SESSION_ID, version: GAME_VERSION, level: LI, level_name: (LV.name || '').slice(0, 60), outcome,
     time_s: Math.round(runTime * 100) / 100, hp: Math.round(clamp(P.hp, 0, 100)), items: gotItems, relics: gotRelics,
+    // Tiempo real del vuelo (sin descontar relojes) y relojes recogidos: solo para estadísticas, el jugador no lo ve
+    real_s: Math.round((P.gt || 0) * 100) / 100, clocks: gotClocks,
     progress: prg === null ? null : Math.round(prg * 1000) / 1000, end_x: Math.round(P.x), end_y: Math.round(P.y),
     attempt: nextAttempt(LI), device: isTouch ? 'touch' : 'desktop', screen_w: Math.min(32000, innerWidth), screen_h: Math.min(32000, innerHeight),
   }, extra || {});
@@ -1311,7 +1313,7 @@ function reset() {
         shield: false, dash: false, dashCd: 0, boost: 0, inv: 0,
         gt: 0, cpNext: 0, route: '', dist: 0, trickPts: 0, tricks: 0, combo: 0, lastRing: -9, spin: 0, spinT: 0, prevA: 0 };
   particles = []; shards = []; trail = []; floats = []; weatherNow = { wind: 0, rain: 0 }; topSpeed = 0;
-  for (const r of rings) r.hit = false; gotItems = 0; gotRelics = 0; pickPts = 0;
+  for (const r of rings) r.hit = false; gotItems = 0; gotRelics = 0; gotClocks = 0; pickPts = 0;
   for (const k of pickups) k.taken = false;
   runTime = 0; shake = 0; flash = 0; endTimer = 0;
   winFx = null; confetti = []; cranes = []; seq = null;
@@ -1817,7 +1819,7 @@ function collect(k) {
   const col = { heal: '#e9f6ff', shield: '#d9d0ff', dash: '#cff6ff', time: '#fff1d6', relic: '#fff6e0' }[k.t];
   for (let i = 0; i < 20; i++) { const a = Math.random() * 7; spawn(k.x, k.y, Math.cos(a) * 220, Math.sin(a) * 220, .8, col, 2.5); }
   if (k.t === 'heal') { P.hp = Math.min(100, P.hp + HEAL); floatText(k.x, k.y - 24, '+' + HEAL + ' vida'); }
-  else if (k.t === 'time') { runTime = Math.max(0, runTime - TIME_BONUS); floatText(k.x, k.y - 24, '−' + TIME_BONUS + ' s'); }
+  else if (k.t === 'time') { gotClocks++; runTime = Math.max(0, runTime - TIME_BONUS); floatText(k.x, k.y - 24, '−' + TIME_BONUS + ' s'); }
   else if (k.t === 'shield') {
     P.shield = true; floatText(k.x, k.y - 24, 'Escudo');
   } else if (k.t === 'dash') {
