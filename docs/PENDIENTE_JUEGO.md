@@ -9,8 +9,8 @@ Lista de mejoras acordadas en la beta (diciembre de 2026), por orden de priorida
 - [x] Reto del día contrarreloj (24-12): desde el 25-12 se alternan días de distancia (25, 27…) y de contrarreloj en un nivel normal (26, 28…: niveles 2, 4, 1, 5, 3, 6, 8, 7). Función `daily_kind` en Supabase.
 - [x] Tiempo real y relojes en las estadísticas (24-12, 0.9.13-beta): columnas `runs.real_s` (vuelo sin descontar relojes) y `runs.clocks` (relojes de arena recogidos). Solo para medir; el jugador no lo ve.
 - [x] Reloj con coste, paso 1 (24-12, 0.9.14-beta): los relojes no bajan el cronómetro de la mitad del vuelo real (`TIME_FLOOR`) y dan 50 puntos en vez de 150. Tiempos de los niveles 1 a 5 archivados en `best_time_archive` y quitados de la clasificación; el servidor solo acepta tiempos de la 0.9.14 en adelante.
-- [ ] Reloj con coste, paso 2: nivel 1 con el reloj de (2660, 560) bajado a (2660, 760) y el de (4660, 330) cambiado por una esencia. Probar en el modo pruebas.
-- [ ] Reloj con coste, paso 3: `tools/patch_clocks.py` para los niveles 2 a 16 (relojes en puntos con desvío o riesgo, uno por tramo, sin tocar la geometría).
+- [ ] Reloj con coste, paso 2 (aplazado a la app de Android para no cambiar los tiempos durante la beta): nivel 1 con el reloj de (2660, 560) bajado a (2660, 760) y el de (4660, 330) cambiado por una esencia. Probar en el modo pruebas.
+- [ ] Reloj con coste, paso 3 (aplazado a la app de Android): `tools/patch_clocks.py` para los niveles 2 a 16 (relojes en puntos con desvío o riesgo, uno por tramo, sin tocar la geometría).
 - [ ] Reloj con coste, paso 4: medir con `real_s` y `clocks` (coste por reloj entre 0,6 y 1 s) y después ajustar el tiempo de referencia de los niveles 1, 4 y 5.
 
 ## Fantasma

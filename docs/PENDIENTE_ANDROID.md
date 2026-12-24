@@ -18,6 +18,10 @@ Lista de cosas a recordar cuando se haga la versión de Android (Google Play).
 - **Versión mínima en el servidor**: las actualizaciones por la tienda tardan días o semanas, así que cada cambio de reglas de puntos o tiempos debe ir acompañado de subir la versión mínima que aceptan `submit_score` y `submit_daily` (`version_at_least`, hoy 0.9.14).
 - **Prueba cerrada de 14 días**: no hace falta otra base de datos; basta con filtrar por plataforma (y por versión) las partidas de los probadores.
 
+## Juego (aplazado de la beta web)
+
+- **Reloj con coste, pasos 2 y 3** (decidido el 24-12-2026): recolocar los relojes del nivel 1 y aplicar `tools/patch_clocks.py` a los niveles 2 a 16 al pasar a la app, para no cambiar los tiempos a los probadores de la beta. Detalle en `docs/PENDIENTE_JUEGO.md`. Al publicarlo, reiniciar o archivar los tiempos de los niveles afectados, como se hizo en la 0.9.14.
+
 ## Resto de pasos (resumen)
 
 - Empaquetar con Capacitor (funciona sin conexión y permite Google Play Billing).
