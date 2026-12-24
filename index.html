@@ -493,9 +493,9 @@ const REST = 0.35, FRICTION = 0.9;
 const DMG_SAFE = 170, DMG_K = 0.3;
 const STEP = 1 / 120;
 const SPIKE_H = 30;
-const PTS = { heal: 150, time: 150, shield: 300, dash: 300, relic: 1000 };
+const PTS = { heal: 150, time: 50, shield: 300, dash: 300, relic: 1000 };   // el reloj ya suma 200 por los 2 s que resta (0.9.14)
 const PTS_PER_SEC = 100, HP_PTS = 10, FULL_BONUS = 1000;
-const HEAL = 35, TIME_BONUS = 2, DASH_V = 560, DASH_CD = 1.2, BOOST_MAX = 1050;
+const HEAL = 35, TIME_BONUS = 2, TIME_FLOOR = .5, DASH_V = 560, DASH_CD = 1.2, BOOST_MAX = 1050;
 const num = n => Math.round(n).toLocaleString('es-ES');
 
 // ====== Niveles (datos en levels.js) ======
@@ -616,7 +616,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9.13-beta';
+const GAME_VERSION = '0.9.14-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -1819,7 +1819,12 @@ function collect(k) {
   const col = { heal: '#e9f6ff', shield: '#d9d0ff', dash: '#cff6ff', time: '#fff1d6', relic: '#fff6e0' }[k.t];
   for (let i = 0; i < 20; i++) { const a = Math.random() * 7; spawn(k.x, k.y, Math.cos(a) * 220, Math.sin(a) * 220, .8, col, 2.5); }
   if (k.t === 'heal') { P.hp = Math.min(100, P.hp + HEAL); floatText(k.x, k.y - 24, '+' + HEAL + ' vida'); }
-  else if (k.t === 'time') { gotClocks++; runTime = Math.max(0, runTime - TIME_BONUS); floatText(k.x, k.y - 24, '−' + TIME_BONUS + ' s'); }
+  else if (k.t === 'time') {
+    // El reloj resta como mucho hasta dejar el cronómetro en la mitad del vuelo real (0.9.14)
+    const before = runTime; gotClocks++; runTime = Math.max(P.gt * TIME_FLOOR, runTime - TIME_BONUS);
+    const d = Math.round((before - runTime) * 10) / 10;
+    floatText(k.x, k.y - 24, d > 0 ? '−' + d.toLocaleString('es-ES') + ' s' : 'Tope: mitad del vuelo');
+  }
   else if (k.t === 'shield') {
     P.shield = true; floatText(k.x, k.y - 24, 'Escudo');
   } else if (k.t === 'dash') {

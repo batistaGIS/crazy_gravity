@@ -359,7 +359,7 @@ kbd{{font:600 14px "Alegreya Sans",sans-serif;border:1px solid rgba(219,230,255,
   <p class="lead">Todos suman puntos. Vuelve a aparecer todo al reiniciar el nivel, también el Impulso.</p>
   <div class="items">
     <div class="item">{ICON['heal']}<div><h3>Esencia</h3><p>Repara 35 puntos del avión (hasta el 100%).</p><span class="pts">+150 puntos</span></div></div>
-    <div class="item">{ICON['time']}<div><h3>Reloj de arena</h3><p>Resta 2 segundos al cronómetro, que también cuentan en la puntuación. A veces el camino más rápido pasa por desviarse a por uno.</p><span class="pts">+150 puntos</span></div></div>
+    <div class="item">{ICON['time']}<div><h3>Reloj de arena</h3><p>Resta 2 segundos al cronómetro, que también cuentan en la puntuación, pero nunca lo deja por debajo de la mitad de lo que llevas volado. Elige bien a cuáles merece la pena desviarse.</p><span class="pts">+50 puntos</span></div></div>
     <div class="item">{ICON['shield']}<div><h3>Escudo</h3><p>Te salva una vez de las espinas o de un choque que te rompería. El avión rebota y queda intocable un segundo. Mientras lo llevas, verás un anillo violeta.</p><span class="pts">+300 puntos</span></div></div>
     <div class="item">{ICON['dash']}<div><h3>Impulso</h3><p>Desbloquea una embestida hacia donde apunta el morro, más rápida que la velocidad máxima normal. Se recarga en 1,2 segundos.</p><span class="pts">+300 puntos</span></div></div>
     <div class="item">{ICON['relic']}<div><h3>Grulla de papel</h3><p>El premio especial y el corazón de la historia: las grullas perdidas de la plegadora. Tres por nivel, casi siempre en sitios arriesgados (junto a espinas, entre brazos de aspas, pegadas al techo). Las que llevas a la meta cuentan para <a href="#taller">el taller</a>.</p><span class="pts">+1.000 puntos</span></div></div>
@@ -391,7 +391,7 @@ td.f{{color:#c6d4f2;font-size:15px}}
       <table>
         <tr><th>Concepto</th><th>Puntos</th></tr>
         <tr><td>Tiempo</td><td>100 por cada segundo por debajo del tiempo de referencia del nivel</td></tr>
-        <tr><td>Esencia y reloj</td><td>150 cada uno</td></tr>
+        <tr><td>Esencia</td><td>150</td></tr><tr><td>Reloj de arena</td><td>50 (y 200 más por los 2 s que resta)</td></tr>
         <tr><td>Escudo e Impulso</td><td>300 cada uno</td></tr>
         <tr><td>Grulla de papel</td><td>1.000 cada una</td></tr>
         <tr><td>Estado del avión</td><td>10 por cada punto de vida al llegar (hasta 1.000)</td></tr>
