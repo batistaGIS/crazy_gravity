@@ -70,7 +70,11 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 #tWhere{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-top:10px}
 .cl{border:1px solid rgba(219,230,255,.18);border-radius:4px;padding:4px 6px;font-size:13px;color:var(--mist);line-height:1.2}
 .cl b{display:block;font:700 15px "Cinzel",Georgia,serif;color:#fff6e6}.cl.empty{opacity:.45}
-.swatches[hidden],#tWhere[hidden]{display:none}
+.swatches[hidden],#tWhere[hidden],#tAch[hidden]{display:none}
+#tAch{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
+.ach{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;border:1px solid rgba(219,230,255,.16);border-radius:4px;padding:6px 8px;font-size:13px;color:var(--mist);line-height:1.25}
+.ach b{display:block;font:700 14px "Cinzel",Georgia,serif;color:#fff6e6}.ach i{font-style:normal;font-size:22px;text-align:center;filter:grayscale(1) opacity(.4)}
+.ach.on{border-color:rgba(255,240,210,.45)}.ach.on i{filter:none}.ach em{font-style:normal;color:#cfe0ff}
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;margin-top:10px}
 .card .sw{margin:0;padding:6px 4px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:4px;font:500 12px "Alegreya Sans",system-ui,sans-serif;letter-spacing:0;border-color:rgba(219,230,255,.18)}
 .sw i{display:block;width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1px rgba(5,7,13,.8),0 0 0 3px rgba(219,230,255,.15)}
@@ -267,6 +271,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   #winBtns{grid-area:btns}
   #winBtns{gap:6px}
   #winOv button{margin-top:6px;min-height:38px;padding:5px 12px;font-size:13px}
+  @media (max-width:600px){#winOv button{padding:4px 9px;font-size:12px;letter-spacing:.01em}#winBtns{gap:4px}}
   #winOv .lbrow input,#winOv .lbrow button{min-height:34px}
   #winOv .lbrow button{margin:0}
 }
@@ -348,10 +353,11 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <p class="tcount"><b id="tNum">0</b> de 1000 grullas devueltas</p>
   <div class="pbar"><i id="tBar"></i></div>
   <p class="sub" id="tNext"></p>
-  <div class="ttabs" role="tablist"><button role="tab" id="tabPaper" aria-selected="true">Papel</button><button role="tab" id="tabTrail" aria-selected="false">Estela</button><button role="tab" id="tabWhere" aria-selected="false">Dónde quedan</button></div>
+  <div class="ttabs" role="tablist"><button role="tab" id="tabPaper" aria-selected="true">Papel</button><button role="tab" id="tabTrail" aria-selected="false">Estela</button><button role="tab" id="tabWhere" aria-selected="false">Dónde quedan</button><button role="tab" id="tabAch" aria-selected="false">Logros</button></div>
   <div class="swatches" id="tSw"></div>
   <div id="tFree" hidden><label class="srow"><span>Tono</span><input type="range" id="tHue" min="0" max="359"></label><label class="srow" id="tSatRow"><span>Intensidad</span><input type="range" id="tSat" min="25" max="100"></label></div>
   <div id="tWhere" hidden></div>
+  <div id="tAch" hidden></div>
   <p class="sub tnote">Cada grulla que llevas hasta la meta cuenta. Con mil, se cumple el deseo.</p>
   <div class="btns"><button id="tBack">Volver</button></div>
 </div></div>
@@ -359,8 +365,8 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <h2 id="lbTitle">Clasificación mundial</h2>
   <label class="fbl lbsel">Nivel<select id="lbLevel"></select></label>
   <div class="lbcols">
-    <section><h3 class="mh">Mejor puntuación</h3><ol class="lblist" id="lbScore"></ol></section>
     <section id="lbTimeSec"><h3 class="mh">Mejor tiempo</h3><ol class="lblist" id="lbTime"></ol></section>
+    <section><h3 class="mh" id="lbScoreH">Mejor puntuación</h3><ol class="lblist" id="lbScore"></ol></section>
   </div>
   <p class="sub lbnote">Aparecen quienes publican su marca al terminar un nivel. Tu mejor marca está resaltada.</p>
   <div class="btns"><button id="lbClose">Volver</button></div>
@@ -461,7 +467,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 <div class="ov" id="rotOv"><div class="phone"></div><p>Gira el móvil<br>en horizontal</p><small class="rotsub">Al girarlo, toca la pantalla y el juego se pondrá a pantalla completa.</small><button id="rotFs">Pantalla completa</button></div>
 
 <script src="levels.js?v=20261223a"></script>
-<script src="routes.js?v=20261223b"></script>
+<script src="routes.js?v=20261224a"></script>
 <script src="extras.js?v=20261223a"></script>
 <script src="audio.js?v=20261223a"></script>
 <script>
@@ -525,10 +531,17 @@ const ORDER = [...Array(NL).keys(), ...SPECIALS.map((_, k) => SP0 + k), ...EXTRA
 // Reto del día: un nivel extra con recorrido fijo para todos ese día (zona horaria de Canarias), sin vidas
 let DAILY = null;
 function dailyDay() { try { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Atlantic/Canary' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+// Desde el 25-12-2026 los días se alternan: distancia en un nivel extra (25, 27…) y contrarreloj en un nivel
+// normal (26, 28…), el mismo para todos. Es el mismo cálculo que hace la base de datos (daily_kind).
+const DAILY_N0 = Math.round(Date.UTC(2026, 11, 25) / 864e5), DAILY_LVS = [2, 4, 1, 5, 3, 6, 8, 7];
 function dailyInfo() {
   const day = dailyDay(), [y, m, d] = day.split('-').map(Number), n = Math.round(Date.UTC(y, m - 1, d) / 864e5);
-  const id = ['speed', 'acro', 'vert'][n % 3], k = EXTRAS.findIndex(e => e.id === id);   // el mismo cálculo que hace la base de datos
   let h = 2166136261; for (const c of 'papiro-' + day) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  if (n >= DAILY_N0 && (n - DAILY_N0) % 2 === 1) {
+    const lvn = DAILY_LVS[Math.floor((n - DAILY_N0 - 1) / 2) % DAILY_LVS.length];
+    return { day, id: 'lv' + lvn, k: 0, li: lvn, crono: true, seed: h >>> 0, name: 'Contrarreloj · ' + lvLabel(lvn) + ' · ' + LEVELS[lvn].name, short: LEVELS[lvn].name };
+  }
+  const id = ['speed', 'acro', 'vert'][n % 3], k = EXTRAS.findIndex(e => e.id === id);
   return { day, id, k, li: EX0 + k, seed: h >>> 0, name: k >= 0 ? EXTRAS[k].name : '' };
 }
 const dailyRec = () => prog.daily && prog.daily.day === dailyDay() ? prog.daily : null;
@@ -603,7 +616,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9.11-beta';
+const GAME_VERSION = '0.9.12-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -644,6 +657,7 @@ function logRun(outcome, extra) {
     attempt: nextAttempt(LI), device: isTouch ? 'touch' : 'desktop', screen_w: Math.min(32000, innerWidth), screen_h: Math.min(32000, innerHeight),
   }, extra || {});
   if (LV.routeAt) row.route = P.route || null;
+  if (DAILY && DAILY.li === LI) row.daily = true;
   sbInsert('runs', row).catch(() => {});
 }
 // ====== Fantasma y mejor distancia (solo en este dispositivo, nunca se envía) ======
@@ -656,16 +670,19 @@ const ghostOn = () => lsGet(GHOST_ON_KEY) !== 'no';
 let gRec = null, ghost = null, bestMark = null, gRef = null, splitT = [];
 // Parciales contra tu mejor vuelo: al 25, 50 y 75 % del recorrido y en la meta
 const CP = [.25, .5, .75];
-const tracked = () => LV && !LV.endless && FINISH;
-function progressNow() { return tracked() ? clamp((P.x - START.x) / Math.max(1, FINISH.x - START.x), 0, 1) : 0; }
+const dGhost = () => DAILY && LV && LV.endless;        // en el reto de distancia el fantasma es el del día
+const tracked = () => LV && ((!LV.endless && FINISH) || dGhost());
+const gKey = () => dGhost() ? 'd' + DAILY.day : LI;
+function progressNow() { return !tracked() ? 0 : FINISH ? clamp((P.x - START.x) / Math.max(1, FINISH.x - START.x), 0, 1) : Math.min(1, P.dist / 1e6); }
 function ghostStart() {
-  const g = tracked() ? ghosts[LI] : null;
+  if (dGhost()) for (const k in ghosts) if (k[0] === 'd' && k !== gKey()) delete ghosts[k];   // los fantasmas de retos pasados sobran
+  const g = tracked() ? ghosts[gKey()] : null;
   ghost = g && g.d && g.d.length > 5 && ghostOn() ? g : null;
-  bestMark = g && g.best > .02 && g.best < .999 && !(prog.lv[LI] && !LV.tutorial) ? g.best : null;
+  bestMark = FINISH && g && g.best > .02 && g.best < .999 && !(prog.lv[LI] && !LV.tutorial) ? g.best : null;
   gRec = tracked() ? { d: [], cp: [] } : null;
   // Tiempo de tu mejor vuelo en cada parcial: el oficial si se guardó; si no (vuelos antiguos), el real de la grabación
   gRef = g && g.d ? g : null; splitT = [];
-  if (gRef) CP.forEach((c, k) => {
+  if (gRef && FINISH) CP.forEach((c, k) => {
     if (gRef.cp && gRef.cp[k] != null) { splitT[k] = { t: gRef.cp[k], real: false }; return; }
     const tx = START.x + c * (FINISH.x - START.x), d = gRef.d;
     for (let i = 0; i < d.length; i += 3) if (d[i] >= tx) { splitT[k] = { t: i / 3 / GHOST_HZ, real: true }; break; }
@@ -682,7 +699,7 @@ function showSplit(d, label) {
 }
 function hideSplit() { const el = $('split'); if (el) el.classList.remove('on'); }
 function checkSplits() {
-  if (!gRec) return;
+  if (!gRec || !FINISH) return;
   const pr = progressNow();
   while (P.cpNext < CP.length && pr >= CP[P.cpNext]) {
     const k = P.cpNext++, ref = splitT[k];
@@ -697,14 +714,14 @@ function ghostRecord() {
 // Guarda el vuelo si es mejor que el anterior y devuelve { p, best, prev, isBest }
 function ghostFinish(pass) {
   if (!gRec) return null;
-  const p = pass === null ? progressNow() : pass ? 1 : progressNow(), old = ghosts[LI];
+  const key = gKey(), p = pass === null ? progressNow() : pass ? 1 : progressNow(), old = ghosts[key];
   const prevBest = old ? old.best || 0 : 0, t = Math.round(runTime * 100) / 100;
   const better = !old || !old.d ? true : pass !== !!old.pass ? pass : pass ? t < old.t : p > (old.p || 0) + .002;
   const g = better ? { pass: !!pass, t, p, d: gRec.d, cp: gRec.cp } : { ...old };
   g.best = Math.max(prevBest, p);
-  ghosts[LI] = g; gRec = null;
+  ghosts[key] = g; gRec = null;
   try { localStorage.setItem(GHOST_KEY, JSON.stringify(ghosts)); }
-  catch (e) { try { const k = {}; k[LI] = g; ghosts = k; localStorage.setItem(GHOST_KEY, JSON.stringify(k)); } catch (e2) {} }
+  catch (e) { try { const k = {}; k[key] = g; ghosts = k; localStorage.setItem(GHOST_KEY, JSON.stringify(k)); } catch (e2) {} }
   return { p, best: g.best, prev: prevBest, isBest: p > prevBest + .002 };
 }
 function ghostPose() {
@@ -793,7 +810,12 @@ if (!prog.craneLv) {   // el contador arranca con las grullas de tus mejores vue
   prog.craneOld = Math.max(0, (prog.cranes || 0) - craneTotal());
   prog.cranes = craneTotal(); saveProg();
 }
-const skinOpen = sk => PREVIEW || sk.at <= (prog.cranes || 0);
+SKINS.splice(SKINS.length - 1, 0,
+  { id: 'escarcha', name: 'Escarcha', ach: 'rangoS', c: '#eef6ff', p: 'stars', c2: '#a9c4f2' },
+  { id: 'tricolor', name: 'Tres galerías', ach: 'galerias', c: '#eef3ff', p: 'tri' },
+  { id: 'origami', name: 'Origami', ach: 'coleccion', c: '#fffaf0', p: 'cranes', c2: '#8fa8dc' },
+  { id: 'tormenta', name: 'Tormenta', ach: 'racha', c: '#e3ecff', p: 'waves', c2: '#9aaad8' });
+const skinOpen = sk => PREVIEW || (sk.ach ? !!(prog.ach || {})[sk.ach] : sk.at <= (prog.cranes || 0));
 const curSkin = () => { const sk = SKINS.find(x => x.id === prog.skin); return sk && skinOpen(sk) ? sk : SKINS[0]; };
 function hslHex(h, sat, l) {
   sat /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = sat * Math.min(l, 1 - l);
@@ -819,6 +841,7 @@ function skinTile(sk, under, res = 4) {   // baldosa de 8×8 unidades con el est
   else if (sk.p === 'waves') { t.beginPath(); t.arc(4, 8, 3.5, Math.PI, 0); t.stroke(); }
   else if (sk.p === 'cranes') { t.beginPath(); t.moveTo(1, 5); t.lineTo(4, 2); t.lineTo(7, 5); t.lineTo(4, 4); t.closePath(); t.fill(); }
   else if (sk.p === 'stars') { t.fillRect(3.4, 1.5, 1.2, 5); t.fillRect(1.5, 3.4, 5, 1.2); }
+  else if (sk.p === 'tri') { t.fillStyle = '#d6ecff'; t.fillRect(0, 0, 8, 2.7); t.fillStyle = '#ffd6e6'; t.fillRect(0, 2.7, 8, 2.6); t.fillStyle = '#d6f6d2'; t.fillRect(0, 5.3, 8, 2.7); }
   else if (sk.p === 'washi') { t.fillRect(0, 0, 8, 2); t.beginPath(); t.arc(5.5, 5.5, 1.2, 0, 7); t.fill(); }
   return (tileCache[key] = c);
 }
@@ -835,7 +858,7 @@ function craneGain(n) {        // suma las grullas devueltas (con su cupo) y dev
   if (!n) return '';
   const before = prog.cranes || 0;
   let add, full = '';
-  if (LV.endless) {
+  if (LV.endless || DAILY) {
     const X = prog.craneX, day = dailyDay();
     if (X.day !== day) { X.day = day; X.today = 0; }
     add = Math.max(0, Math.min(n, EXTRA_DAY - X.today, EXTRA_POOL - X.total)); X.today += add; X.total += add;
@@ -865,6 +888,50 @@ const TRAILS = [
   { id: 'arcoirist', name: 'Arcoíris', at: 925, c: '#ffd6d6', sh: 'dot', cyc: [0, 300] }, { id: 'polvo', name: 'Polvo de estrellas', at: 975, c: '#fff6d6', sh: 'spark', mix: 1 },
   { id: 'deseot', name: 'Tu estela', at: 1000, sh: 'dot', free: 1 },
 ].map(t => ({ ...t, trail: 1 }));
+TRAILS.splice(TRAILS.length - 1, 0, ...[
+  { id: 'cumbre', name: 'Cumbre', ach: 'cima', c: '#fff6d6', sh: 'star' }, { id: 'cometa', name: 'Cometa', ach: 'crono', c: '#e6f3ff', sh: 'spark' },
+  { id: 'halo', name: 'Halo', ach: 'intacto', c: '#fff6e6', sh: 'ring' }, { id: 'luciernagas', name: 'Luciérnagas', ach: 'constancia', c: '#e9ffbf', sh: 'dot' },
+].map(t => ({ ...t, trail: 1 })));
+// ---------- Logros: hornacinas de la cueva; cada uno abre un papel o una estela que no se consiguen con grullas ----------
+const ACHS = [
+  { id: 'rangoS', name: 'Rango S', desc: 'Consigue un rango S en un nivel', r: 'escarcha' },
+  { id: 'cima', name: 'La cima', desc: 'Supera el nivel 16', r: 'cumbre' },
+  { id: 'galerias', name: 'Tres galerías', desc: 'Supera el nivel 17 por arriba, por el medio y por abajo', r: 'tricolor' },
+  { id: 'coleccion', name: 'Coleccionista', desc: 'Lleva a la meta las tres grullas de un nivel en un solo vuelo', r: 'origami' },
+  { id: 'crono', name: 'Contrarreloj', desc: 'Supera un nivel en menos de la mitad de su tiempo de referencia', r: 'cometa' },
+  { id: 'intacto', name: 'Sin un rasguño', desc: 'Supera un nivel a partir del 3 con el avión intacto', r: 'halo' },
+  { id: 'constancia', name: 'Constancia', desc: 'Juega el reto del día tres días distintos', r: 'luciernagas' },
+  { id: 'racha', name: 'En racha', desc: 'Abre un nivel extra con una racha de tres', r: 'tormenta' },
+];
+function achCheck(ev) {          // comprueba los logros tras un vuelo; devuelve el texto para la tarjeta
+  const A = prog.ach = prog.ach || {}, got = [], give = id => { if (!A[id]) { A[id] = dailyDay(); got.push(id); } };
+  if (ev.won && !LV.tutorial && !LV.endless) {
+    if (ev.rank === 'S') give('rangoS');
+    if (LI === NL - 1) give('cima');
+    if (RELICS >= 3 && gotRelics >= RELICS) give('coleccion');
+    if (LV.par && ev.t <= LV.par / 2) give('crono');
+    if (ev.hp >= 100 && (LI >= 3 || LV.special)) give('intacto');
+    if (LV.special && P.route) { prog.routes = [...new Set([...(prog.routes || []), ...P.route])].sort().join(''); if (['a', 'b', 'm'].every(c => prog.routes.includes(c))) give('galerias'); }
+  }
+  if (ev.racha) give('racha');
+  if (DAILY) { const d = prog.dailyDays = prog.dailyDays || []; if (!d.includes(DAILY.day)) { d.push(DAILY.day); if (d.length > 10) d.shift(); } if (d.length >= 3) give('constancia'); }
+  if (!got.length) { saveProg(); return ''; }
+  saveProg();
+  const items = [...SKINS, ...TRAILS];
+  return got.map(id => { const a = ACHS.find(x => x.id === id), it = items.find(x => x.ach === id); return '<span class="rec">🏅 Logro: ' + a.name + '</span>' + (it ? ' · nuevo en el taller: ' + it.name + (it.trail ? ' (estela)' : '') : ''); }).join(' · ');
+}
+(function achRetro() {           // lo que ya se puede saber del progreso guardado
+  const A = prog.ach = prog.ach || {}, day = dailyDay();
+  for (const k in prog.lv) {
+    const r = prog.lv[k], L = LEVELS[k]; if (!r || !L || L.endless || L.tutorial) continue;
+    if (r.rank === 'S') A.rangoS = A.rangoS || day;
+    if ((r.relics || 0) >= 3) A.coleccion = A.coleccion || day;
+    if (r.time != null && L.par && r.time <= L.par / 2) A.crono = A.crono || day;
+  }
+  if (prog.lv[NL - 1]) A.cima = A.cima || day;
+  if (prog.extraNext > 0) A.racha = A.racha || day;
+  saveProg();
+})();
 const CONFETTI = ['#ffd6e6', '#d6ecff', '#e2d6ff', '#d6f6d2', '#fff0c4'];
 const curTrail = () => { const t = TRAILS.find(x => x.id === prog.trail); return t && skinOpen(t) ? t : TRAILS[0]; };
 function trailColor(t = curTrail(), k = 0) {      // k: fase para los que cambian de color
@@ -986,6 +1053,14 @@ function tFrame(now) {
       drawCraneIcon(g, x, y, Math.max(9, Math.min(16, W / 70)), on);
     }
   }
+  // hornacinas de los logros, al pie de la cueva
+  const A = prog.ach || {}, nw = Math.min(46, W / 22), base = H - nw * .35;
+  ACHS.forEach((a, i) => {
+    const x = L.cx + (i - (ACHS.length - 1) / 2) * nw * 1.45, on = !!A[a.id];
+    g.fillStyle = on ? 'rgba(40,34,22,.9)' : 'rgba(8,12,24,.9)'; g.strokeStyle = on ? 'rgba(255,230,170,.55)' : 'rgba(219,230,255,.15)'; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(x - nw / 2, base); g.lineTo(x - nw / 2, base - nw * .7); g.arc(x, base - nw * .7, nw / 2, Math.PI, 0); g.lineTo(x + nw / 2, base); g.closePath(); g.fill(); g.stroke();
+    if (on) { g.globalCompositeOperation = 'lighter'; glowAt(g, x, base - nw * .55, nw * .8, .35); g.globalCompositeOperation = 'source-over'; drawCraneIcon(g, x, base - nw * .5, nw * .5, true); }
+  });
   // luz del farol y polvo
   g.globalCompositeOperation = 'lighter'; glowAt(g, L.cx, L.cy, L.f * .9, .45);
   for (let i = 0; i < 40; i++) { const x = (hash(i + .3) * W + t * 6 * (hash(i) - .5)) % W, y = (hash(i + .7) * H - t * 8 * (.3 + hash(i + 1))) % H; g.fillStyle = 'rgba(200,225,255,.35)'; g.fillRect(x, (y + H) % H, 1.6, 1.6); }
@@ -1009,8 +1084,14 @@ function glowAt(g, x, y, r, a) { g.globalAlpha = a; g.drawImage(GLOW_PALE, x - r
 let tTab = 'paper';
 function renderTaller() {
   const c = prog.cranes || 0, next = [...SKINS, ...TRAILS].filter(it => it.at > c).sort((a, b) => a.at - b.at)[0];
-  for (const [id, k] of [['tabPaper', 'paper'], ['tabTrail', 'trail'], ['tabWhere', 'where']]) $(id).setAttribute('aria-selected', tTab === k);
-  $('tSw').hidden = tTab === 'where'; $('tWhere').hidden = tTab !== 'where';
+  for (const [id, k] of [['tabPaper', 'paper'], ['tabTrail', 'trail'], ['tabWhere', 'where'], ['tabAch', 'ach']]) $(id).setAttribute('aria-selected', tTab === k);
+  $('tSw').hidden = tTab === 'where' || tTab === 'ach'; $('tWhere').hidden = tTab !== 'where'; $('tAch').hidden = tTab !== 'ach';
+  if (tTab === 'ach') {
+    const A = prog.ach || {}, items = [...SKINS, ...TRAILS];
+    $('tAch').innerHTML = ACHS.map(a => { const it = items.find(x => x.ach === a.id);
+      return '<div class="ach' + (A[a.id] ? ' on' : '') + '"><i>🏅</i><span><b>' + a.name + '</b>' + a.desc + (it ? ' · <em>' + (it.trail ? 'Estela ' : 'Papel ') + it.name + '</em>' : '') + '</span></div>'; }).join('');
+    $('tFree').hidden = true;
+  }
   if (tTab === 'where') {     // grullas que quedan por rescatar en cada nivel abierto
     const items = [...Array(NL).keys(), ...SPECIALS.map((_, k) => SP0 + k)].filter(i => PREVIEW || i === 0 || (LEVELS[i].special ? specialOpen() : i <= prog.unlocked));
     const X = prog.craneX || { total: 0 }, left = i => craneCap(i) - (prog.craneLv[i] || 0);
@@ -1021,13 +1102,13 @@ function renderTaller() {
   $('tNum').textContent = num(c);
   $('tBar').style.width = Math.min(100, c / CRANE_GOAL * 100) + '%';
   $('tNext').innerHTML = next ? 'Faltan <b>' + num(next.at - c) + '</b> grullas para <b>' + esc(next.name) + '</b>' + (next.trail ? ' (estela)' : '') : '<b>¡Deseo cumplido!</b> Elige los colores que quieras.';
-  if (tTab === 'where') return;
+  if (tTab === 'where' || tTab === 'ach') return;
   if (tTab === 'trail') {
     const ct = curTrail();
     $('tSw').innerHTML = TRAILS.map(t => {
       const open = skinOpen(t);
-      return '<button class="sw" data-trail="' + t.id + '"' + (t === ct ? ' aria-pressed="true"' : ' aria-pressed="false"') + (open ? '' : ' disabled') + ' aria-label="Estela ' + esc(t.name) + (open ? '' : ', se abre con ' + t.at + ' grullas') + '">'
-        + '<i style="background:url(' + trailIcon(t) + ') center/cover"></i><span>' + (open ? esc(t.name) : '✦ ' + t.at) + '</span></button>';
+      return '<button class="sw" data-trail="' + t.id + '"' + (t === ct ? ' aria-pressed="true"' : ' aria-pressed="false"') + (open ? '' : ' disabled') + ' aria-label="Estela ' + esc(t.name) + (open ? '' : t.ach ? ', se abre con un logro' : ', se abre con ' + t.at + ' grullas') + '">'
+        + '<i style="background:url(' + trailIcon(t) + ') center/cover"></i><span>' + (open ? esc(t.name) : t.ach ? '🏅 Logro' : '✦ ' + t.at) + '</span></button>';
     }).join('').replace(/aria-pressed="true"/, 'aria-pressed="true" data-on="1"');
     $('tSw').querySelectorAll('[data-on]').forEach(b => b.classList.add('on'));
     $('tFree').hidden = !ct.free; $('tSatRow').hidden = true;
@@ -1039,8 +1120,8 @@ function renderTaller() {
   $('tSw').innerHTML = SKINS.map(sk => {
     const open = skinOpen(sk);
     const bgc = sk.free ? 'conic-gradient(#ffd6d6,#fff0c4,#d6f6d2,#d0e8ff,#e8d8ff,#ffd6d6)' : sk.p === 'rainbow' ? 'linear-gradient(90deg,' + RAINBOW.join(',') + ')' : sk.p ? 'url(' + skinTile(sk).toDataURL() + ') 0 0/12px 12px' : sk.c;
-    return '<button class="sw' + (sk === cur ? ' on' : '') + '" data-skin="' + sk.id + '"' + (open ? '' : ' disabled') + ' aria-pressed="' + (sk === cur) + '" aria-label="' + esc(sk.name) + (open ? '' : ', se abre con ' + sk.at + ' grullas') + '">'
-      + '<i style="background:' + bgc + '"></i><span>' + (open ? esc(sk.name) : '✦ ' + sk.at) + '</span></button>';
+    return '<button class="sw' + (sk === cur ? ' on' : '') + '" data-skin="' + sk.id + '"' + (open ? '' : ' disabled') + ' aria-pressed="' + (sk === cur) + '" aria-label="' + esc(sk.name) + (open ? '' : sk.ach ? ', se abre con un logro' : ', se abre con ' + sk.at + ' grullas') + '">'
+      + '<i style="background:' + bgc + '"></i><span>' + (open ? esc(sk.name) : sk.ach ? '🏅 Logro' : '✦ ' + sk.at) + '</span></button>';
   }).join('');
   const free = curSkin().free;
   $('tFree').hidden = !free;
@@ -1056,7 +1137,7 @@ document.addEventListener('click', e => {
   if (b.dataset.trail) prog.trail = b.dataset.trail; else prog.skin = b.dataset.skin;
   saveProg(); renderTaller();
 });
-for (const [id, k] of [['tabPaper', 'paper'], ['tabTrail', 'trail'], ['tabWhere', 'where']]) $(id).addEventListener('click', () => { tTab = k; renderTaller(); });
+for (const [id, k] of [['tabPaper', 'paper'], ['tabTrail', 'trail'], ['tabWhere', 'where'], ['tabAch', 'ach']]) $(id).addEventListener('click', () => { tTab = k; renderTaller(); });
 $('tBack').addEventListener('click', closeTaller);
 for (const id of ['tHue', 'tSat']) $(id).addEventListener('input', () => {
   if (tTab === 'trail') prog.trailH = +$('tHue').value; else { prog.freeH = +$('tHue').value; prog.freeS = +$('tSat').value; }
@@ -1079,7 +1160,7 @@ function setupLbRow(ok, score, time, rank) {
   if (!LV || LV.tutorial || LI < 1) { row.hidden = true; lbCur = null; return; }
   row.hidden = false;
   if (PREVIEW) ok = false;   // en modo pruebas no se publica en la clasificación
-  const daily = DAILY && DAILY.li === LI ? { day: DAILY.day, id: DAILY.id, dist: Math.max(0, Math.round(P.dist / 10)) } : null;
+  const daily = DAILY && DAILY.li === LI ? { day: DAILY.day, id: DAILY.id, crono: !!DAILY.crono, dist: DAILY.crono ? null : Math.max(0, Math.round(P.dist / 10)) } : null;
   const key = daily ? 'd' + daily.day : LI;
   lbCur = ok ? { level: LI, key, daily, score: Math.max(0, Math.round(score)), time: time == null ? null : Math.round(time * 100) / 100, rank } : null;
   const pub = pubMap()[key];
@@ -1097,7 +1178,7 @@ function publishScore() {
   btn.disabled = true; btn.textContent = 'Publicando…'; msg.textContent = '';
   const c = lbCur;
   (c.daily
-    ? sbRpc('submit_daily', { p_player: playerId(), p_name: name, p_day: c.daily.day, p_extra: c.daily.id, p_score: c.score, p_dist: c.daily.dist, p_version: GAME_VERSION })
+    ? sbRpc('submit_daily', Object.assign({ p_player: playerId(), p_name: name, p_day: c.daily.day, p_extra: c.daily.id, p_score: c.score, p_dist: c.daily.dist, p_version: GAME_VERSION }, c.daily.crono ? { p_time: c.time } : {}))
     : sbRpc('submit_score', { p_player: playerId(), p_name: name, p_level: c.level, p_score: c.score, p_time: c.time, p_rank: c.rank, p_version: GAME_VERSION }))
     .then(j => {
       lsSet('papiro_name', j.name || name);
@@ -1118,7 +1199,7 @@ document.addEventListener('click', e => { if (e.target.closest('#lbPub')) publis
 document.addEventListener('keydown', e => { if (e.target && e.target.id === 'lbName' && e.key === 'Enter') { e.preventDefault(); publishScore(); } });
 
 function lbItem(r, kind) {
-  const v = kind === 'time' ? fmt(r.time_s) : kind === 'daily' ? num(r.score) + (r.dist != null ? '<small>' + num(r.dist) + ' m</small>' : '') : num(r.score) + (r.rank ? '<small>' + esc(r.rank) + '</small>' : '');
+  const v = kind === 'time' || kind === 'dailyt' ? fmt(r.time_s) : kind === 'daily' ? num(r.score) + (r.dist != null ? '<small>' + num(r.dist) + ' m</small>' : '') : num(r.score) + (r.rank ? '<small>' + esc(r.rank) + '</small>' : '');
   return '<li class="' + (r.mine ? 'mine ' : '') + (r.pos <= 3 ? 'top' : '') + '"><span class="p">' + r.pos + '</span><span class="n">' + esc(r.name) + '</span><span class="v">' + v + '</span></li>';
 }
 function lbRender(el, rows, kind) {
@@ -1131,13 +1212,14 @@ let lbReq = 0;
 function loadLeaderboard() {
   if ($('lbLevel').value === 'daily') {
     const me = ++lbReq; $('lbTimeSec').hidden = true; $('lbScore').innerHTML = '<li class="empty">Cargando…</li>';
+    $('lbScoreH').textContent = dailyInfo().crono ? 'Mejor tiempo de hoy' : 'Mejor puntuación de hoy';
     sbRpc('get_daily', { p_day: dailyDay(), p_player: existingPlayer(), p_limit: 10 })
-      .then(rows => { if (me === lbReq) lbRender($('lbScore'), rows || [], 'daily'); })
+      .then(rows => { if (me === lbReq) lbRender($('lbScore'), rows || [], dailyInfo().crono ? 'dailyt' : 'daily'); })
       .catch(() => { if (me === lbReq) $('lbScore').innerHTML = '<li class="empty">No se ha podido cargar. Comprueba tu conexión.</li>'; });
     return;
   }
   const lv = +$('lbLevel').value, me = ++lbReq, endless = !!(LEVELS[lv] && LEVELS[lv].endless);
-  $('lbTimeSec').hidden = endless;
+  $('lbTimeSec').hidden = endless; $('lbScoreH').textContent = 'Mejor puntuación';
   for (const id of ['lbScore', 'lbTime']) $(id).innerHTML = '<li class="empty">Cargando…</li>';
   const kinds = endless ? ['score'] : ['score', 'time'];
   kinds.forEach(k => sbRpc('get_leaderboard', { p_level: lv, p_kind: k, p_player: existingPlayer(), p_limit: 10 })
@@ -1361,8 +1443,8 @@ function openMenu() {
   }).join('');
   $('tallerBox').innerHTML = '<button class="lv tut taller" data-act="taller"><b>✦ El taller</b><small>' + num(prog.cranes || 0) + ' de ' + num(CRANE_GOAL) + ' grullas devueltas · colores para tu avión</small><span class="ok">Entrar</span></button>';
   const D = dailyInfo(), dr = dailyRec();
-  $('dailyBox').innerHTML = D.k < 0 ? '' : '<button class="lv tut daily" data-act="daily"><b>★ Reto del día</b><small>' + esc(D.name) + ' · un recorrido nuevo cada día, el mismo para todos. Intentos ilimitados.</small>'
-    + '<span class="ok">' + (dr ? 'Tu mejor hoy: ' + num(dr.score) : 'Juega el de hoy') + '</span></button>'
+  $('dailyBox').innerHTML = D.k < 0 ? '' : '<button class="lv tut daily" data-act="daily"><b>★ Reto del día</b><small>' + (D.crono ? esc(D.name) + ' · baja el tiempo en el mismo nivel que todos. Intentos ilimitados.' : esc(D.name) + ' · un recorrido nuevo cada día, el mismo para todos. Intentos ilimitados.') + '</small>'
+    + '<span class="ok">' + (dr ? 'Tu mejor hoy: ' + (D.crono ? (dr.time != null ? fmt(dr.time) : '—') : num(dr.score)) : 'Juega el de hoy') + '</span></button>'
     + '<button class="lnk dlb" data-lb="daily">🏆 Clasificación del reto de hoy</button>';
   const lives = prog.lives || {};
   $('spdGrid').innerHTML = EXTRAS.map((e, k) => {
@@ -1751,6 +1833,7 @@ function breakPlane() {
   P.state = 'broken'; P.hp = 0; shake = 16; flash = 1; endTimer = 0;
   if (!LV.endless) { logRun('crash'); fillLose(ghostFinish(false)); }
   if (!LV.tutorial && !LV.endless && prog.streak) { prog.streak = 0; saveProg(); }
+  if (dGhost()) ghostFinish(false);
   if (LV.endless) endRun();
   window.CGAudio && CGAudio.crash();
   const parts = [
@@ -1807,6 +1890,7 @@ function endRun() {
   if (DAILY) { msg[0] = dRec && dPrev ? '<span class="rec">¡Tu mejor marca de hoy!</span>' : dPrev ? 'Tu mejor de hoy: ' + num(dPrev.score) + ' pts' : ''; msg.push('Intentos ilimitados hasta medianoche'); }
   else msg.push(PREVIEW ? 'Versión de prueba: vidas ilimitadas' : L > 0 ? (L === 1 ? 'Te queda 1 vida' : 'Te quedan ' + L + ' vidas') : 'Sin vidas: encadena otra racha de ' + STREAK_NEED + ' para volver');
   msg.push(craneGain(gotRelics));
+  if (DAILY) msg.push(achCheck({}));
   $('winBest').innerHTML = msg.filter(Boolean).join(' · ');
   setupLbRow(true, total, null, rank);
   grabShot();
@@ -1841,7 +1925,7 @@ function win() {
         dir: Math.random() < .5 ? -1 : 1, life: 2.6 + i * .1, delay: .15 + i * .14 });
   }
   let unlockedNow = -1;
-  if (!LV.tutorial && !LV.endless) {
+  if (!LV.tutorial && !LV.endless && !DAILY) {
     prog.streak = pass && (rank === 'S' || rank === 'A') ? (prog.streak || 0) + 1 : 0;
     if (prog.streak >= STREAK_NEED && EXTRAS.length) {
       const k = (prog.extraNext || 0) % EXTRAS.length;
@@ -1854,12 +1938,14 @@ function win() {
   const prev = prog.lv[LI];
   let recS = false, recT = false;
   if (pass) {
-    if (!LV.speed && !LV.special) prog.unlocked = Math.max(prog.unlocked, Math.min(LI + 1, NL - 1));
+    if (!LV.speed && !LV.special && !DAILY) prog.unlocked = Math.max(prog.unlocked, Math.min(LI + 1, NL - 1));
     const r = prev ? { ...prev } : {};
     if (!prev || total > prev.score) { r.score = total; r.rank = rank; recS = !!prev; }
     if (!prev || t < prev.time) { r.time = t; recT = !!prev; }
     r.relics = Math.max(prev ? prev.relics || 0 : 0, gotRelics);
-    prog.lv[LI] = r; saveProg();
+    if (!DAILY || LI <= prog.unlocked) prog.lv[LI] = r;     // un nivel aún bloqueado jugado en el reto no cuenta como superado
+    if (DAILY && DAILY.crono) { const dp = dailyRec(); if (!dp || dp.time == null || t < dp.time) prog.daily = { day: DAILY.day, time: t, score: total }; }
+    saveProg();
   }
   const rows = [
     ['Tiempo', fmt(t) + ' / ' + LV.par + ' s', timePts], ['Premios', gotItems + '/' + NORMAL, itemPts],
@@ -1897,14 +1983,18 @@ function win() {
   if (recS) msg.push('<span class="rec">¡Nueva mejor puntuación!</span>'); else if (prev && !LV.tutorial) msg.push('Mejor puntuación: ' + num(prev.score));
   if (unlockedNow >= 0) msg.unshift('<span class="rec">¡Racha de ' + STREAK_NEED + '! Nivel extra «' + LEVELS[unlockedNow].name + '» con ' + EXTRA_LIVES + ' vidas.</span>');
   else if (!LV.tutorial && prog.streak) msg.unshift('Racha: ' + prog.streak + ' de ' + STREAK_NEED + ' con rango A o S');
+  if (DAILY) { const dp = dailyRec(); msg.unshift(pass && dp && dp.time === t ? '<span class="rec">¡Tu mejor tiempo de hoy en el reto!</span>' : dp && dp.time != null ? 'Tu mejor tiempo de hoy: ' + fmt(dp.time) : ''); msg.push('Intentos ilimitados hasta medianoche'); }
   if (pass) msg.push(craneGain(gotRelics));
+  if (pass) msg.push(achCheck({ won: 1, rank, t, hp: P.hp }));
   $('winBest').innerHTML = msg.filter(Boolean).join(' · ');
   setupLbRow(pass && !LV.tutorial, total, t, rank);
   shareBlobP = null;
   shareInfo = pass ? { level: LI, name: LV.name, score: total, rank: LV.tutorial ? null : rank, time: t, relics: gotRelics, relicsMax: RELICS } : null;
   const shareBtn = pass ? '<button data-act="share">Compartir</button>' : '';
-  $('winBtns').innerHTML = (unlockedNow >= 0 ? '<button data-act="play" data-lv="' + unlockedNow + '">» Jugar ' + LEVELS[unlockedNow].name + '</button>' : '')
-    + (pass && hasNext(LI)
+  if (unlockedNow >= 0) msg.push(achCheck({ racha: 1 }));
+  if (DAILY && pass) $('winTitle').textContent = 'Reto del día superado';
+  $('winBtns').innerHTML = (unlockedNow >= 0 ? '<button data-act="play" data-lv="' + unlockedNow + '">» ' + LEVELS[unlockedNow].name + '</button>' : '')
+    + (pass && hasNext(LI) && !DAILY
     ? '<button data-act="next">' + (LV.tutorial ? 'Empezar nivel 1' : 'Siguiente nivel') + '<span class="key"> (Enter)</span></button><button data-act="retry">Repetir<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>'
     : '<button data-act="retry">' + (pass ? 'Repetir' : 'Reintentar') + '<span class="key"> (R)</span></button><button data-act="menu">Niveles</button>') + shareBtn;
   for (let i = 0; i < (pass ? 28 : 0); i++) spawn(P.x, P.y, (Math.random() - .5) * 380, -Math.random() * 300, 1, ['#dbe6ff', '#9fd0ff', '#ffffff', '#bfe3ff'][i % 4], 2.5);
@@ -2843,11 +2933,12 @@ function updateHud() {
   const rec = prog.lv[LI];
   const lv = (prog.lives || {})[LV.extra] || 0;
   const dr = DAILY ? dailyRec() : null;
-  const bt = DAILY ? (dr ? 'Tu mejor hoy ' + num(dr.score) + ' pts · ' + num(dr.dist || 0) + ' m' : 'Llega lo más lejos posible') + ' · Intentos ilimitados'
+  const bt = DAILY && DAILY.crono ? (dr && dr.time != null ? 'Tu mejor hoy ' + fmt(dr.time) : 'Baja el tiempo: el mismo nivel para todos') + ' · Intentos ilimitados'
+    : DAILY ? (dr ? 'Tu mejor hoy ' + num(dr.score) + ' pts · ' + num(dr.dist || 0) + ' m' : 'Llega lo más lejos posible') + ' · Intentos ilimitados'
     : LV.endless ? (rec ? 'Récord ' + num(rec.score) + ' pts · ' + num(rec.dist || 0) + ' m' : 'Sin meta: llega lo más lejos posible') + (PREVIEW ? '' : ' · Vidas ' + '●'.repeat(lv))
     : (LV.tutorial ? 'Llega a la meta' : 'Mínimo ' + num(LV.min) + ' pts') + (rec && !LV.tutorial ? ' · Mejor ' + num(rec.score) : '');
   if ($('best').textContent !== bt) $('best').textContent = bt;
-  const lt = DAILY ? 'Reto del día · ' + LV.name : LV.endless ? 'Nivel extra · ' + LV.name : lvLabel(LI) + (LI ? ' · ' + LV.name : '');
+  const lt = DAILY && DAILY.crono ? 'Reto del día · ' + DAILY.name : DAILY ? 'Reto del día · ' + LV.name : LV.endless ? 'Nivel extra · ' + LV.name : lvLabel(LI) + (LI ? ' · ' + LV.name : '');
   if ($('lvl').textContent !== lt) $('lvl').textContent = lt;
   const hp = Math.round(P.hp);
   if (hp !== lastHp) {

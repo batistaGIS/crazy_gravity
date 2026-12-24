@@ -59,7 +59,7 @@ def three_galleries():
     # Premios
     pickups += [
         {'t': 'dash', 'x': 700, 'y': 430},                                                    # sala de entrada
-        {'t': 'time', 'x': 2100, 'y': 150}, {'t': 'time', 'x': 4300, 'y': 150},              # arriba
+        {'t': 'time', 'x': 2100, 'y': 150}, {'t': 'heal', 'x': 4300, 'y': 150},              # arriba (24-12: un reloj menos, regalaba demasiado tiempo)
         {'t': 'heal', 'x': 1250, 'y': 440}, {'t': 'heal', 'x': 5650, 'y': 440},              # medio
         {'t': 'relic', 'x': 1800, 'y': 520}, {'t': 'relic', 'x': 2600, 'y': 360}, {'t': 'relic', 'x': 5070, 'y': 440},
         {'t': 'heal', 'x': 1600, 'y': 800}, {'t': 'shield', 'x': 2100, 'y': 690}, {'t': 'heal', 'x': 2600, 'y': 800},  # abajo
