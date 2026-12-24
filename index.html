@@ -603,7 +603,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9.10-beta';
+const GAME_VERSION = '0.9.11-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -1573,8 +1573,12 @@ function step(dt) {
     topSpeed = Math.max(topSpeed, Math.hypot(P.vx, P.vy));
     for (const r of rings) if (!r.hit && (LV.vertical ? Math.abs(P.y - r.y) < 34 && Math.abs(P.x - r.x) < r.r : Math.abs(P.x - r.x) < 34 && Math.abs(P.y - r.y) < r.r)) hitRing(r);
   }
-  if (P.state === 'flying') for (const k of pickups)
-    if (!k.taken && Math.hypot(P.x - k.x, P.y - k.y) < 32) collect(k);
+  // Recogida: «se coge lo que se ve». Cuenta todo el avión (de la cola al morro) y el premio en la posición
+  // en que se dibuja, que flota arriba y abajo; el alcance de cada premio se ajusta a su dibujo.
+  if (P.state === 'flying') {
+    const hx = Math.cos(P.a), hy = Math.sin(P.a), nx = P.x + hx * 23, ny = P.y + hy * 23, tx = P.x - hx * 18, ty = P.y - hy * 18;
+    for (const k of pickups) if (!k.taken && segDist(k.x, pickupY(k), tx, ty, nx, ny) < (PICK_R[k.t] || 20)) collect(k);
+  }
   if (P.state === 'flying' && FINISH &&
       P.x > FINISH.x && P.x < FINISH.x + FINISH.w && P.y > FINISH.y && P.y < FINISH.y + FINISH.h) win();
 }
@@ -1676,6 +1680,8 @@ function collide() {
     }
   }
 }
+const PICK_R = { relic: 28, dash: 23, heal: 20, time: 20, shield: 20 };
+const pickupY = k => k.y + Math.sin(simT * 2.2 + k.x) * 5;   // la misma oscilación con que se dibuja
 function segDist(px, py, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay;
   const t = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1);
@@ -2531,7 +2537,7 @@ function drawWorld() {
   // Premios
   for (const k of pickups) {
     if (k.taken || k.x < vx0 || k.x > vx1) continue;
-    const x = k.x, y = k.y + Math.sin(simT * 2.2 + k.x) * 5, pulse = .5 + .5 * Math.sin(simT * 3 + k.x);
+    const x = k.x, y = pickupY(k), pulse = .5 + .5 * Math.sin(simT * 3 + k.x);
     const g = { heal: GLOW_PALE, shield: GLOW_SHIELD, dash: GLOW_DASH, time: GLOW_TIME, relic: GLOW_TIME }[k.t];
     ctx.globalCompositeOperation = 'lighter'; glow(g, x, y, k.t === 'relic' ? 80 : k.t === 'dash' ? 60 : 44, .5 + .2 * pulse); ctx.globalCompositeOperation = 'source-over';
     ctx.save(); ctx.translate(x, y);
