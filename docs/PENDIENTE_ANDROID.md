@@ -10,6 +10,14 @@ Lista de cosas a recordar cuando se haga la versión de Android (Google Play).
 - Valorar que un abogado revise la política si el juego pasa a ser comercial.
 - Situación actual (web beta): estadísticas anónimas sin consentimiento previo siguiendo la guía de la AEPD sobre medición de audiencia (enero de 2024), sin identificador persistente, desactivables en Ajustes, con borrado automático a los 25 meses (tarea `papiro-borrar-antiguos` en Supabase) y fuentes servidas desde el propio sitio.
 
+## Base de datos (anotado el 24-12-2026)
+
+- **La app usa el mismo proyecto de Supabase que la web**: mismas tablas, misma clasificación y mismo reto del día para todos. Con Capacitor no hay que cambiar la conexión.
+- **Añadir la plataforma** (`web` o `android`) a `runs`, `best`, `daily_best` y `feedback`, para separar estadísticas y marcas. Hoy `device` solo distingue táctil u ordenador, y un móvil en el navegador sale igual que la app.
+- **Aviso de versión nueva**: en la app no funciona (compara con el `index.html` del propio paquete). Sustituirlo por un aviso de «hay una actualización en Google Play», por ejemplo leyendo la última versión desde Supabase.
+- **Versión mínima en el servidor**: las actualizaciones por la tienda tardan días o semanas, así que cada cambio de reglas de puntos o tiempos debe ir acompañado de subir la versión mínima que aceptan `submit_score` y `submit_daily` (`version_at_least`, hoy 0.9.14).
+- **Prueba cerrada de 14 días**: no hace falta otra base de datos; basta con filtrar por plataforma (y por versión) las partidas de los probadores.
+
 ## Resto de pasos (resumen)
 
 - Empaquetar con Capacitor (funciona sin conexión y permite Google Play Billing).
