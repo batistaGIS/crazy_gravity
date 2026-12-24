@@ -64,6 +64,13 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .tcount{text-align:center;font-size:16px;color:var(--mist)}.tcount b{font:700 30px "Cinzel",Georgia,serif;color:#fff6e6;margin-right:4px}
 #tallerOv .pbar i{background:linear-gradient(90deg,#e8c98f,#fff6e6)}
 #tNext{text-align:center;font-size:15px}
+.ttabs{display:flex;gap:6px;margin-top:12px}
+.card .ttabs button{flex:1;margin:0;min-height:38px;padding:4px 8px;font-size:14px}
+.ttabs button[aria-selected="true"]{background:rgba(255,240,210,.14);border-color:#fff6e6;color:#fff}
+#tWhere{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-top:10px}
+.cl{border:1px solid rgba(219,230,255,.18);border-radius:4px;padding:4px 6px;font-size:13px;color:var(--mist);line-height:1.2}
+.cl b{display:block;font:700 15px "Cinzel",Georgia,serif;color:#fff6e6}.cl.empty{opacity:.45}
+.swatches[hidden],#tWhere[hidden]{display:none}
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;margin-top:10px}
 .card .sw{margin:0;padding:6px 4px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:4px;font:500 12px "Alegreya Sans",system-ui,sans-serif;letter-spacing:0;border-color:rgba(219,230,255,.18)}
 .sw i{display:block;width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1px rgba(5,7,13,.8),0 0 0 3px rgba(219,230,255,.15)}
@@ -341,9 +348,10 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
   <p class="tcount"><b id="tNum">0</b> de 1000 grullas devueltas</p>
   <div class="pbar"><i id="tBar"></i></div>
   <p class="sub" id="tNext"></p>
-  <h3 class="mh">Color del papel</h3>
+  <div class="ttabs" role="tablist"><button role="tab" id="tabPaper" aria-selected="true">Papel</button><button role="tab" id="tabTrail" aria-selected="false">Estela</button><button role="tab" id="tabWhere" aria-selected="false">Dónde quedan</button></div>
   <div class="swatches" id="tSw"></div>
-  <div id="tFree" hidden><label class="srow"><span>Tono</span><input type="range" id="tHue" min="0" max="359"></label><label class="srow"><span>Intensidad</span><input type="range" id="tSat" min="25" max="100"></label></div>
+  <div id="tFree" hidden><label class="srow"><span>Tono</span><input type="range" id="tHue" min="0" max="359"></label><label class="srow" id="tSatRow"><span>Intensidad</span><input type="range" id="tSat" min="25" max="100"></label></div>
+  <div id="tWhere" hidden></div>
   <p class="sub tnote">Cada grulla que llevas hasta la meta cuenta. Con mil, se cumple el deseo.</p>
   <div class="btns"><button id="tBack">Volver</button></div>
 </div></div>
@@ -595,7 +603,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9.9-beta';
+const GAME_VERSION = '0.9.10-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -773,9 +781,17 @@ const SKINS = [
   { id: 'estrellas', name: 'Estrellas', at: 850, c: '#e6dcff', p: 'stars', c2: '#a28ae6' }, { id: 'arcoiris', name: 'Arcoíris', at: 900, c: '#f3e6ff', p: 'rainbow' },
   { id: 'washi', name: 'Washi', at: 950, c: '#fbf0e4', p: 'washi', c2: '#cf7d6c' },  { id: 'deseo', name: 'Tu color', at: 1000, free: 1 },
 ];
-if (prog.cranes == null) {   // el contador arranca con las grullas de tus mejores vuelos de cada nivel
-  let c = 0; for (const k in prog.lv) c += (prog.lv[k] && prog.lv[k].relics) || 0;
-  prog.cranes = c; saveProg();
+// La tormenta dispersó exactamente mil grullas: cada nivel guarda un cupo (más en los difíciles) y los niveles
+// extra y el reto del día comparten una corriente que trae como mucho 5 al día. Un nivel vaciado ya no suma.
+const EXTRA_POOL = 150, EXTRA_DAY = 5;
+const craneCap = i => i === 0 ? 10 : i < NL ? 25 + 3 * (i - 1) : LEVELS[i] && LEVELS[i].special ? 80 : 0;   // 10 + 760 + 80 + 150 = 1000
+function craneTotal() { let c = ((prog.craneX && prog.craneX.total) || 0) + (prog.craneOld || 0); for (const k in prog.craneLv || {}) c += prog.craneLv[k]; return c; }
+if (!prog.craneLv) {   // el contador arranca con las grullas de tus mejores vuelos de cada nivel
+  prog.craneLv = {}; prog.craneX = { total: 0, day: '', today: 0 };
+  for (const k in prog.lv) { const r = (prog.lv[k] && prog.lv[k].relics) || 0, cap = craneCap(+k); if (r && cap) prog.craneLv[k] = Math.min(r, cap); }
+  // lo ya ganado con la versión anterior del taller (sin cupos) se respeta: nadie pierde colores
+  prog.craneOld = Math.max(0, (prog.cranes || 0) - craneTotal());
+  prog.cranes = craneTotal(); saveProg();
 }
 const skinOpen = sk => PREVIEW || sk.at <= (prog.cranes || 0);
 const curSkin = () => { const sk = SKINS.find(x => x.id === prog.skin); return sk && skinOpen(sk) ? sk : SKINS[0]; };
@@ -815,12 +831,75 @@ function skinFill(g, sk, under) {
   if (sk.p) { const pt = g.createPattern(skinTile(sk, under, 2), 'repeat'); if (pt && pt.setTransform) pt.setTransform(new DOMMatrix().scale(.75 / 2)); return pt; }
   const b = skinBase(sk); return under ? shade(b, .78) : b;
 }
-function craneGain(n) {        // suma las grullas devueltas y devuelve el texto para la tarjeta
+function craneGain(n) {        // suma las grullas devueltas (con su cupo) y devuelve el texto para la tarjeta
   if (!n) return '';
-  const before = prog.cranes || 0; prog.cranes = before + n; saveProg();
-  const got = SKINS.filter(sk => sk.at > before && sk.at <= prog.cranes);
-  return '✦ +' + n + (n === 1 ? ' grulla devuelta' : ' grullas devueltas') + ' (' + num(prog.cranes) + ' de ' + num(CRANE_GOAL) + ')'
-    + (got.length ? ' · <span class="rec">' + (got.some(sk => sk.free) ? '¡Se cumple el deseo! Ya puedes elegir tu color en el taller' : '¡Nuevo en el taller: ' + got.map(sk => sk.name).join(', ') + '!') + '</span>' : '');
+  const before = prog.cranes || 0;
+  let add, full = '';
+  if (LV.endless) {
+    const X = prog.craneX, day = dailyDay();
+    if (X.day !== day) { X.day = day; X.today = 0; }
+    add = Math.max(0, Math.min(n, EXTRA_DAY - X.today, EXTRA_POOL - X.total)); X.today += add; X.total += add;
+    if (add < n) full = X.total >= EXTRA_POOL ? 'Los niveles extra ya no guardan más grullas' : 'Por hoy, los niveles extra no dan más grullas: vuelve mañana';
+  } else {
+    const have = prog.craneLv[LI] || 0, cap = craneCap(LI);
+    add = Math.max(0, Math.min(n, cap - have)); prog.craneLv[LI] = have + add;
+    if (add < n) full = 'Este nivel ya no guarda más grullas: búscalas en otros';
+  }
+  prog.cranes = craneTotal(); saveProg();
+  const got = [...SKINS, ...TRAILS].filter(it => it.at > before && it.at <= prog.cranes);
+  return (add ? '✦ +' + add + (add === 1 ? ' grulla devuelta' : ' grullas devueltas') + ' (' + num(prog.cranes) + ' de ' + num(CRANE_GOAL) + ')' : '')
+    + (full ? (add ? ' · ' : '') + full : '')
+    + (got.length ? ' · <span class="rec">' + (got.some(it => it.free) ? '¡Se cumple el deseo! Ya puedes elegir tus colores en el taller' : '¡Nuevo en el taller: ' + got.map(it => it.name + (it.trail ? ' (estela)' : '')).join(', ') + '!') + '</span>' : '');
+}
+// ---------- Estelas: se abren a las 75, 125, 175… grullas; claras y sin ámbar, que en el juego significa peligro ----------
+const TRAILS = [
+  { id: 'clasica', name: 'Clásica', at: 0, c: '#8fc4ff', sh: 'dot' },  { id: 'blanca', name: 'Blanca', at: 75, c: '#f2f6ff', sh: 'dot' },
+  { id: 'lila', name: 'Lila', at: 125, c: '#c9b6ff', sh: 'dot' },       { id: 'mentat', name: 'Menta', at: 175, c: '#9ff0c8', sh: 'dot' },
+  { id: 'rosat', name: 'Rosa', at: 225, c: '#ffb8d9', sh: 'dot' },      { id: 'dorada', name: 'Dorada', at: 275, c: '#fff0a8', sh: 'dot' },
+  { id: 'chispas', name: 'Chispas', at: 325, c: '#eef6ff', sh: 'spark' }, { id: 'petalos', name: 'Pétalos', at: 375, c: '#ffc8dc', sh: 'petal' },
+  { id: 'estrellas', name: 'Estrellas', at: 425, c: '#fff2b8', sh: 'star' }, { id: 'confeti', name: 'Confeti', at: 475, c: '#ffd6e6', sh: 'confetti' },
+  { id: 'gotas', name: 'Gotas', at: 525, c: '#bfe0ff', sh: 'drop' },    { id: 'hojas', name: 'Hojas', at: 575, c: '#b8f0b0', sh: 'leaf' },
+  { id: 'grullitas', name: 'Grullitas', at: 625, c: '#fff6e6', sh: 'crane' }, { id: 'burbujas', name: 'Burbujas', at: 675, c: '#d6ecff', sh: 'ring' },
+  { id: 'nieve', name: 'Nieve', at: 725, c: '#ffffff', sh: 'snow' },   { id: 'notas', name: 'Notas', at: 775, c: '#e2d6ff', sh: 'note' },
+  { id: 'corazones', name: 'Corazones', at: 825, c: '#ffc0d6', sh: 'heart' }, { id: 'aurora', name: 'Aurora', at: 875, c: '#b8f5d8', sh: 'dot', cyc: [120, 280] },
+  { id: 'arcoirist', name: 'Arcoíris', at: 925, c: '#ffd6d6', sh: 'dot', cyc: [0, 300] }, { id: 'polvo', name: 'Polvo de estrellas', at: 975, c: '#fff6d6', sh: 'spark', mix: 1 },
+  { id: 'deseot', name: 'Tu estela', at: 1000, sh: 'dot', free: 1 },
+].map(t => ({ ...t, trail: 1 }));
+const CONFETTI = ['#ffd6e6', '#d6ecff', '#e2d6ff', '#d6f6d2', '#fff0c4'];
+const curTrail = () => { const t = TRAILS.find(x => x.id === prog.trail); return t && skinOpen(t) ? t : TRAILS[0]; };
+function trailColor(t = curTrail(), k = 0) {      // k: fase para los que cambian de color
+  if (t.free) return hslHex(prog.trailH ?? 190, prog.trailS ?? 80, 78);
+  if (t.cyc) { const [a, b] = t.cyc; return hslHex(a + (b - a) * (.5 + .5 * Math.sin(k)), 85, 80); }
+  if (t.sh === 'confetti') return CONFETTI[Math.floor(k * 7) % CONFETTI.length];
+  if (t.mix) return Math.floor(k * 9) % 2 ? '#fff6d6' : '#eef6ff';
+  return t.c;
+}
+// dibuja una partícula de estela (p: x, y, size, rot, sh, color) en el contexto g, ya con su alfa puesta
+function drawTrailShape(g, p, sz) {
+  g.fillStyle = g.strokeStyle = p.color; g.lineWidth = Math.max(1, sz * .35);
+  g.save(); g.translate(p.x, p.y); g.rotate(p.rot || 0); g.beginPath();
+  switch (p.sh) {
+    case 'spark': g.moveTo(-sz * 1.3, 0); g.lineTo(sz * 1.3, 0); g.moveTo(0, -sz * 1.3); g.lineTo(0, sz * 1.3); g.stroke(); break;
+    case 'petal': g.ellipse(0, 0, sz * 1.2, sz * .55, 0, 0, 7); g.fill(); break;
+    case 'star': for (let i = 0; i < 10; i++) { const r = i % 2 ? sz * .5 : sz * 1.3, a = i * Math.PI / 5 - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); break;
+    case 'confetti': g.rect(-sz, -sz * .45, sz * 2, sz * .9); g.fill(); break;
+    case 'drop': g.moveTo(0, -sz * 1.3); g.quadraticCurveTo(sz, 0, 0, sz); g.quadraticCurveTo(-sz, 0, 0, -sz * 1.3); g.fill(); break;
+    case 'leaf': g.ellipse(0, 0, sz * 1.3, sz * .6, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(10,20,30,.35)'; g.lineWidth = .8; g.beginPath(); g.moveTo(-sz, 0); g.lineTo(sz, 0); g.stroke(); break;
+    case 'crane': g.moveTo(-sz * 1.2, sz * .3); g.lineTo(0, sz * .8); g.lineTo(sz * 1.2, sz * .3); g.lineTo(0, -sz * .3); g.closePath(); g.moveTo(-sz * .3, 0); g.lineTo(-sz * .1, -sz * 1.3); g.lineTo(sz * .4, 0); g.fill(); break;
+    case 'ring': g.arc(0, 0, sz, 0, 7); g.stroke(); break;
+    case 'snow': for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; g.moveTo(Math.cos(a) * sz * 1.2, Math.sin(a) * sz * 1.2); g.lineTo(-Math.cos(a) * sz * 1.2, -Math.sin(a) * sz * 1.2); } g.stroke(); break;
+    case 'note': g.ellipse(-sz * .3, sz * .6, sz * .55, sz * .4, -.4, 0, 7); g.fill(); g.beginPath(); g.moveTo(sz * .2, sz * .5); g.lineTo(sz * .2, -sz * 1.3); g.lineTo(sz * .9, -sz * .9); g.stroke(); break;
+    case 'heart': g.moveTo(0, sz); g.bezierCurveTo(-sz * 1.6, -sz * .2, -sz * .5, -sz * 1.4, 0, -sz * .5); g.bezierCurveTo(sz * .5, -sz * 1.4, sz * 1.6, -sz * .2, 0, sz); g.fill(); break;
+    default: g.arc(0, 0, sz, 0, 7); g.fill();
+  }
+  g.restore();
+}
+function trailIcon(t) {        // muestra redonda para el selector
+  const c = document.createElement('canvas'); c.width = c.height = 68; const g = c.getContext('2d');
+  g.fillStyle = '#0d1630'; g.beginPath(); g.arc(34, 34, 34, 0, 7); g.fill();
+  const pts = [[18, 46, 4], [30, 38, 5], [44, 28, 6.5]];
+  pts.forEach(([x, y, sz], i) => { g.globalAlpha = .5 + i * .25; drawTrailShape(g, { x, y, sh: t.sh, rot: i * .7, color: trailColor(t, i * 1.3) }, sz); });
+  return c.toDataURL();
 }
 
 // ---------- La sala del taller ----------
@@ -864,7 +943,9 @@ function drawPlane3D(g, cx, cy, f, yaw, pitch, roll, sk) {
   }
   g.strokeStyle = 'rgba(10,16,32,.7)'; g.lineWidth = Math.max(1.4, f / 130);
   g.beginPath(); g.moveTo(...P2.N); g.lineTo(...P2.T); g.stroke();
+  return { tail: P2.T, nose: P2.N };
 }
+let tParts = [], tLast = 0;
 function drawCraneIcon(g, x, y, sz, lit) {
   g.save(); g.translate(x, y); g.scale(sz / 20, sz / 20);
   g.beginPath(); g.moveTo(-9, 2); g.lineTo(0, 7); g.lineTo(9, 2); g.lineTo(0, -2); g.closePath();     // cuerpo
@@ -910,16 +991,50 @@ function tFrame(now) {
   for (let i = 0; i < 40; i++) { const x = (hash(i + .3) * W + t * 6 * (hash(i) - .5)) % W, y = (hash(i + .7) * H - t * 8 * (.3 + hash(i + 1))) % H; g.fillStyle = 'rgba(200,225,255,.35)'; g.fillRect(x, (y + H) % H, 1.6, 1.6); }
   g.globalCompositeOperation = 'source-over';
   // el avión girando en el centro
-  const reduce = REDUCE_MOTION ? .2 : 1;
-  drawPlane3D(g, L.cx, L.cy + Math.sin(t * .9) * L.f * .03, L.f, 1.6 + t * .55 * reduce, -.18 + Math.sin(t * .7) * .08, Math.sin(t * .5) * .35, curSkin());
+  const reduce = REDUCE_MOTION ? .2 : 1, dt = Math.min(.05, t - (tLast || t)); tLast = t;
+  // estela: sale de la cola del avión y se aleja en sentido contrario al morro
+  for (const p of tParts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.vr) p.rot += p.vr * dt; }
+  tParts = tParts.filter(p => p.life > 0);
+  for (const p of tParts) { const a = p.life / p.max; g.globalAlpha = a * .9; drawTrailShape(g, p, p.size * (.5 + .5 * a)); }
+  g.globalAlpha = 1;
+  const pl = drawPlane3D(g, L.cx, L.cy + Math.sin(t * .9) * L.f * .03, L.f, 1.6 + t * .55 * reduce, -.18 + Math.sin(t * .7) * .08, Math.sin(t * .5) * .35, curSkin());
+  if (!REDUCE_MOTION && Math.random() < .7) {
+    const tr = curTrail(), dx = pl.tail[0] - pl.nose[0], dy = pl.tail[1] - pl.nose[1], dl = Math.hypot(dx, dy) || 1, sp = L.f * (.25 + Math.random() * .2);
+    tParts.push({ x: pl.tail[0], y: pl.tail[1], vx: dx / dl * sp + (Math.random() - .5) * 30, vy: dy / dl * sp + (Math.random() - .5) * 30, life: .9, max: .9,
+      size: L.f * (.012 + Math.random() * .01), sh: tr.sh, color: trailColor(tr, t * 3 + Math.random()), rot: Math.random() * 6, vr: tr.sh === 'dot' ? 0 : (Math.random() - .5) * 6 });
+  }
   requestAnimationFrame(tFrame);
 }
 function glowAt(g, x, y, r, a) { g.globalAlpha = a; g.drawImage(GLOW_PALE, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
+let tTab = 'paper';
 function renderTaller() {
-  const c = prog.cranes || 0, next = SKINS.find(sk => sk.at > c);
+  const c = prog.cranes || 0, next = [...SKINS, ...TRAILS].filter(it => it.at > c).sort((a, b) => a.at - b.at)[0];
+  for (const [id, k] of [['tabPaper', 'paper'], ['tabTrail', 'trail'], ['tabWhere', 'where']]) $(id).setAttribute('aria-selected', tTab === k);
+  $('tSw').hidden = tTab === 'where'; $('tWhere').hidden = tTab !== 'where';
+  if (tTab === 'where') {     // grullas que quedan por rescatar en cada nivel abierto
+    const items = [...Array(NL).keys(), ...SPECIALS.map((_, k) => SP0 + k)].filter(i => PREVIEW || i === 0 || (LEVELS[i].special ? specialOpen() : i <= prog.unlocked));
+    const X = prog.craneX || { total: 0 }, left = i => craneCap(i) - (prog.craneLv[i] || 0);
+    $('tWhere').innerHTML = items.map(i => '<span class="cl' + (left(i) ? '' : ' empty') + '"><b>' + (i ? shownNum(i) : 'T') + '</b>' + left(i) + ' de ' + craneCap(i) + '</span>').join('')
+      + '<span class="cl' + (EXTRA_POOL - X.total ? '' : ' empty') + '"><b>Extra</b>' + (EXTRA_POOL - X.total) + ' de ' + EXTRA_POOL + ' · ' + EXTRA_DAY + ' al día</span>';
+    $('tFree').hidden = true;
+  }
   $('tNum').textContent = num(c);
   $('tBar').style.width = Math.min(100, c / CRANE_GOAL * 100) + '%';
-  $('tNext').innerHTML = next ? 'Faltan <b>' + num(next.at - c) + '</b> grullas para <b>' + esc(next.name) + '</b>' : '<b>¡Deseo cumplido!</b> Elige el color que quieras.';
+  $('tNext').innerHTML = next ? 'Faltan <b>' + num(next.at - c) + '</b> grullas para <b>' + esc(next.name) + '</b>' + (next.trail ? ' (estela)' : '') : '<b>¡Deseo cumplido!</b> Elige los colores que quieras.';
+  if (tTab === 'where') return;
+  if (tTab === 'trail') {
+    const ct = curTrail();
+    $('tSw').innerHTML = TRAILS.map(t => {
+      const open = skinOpen(t);
+      return '<button class="sw" data-trail="' + t.id + '"' + (t === ct ? ' aria-pressed="true"' : ' aria-pressed="false"') + (open ? '' : ' disabled') + ' aria-label="Estela ' + esc(t.name) + (open ? '' : ', se abre con ' + t.at + ' grullas') + '">'
+        + '<i style="background:url(' + trailIcon(t) + ') center/cover"></i><span>' + (open ? esc(t.name) : '✦ ' + t.at) + '</span></button>';
+    }).join('').replace(/aria-pressed="true"/, 'aria-pressed="true" data-on="1"');
+    $('tSw').querySelectorAll('[data-on]').forEach(b => b.classList.add('on'));
+    $('tFree').hidden = !ct.free; $('tSatRow').hidden = true;
+    if (ct.free) $('tHue').value = prog.trailH ?? 190;
+    return;
+  }
+  $('tSatRow').hidden = false;
   const cur = curSkin();
   $('tSw').innerHTML = SKINS.map(sk => {
     const open = skinOpen(sk);
@@ -932,16 +1047,21 @@ function renderTaller() {
   if (free) { $('tHue').value = prog.freeH ?? 200; $('tSat').value = prog.freeS ?? 70; }
 }
 function openTaller() {
-  $('menuOv').classList.remove('on'); $('tallerOv').classList.add('on'); tOn = true; renderTaller();
+  $('menuOv').classList.remove('on'); $('tallerOv').classList.add('on'); tOn = true; tParts = []; tLast = 0; renderTaller();
   requestAnimationFrame(tFrame); setTimeout(() => { const b = document.querySelector('#tSw .sw.on'); b && b.focus({ preventScroll: true }); }, 50);
 }
 function closeTaller() { tOn = false; $('tallerOv').classList.remove('on'); openMenu(); }
 document.addEventListener('click', e => {
   const b = e.target.closest('#tSw .sw'); if (!b || b.disabled) return;
-  prog.skin = b.dataset.skin; saveProg(); renderTaller();
+  if (b.dataset.trail) prog.trail = b.dataset.trail; else prog.skin = b.dataset.skin;
+  saveProg(); renderTaller();
 });
+for (const [id, k] of [['tabPaper', 'paper'], ['tabTrail', 'trail'], ['tabWhere', 'where']]) $(id).addEventListener('click', () => { tTab = k; renderTaller(); });
 $('tBack').addEventListener('click', closeTaller);
-for (const id of ['tHue', 'tSat']) $(id).addEventListener('input', () => { prog.freeH = +$('tHue').value; prog.freeS = +$('tSat').value; saveProg(); });
+for (const id of ['tHue', 'tSat']) $(id).addEventListener('input', () => {
+  if (tTab === 'trail') prog.trailH = +$('tHue').value; else { prog.freeH = +$('tHue').value; prog.freeS = +$('tSat').value; }
+  saveProg();
+});
 
 // ====== Clasificación mundial ======
 function pubMap() { try { return JSON.parse(lsGet('papiro_pub') || '{}'); } catch (e) { return {}; } }
@@ -2053,9 +2173,11 @@ function updateFx(dt) {
         P.vx * .3 - hx * (160 + Math.random() * 80) + (Math.random() - .5) * 50,
         P.vy * .3 - hy * (160 + Math.random() * 80) + (Math.random() - .5) * 50,
         .45, '#8fc4ff', 3 + Math.random() * 2.5);
+      const tr = curTrail(), q = particles[particles.length - 1];
+      q.color = trailColor(tr, simT * 3 + Math.random()); if (tr.sh !== 'dot') { q.sh = tr.sh; q.rot = Math.random() * 6.3; q.vr = (Math.random() - .5) * 8; }
     }
   }
-  for (const p of particles) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .96; p.vy = p.vy * .96 + 120 * dt; }
+  for (const p of particles) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .96; p.vy = p.vy * .96 + 120 * dt; if (p.vr) p.rot += p.vr * dt; }
   particles = particles.filter(p => p.life > 0);
   for (const f of floats) { f.life -= dt; f.y -= 34 * dt; }
   floats = floats.filter(f => f.life > 0);
@@ -2543,7 +2665,8 @@ function planePath(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for
 function drawPlane() {
   if (trail.length > 2) {
     ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = 'rgba(170,205,255,.22)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const tc = hexRGB(trailColor(curTrail(), simT * 3));
+    ctx.strokeStyle = curTrail().id === 'clasica' ? 'rgba(170,205,255,.22)' : 'rgba(' + tc.join(',') + ',.24)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(trail[0][0], trail[0][1]); for (const t of trail) ctx.lineTo(t[0], t[1]); ctx.stroke();
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -2596,8 +2719,9 @@ function drawParticles() {
   for (const p of particles) {
     const a = Math.max(0, p.life / p.max);
     glow(p.color === '#ff8f3f' ? GLOW_EMBER : GLOW_PALE, p.x, p.y, p.size * 3.5, a * .45);
-    ctx.globalAlpha = a * .9; ctx.fillStyle = p.color;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (0.5 + .4 * a), 0, 7); ctx.fill();
+    ctx.globalAlpha = a * .9;
+    if (p.sh) { ctx.globalCompositeOperation = 'source-over'; drawTrailShape(ctx, p, p.size * (0.5 + .4 * a) * 1.5); ctx.globalCompositeOperation = 'lighter'; }
+    else { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (0.5 + .4 * a), 0, 7); ctx.fill(); }
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
