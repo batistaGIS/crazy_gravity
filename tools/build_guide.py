@@ -455,17 +455,17 @@ td.f{{color:#c6d4f2;font-size:15px}}
 
 <section id="tormenta" class="storm"><div class="wrap">
   <h2>Expansión «La tormenta»</h2>
-  <p class="lead">Próximamente, como expansión de pago: niveles nuevos donde el clima y la maquinaria de la montaña cambian las reglas del vuelo. En los niveles 10 a 16 ya puedes probar algunas novedades; la sección aparece en el menú al desbloquear el nivel 10.</p>
+  <p class="lead">Ya disponible en la beta, como regalo de Navidad: 20 niveles nuevos (T1 a T20) donde el avión deja las cuevas planas y sube, baja y vuela hacia la izquierda. Están en el menú, debajo de los niveles; cada uno se abre al superar el anterior. Algunas novedades asoman también en los niveles 10 a 16.</p>
   {('<figure class="stormhero">' + img('exp_tormenta.jpg', 'Tormenta: viento y lluvia a la vez en el nivel 14', 1100) + '<figcaption>Tormenta en el nivel 14: el viento empuja y la lluvia empapa el avión a la vez.</figcaption></figure>') if shots else ''}
   <div class="feats">
     <div class="feat">{img('exp_lluvia.jpg', 'Lluvia en el nivel 10', 640)}<div class="tx"><b>Lluvia</b>El papel mojado pesa más, cae más rápido y se tambalea.<br><i>Adelanto en el nivel 10</i></div></div>
     <div class="feat">{img('exp_turbina.jpg', 'Turbina en el nivel 11', 640)}<div class="tx"><b>Turbinas</b>Un chorro de aire que te lanza hacia donde apunta. Déjate llevar por él para superar muros altos.<br><i>Adelanto en el nivel 11</i></div></div>
     <div class="feat">{img('exp_viento.jpg', 'Viento en el nivel 12', 640)}<div class="tx"><b>Viento</b>Ráfagas en contra que te frenan, te empujan y hacen temblar el morro.<br><i>Adelanto en el nivel 12</i></div></div>
     <div class="feat">{img('exp_gravedad.jpg', 'Campo de gravedad invertida en el nivel 13', 640)}<div class="tx"><b>Gravedad invertida</b>Dentro del campo violeta caes hacia el techo. Propulsa hacia abajo para no rozar sus espinas.<br><i>Adelanto en el nivel 13</i></div></div>
-    <div class="feat">{'<div class="noimg">En desarrollo</div>' if shots else ''}<div class="tx"><b>Portales de papel</b>Pliegues del espacio que te llevan a otra parte de la cueva.<br><i>Nuevo en la expansión</i></div></div>
-    <div class="feat">{'<div class="noimg">En desarrollo</div>' if shots else ''}<div class="tx"><b>Oscuridad</b>Galerías sin luz donde solo ves lo que alumbra tu farol.<br><i>Nuevo en la expansión</i></div></div>
+    <div class="feat">{'<div class="noimg">En desarrollo</div>' if shots else ''}<div class="tx"><b>Portales de papel</b>Pliegues que te llevan a otra parte de la cueva sin perder velocidad.<br><i>Desde T13</i></div></div>
+    <div class="feat">{'<div class="noimg">En desarrollo</div>' if shots else ''}<div class="tx"><b>Oscuridad</b>Galerías sin luz donde solo ves lo que alumbra tu farol, y un relámpago de vez en cuando.<br><i>Desde T9</i></div></div>
   </div>
-  <p style="color:var(--mist);font-size:15px">Los niveles 14, 15 y 16 combinan dos fenómenos: tormenta de viento y lluvia, turbina contra el viento y gravedad invertida bajo la lluvia.</p>
+  <p style="color:var(--mist);font-size:15px">Además: el agua que sube y te persigue (T4), compuertas que se abren con interruptores (T10), viento que cambia de sentido (T11) y una grulla que hay que llevar sana y salva hasta la meta (T12). Los últimos niveles lo combinan todo.</p>
 </div></section>
 
 <section id="consejos"><div class="wrap">
