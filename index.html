@@ -226,6 +226,12 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .lv.daily b{color:#ffe7bd}
 .lv.daily .ok{white-space:nowrap}
 #dailyBox .dlb{display:block;margin:4px 0 0 auto;font-size:14px}
+.dhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:12px}
+.dhead b{font-family:"Cinzel",Georgia,serif;font-size:18px;color:#ffe7bd}
+.dhead span{font-size:14px;color:var(--mist)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:6px}
+.card .dgrid .lv.daily{min-height:62px;border-color:rgba(255,214,140,.65);background:linear-gradient(180deg,rgba(255,214,140,.14),transparent)}
+.dgrid .lv.daily .ok{font-size:13px;color:#fff}
 #menuSet{text-align:left}
 .sdesc{display:block;color:var(--mist);font-size:13px}
 .card .fbopen{display:block;margin:14px auto 0;font-size:15px}
@@ -491,7 +497,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 <script src="routes.js?v=20261224a"></script>
 <script src="extras.js?v=20261223a"></script>
 <script src="audio.js?v=20261223a"></script>
-<script src="tormenta.js?v=0918"></script>
+<script src="tormenta.js?v=0919"></script>
 <script>
 {
 // Acceso para las comprobaciones automáticas (solo con ?pruebas)
@@ -561,20 +567,35 @@ const ORDER = [...Array(NL).keys(), ...SPECIALS.map((_, k) => SP0 + k), ...EXTRA
 // Reto del día: un nivel extra con recorrido fijo para todos ese día (zona horaria de Canarias), sin vidas
 let DAILY = null;
 function dailyDay() { try { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Atlantic/Canary' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
-// Desde el 25-12-2026 los días se alternan: distancia en un nivel extra (25, 27…) y contrarreloj en un nivel
-// normal (26, 28…), el mismo para todos. Es el mismo cálculo que hace la base de datos (daily_kind).
-const DAILY_N0 = Math.round(Date.UTC(2026, 11, 25) / 864e5), DAILY_LVS = [2, 4, 1, 5, 3, 6, 8, 7];
-function dailyInfo() {
+// Tres retos al día desde la 0.9.19 (zona horaria de Canarias), los mismos para todos. Es el mismo cálculo que hace la
+// base de datos (daily_kind(día, reto)): 0 distancia en un nivel extra, 1 contrarreloj en un nivel del juego base,
+// 2 contrarreloj en un nivel de la tormenta.
+const DAILY_N0 = Math.round(Date.UTC(2026, 11, 25) / 864e5), DAILY_SLOTS = 3;
+const DAILY_BASE = [2, 4, 9, 1, 5, 11, 3, 6, 13, 8, 7, 10, 14, 12, 15, 16];
+const DAILY_STORM = [1, 5, 3, 9, 2, 13, 6, 4, 10, 7, 14, 11, 8, 17, 12, 15, 19, 16, 18, 20];   // T1…T20
+const DAILY_TITLE = ['Distancia', 'Contrarreloj', 'Tormenta'];
+function dailyInfo(slot = 0) {
   const day = dailyDay(), [y, m, d] = day.split('-').map(Number), n = Math.round(Date.UTC(y, m - 1, d) / 864e5);
-  let h = 2166136261; for (const c of 'papiro-' + day) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  if (n >= DAILY_N0 && (n - DAILY_N0) % 2 === 1) {
-    const lvn = DAILY_LVS[Math.floor((n - DAILY_N0 - 1) / 2) % DAILY_LVS.length];
-    return { day, id: 'lv' + lvn, k: 0, li: lvn, crono: true, seed: h >>> 0, name: 'Contrarreloj · ' + lvLabel(lvn) + ' · ' + LEVELS[lvn].name, short: LEVELS[lvn].name };
+  const j = ((n - DAILY_N0) % 1e6 + 1e6) % 1e6;
+  let h = 2166136261; for (const c of 'papiro-' + day + (slot ? '-' + slot : '')) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  if (slot === 1) {
+    const lvn = DAILY_BASE[j % DAILY_BASE.length];
+    return { day, slot, id: 'lv' + lvn, k: 0, li: lvn, crono: true, seed: h >>> 0, name: lvLabel(lvn) + ' · ' + LEVELS[lvn].name, short: LEVELS[lvn].name };
+  }
+  if (slot === 2) {
+    if (!STORM.length) return { day, slot, k: -1 };
+    const li = TS0 + DAILY_STORM[j % DAILY_STORM.length] - 1;
+    if (!LEVELS[li]) return { day, slot, k: -1 };
+    return { day, slot, id: 'lv' + li, k: 0, li, crono: true, seed: h >>> 0, name: shownNum(li) + ' · ' + LEVELS[li].name, short: LEVELS[li].name };
   }
   const id = ['speed', 'acro', 'vert'][n % 3], k = EXTRAS.findIndex(e => e.id === id);
-  return { day, id, k, li: EX0 + k, seed: h >>> 0, name: k >= 0 ? EXTRAS[k].name : '' };
+  return { day, slot: 0, id, k, li: EX0 + k, seed: h >>> 0, name: k >= 0 ? EXTRAS[k].name : '' };
 }
-const dailyRec = () => prog.daily && prog.daily.day === dailyDay() ? prog.daily : null;
+const dailyRec = (slot = DAILY ? DAILY.slot : 0) => { const r = (prog.dailies || {})[slot]; return r && r.day === dailyDay() ? r : null; };
+const setDailyRec = (slot, r) => { prog.dailies = prog.dailies || {}; prog.dailies[slot] = r; };
+// Racha de retos: días seguidos con al menos un reto terminado (premios a los 3, 7 y 14 días)
+const dayShift = (day, k) => { const [y, m, d] = day.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d) + k * 864e5).toISOString().slice(0, 10); };
+function dStreakNow() { const s = prog.dstreak; if (!s || !s.last) return 0; const t = dailyDay(); return s.last === t || s.last === dayShift(t, -1) ? s.n : 0; }
 const canPlay = i => !LEVELS[i].endless || PREVIEW || (DAILY && DAILY.li === i) || ((prog.lives || {})[LEVELS[i].extra] || 0) > 0;
 const STREAK_NEED = 3;                          // racha de niveles seguidos con rango A o S
 let DIR = 1, WALL_W = 400;
@@ -659,7 +680,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9.18-beta';
+const GAME_VERSION = '0.9.19-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -718,7 +739,7 @@ let gRec = null, ghost = null, bestMark = null, gRef = null, splitT = [];
 const CP = [.25, .5, .75];
 const dGhost = () => DAILY && LV && LV.endless;        // en el reto de distancia el fantasma es el del día
 const tracked = () => LV && ((!LV.endless && FINISH) || dGhost());
-const gKey = () => dGhost() ? 'd' + DAILY.day : LI;
+const gKey = () => dGhost() ? 'd' + DAILY.day : LI;   // solo el reto 0 (distancia) usa fantasma del día
 // Progreso: en los niveles con recorrido dibujado (LV.path, la tormenta) se proyecta la posición sobre esa
 // línea, así cuenta igual si el nivel sube, baja o va hacia la izquierda; si no, la distancia en horizontal.
 let PATH = null;
@@ -998,7 +1019,9 @@ SKINS.splice(SKINS.length - 1, 0,
   { id: 'escarcha', name: 'Escarcha', ach: 'rangoS', c: '#eef6ff', p: 'stars', c2: '#a9c4f2' },
   { id: 'tricolor', name: 'Tres galerías', ach: 'galerias', c: '#eef3ff', p: 'tri' },
   { id: 'origami', name: 'Origami', ach: 'coleccion', c: '#fffaf0', p: 'cranes', c2: '#8fa8dc' },
-  { id: 'tormenta', name: 'Tormenta', ach: 'racha', c: '#e3ecff', p: 'waves', c2: '#9aaad8' });
+  { id: 'tormenta', name: 'Tormenta', ach: 'racha', c: '#e3ecff', p: 'waves', c2: '#9aaad8' },
+  { id: 'amanecer', name: 'Amanecer', ach: 'dias3', c: '#fff1e0', p: 'stripes', c2: '#f2b98a' },
+  { id: 'pergamino', name: 'Pergamino', ach: 'dias14', c: '#fff3cf', p: 'washi', c2: '#d9b25e' });
 const skinOpen = sk => PREVIEW || (sk.ach ? !!(prog.ach || {})[sk.ach] : sk.at <= (prog.cranes || 0));
 const curSkin = () => { const sk = SKINS.find(x => x.id === prog.skin); return sk && skinOpen(sk) ? sk : SKINS[0]; };
 function hslHex(h, sat, l) {
@@ -1075,6 +1098,7 @@ const TRAILS = [
 TRAILS.splice(TRAILS.length - 1, 0, ...[
   { id: 'cumbre', name: 'Cumbre', ach: 'cima', c: '#fff6d6', sh: 'star' }, { id: 'cometa', name: 'Cometa', ach: 'crono', c: '#e6f3ff', sh: 'spark' },
   { id: 'halo', name: 'Halo', ach: 'intacto', c: '#fff6e6', sh: 'ring' }, { id: 'luciernagas', name: 'Luciérnagas', ach: 'constancia', c: '#e9ffbf', sh: 'dot' },
+  { id: 'relampago', name: 'Relámpago', ach: 'dias7', c: '#fff3b0', sh: 'spark' },
 ].map(t => ({ ...t, trail: 1 })));
 // ---------- Logros: hornacinas de la cueva; cada uno abre un papel o una estela que no se consiguen con grullas ----------
 const ACHS = [
@@ -1086,6 +1110,9 @@ const ACHS = [
   { id: 'intacto', name: 'Sin un rasguño', desc: 'Supera un nivel a partir del 3 con el avión intacto', r: 'halo' },
   { id: 'constancia', name: 'Constancia', desc: 'Juega el reto del día tres días distintos', r: 'luciernagas' },
   { id: 'racha', name: 'En racha', desc: 'Abre un nivel extra con una racha de tres', r: 'tormenta' },
+  { id: 'dias3', name: 'Tres días', desc: 'Juega un reto del día tres días seguidos', r: 'amanecer' },
+  { id: 'dias7', name: 'Una semana', desc: 'Juega un reto del día siete días seguidos', r: 'relampago' },
+  { id: 'dias14', name: 'Dos semanas', desc: 'Juega un reto del día catorce días seguidos', r: 'pergamino' },
 ];
 function achCheck(ev) {          // comprueba los logros tras un vuelo; devuelve el texto para la tarjeta
   const A = prog.ach = prog.ach || {}, got = [], give = id => { if (!A[id]) { A[id] = dailyDay(); got.push(id); } };
@@ -1098,11 +1125,18 @@ function achCheck(ev) {          // comprueba los logros tras un vuelo; devuelve
     if (LV.special && P.route) { prog.routes = [...new Set([...(prog.routes || []), ...P.route])].sort().join(''); if (['a', 'b', 'm'].every(c => prog.routes.includes(c))) give('galerias'); }
   }
   if (ev.racha) give('racha');
+  let stTxt = '';
+  if (DAILY) {
+    const s = prog.dstreak = prog.dstreak || { n: 0, last: null, best: 0 };
+    if (s.last !== DAILY.day) { s.n = s.last === dayShift(DAILY.day, -1) ? s.n + 1 : 1; s.last = DAILY.day; s.best = Math.max(s.best || 0, s.n);
+      stTxt = '<span class="rec">🔥 Racha de retos: ' + s.n + (s.n === 1 ? ' día' : ' días') + '</span>'; }
+    if (s.n >= 3) give('dias3'); if (s.n >= 7) give('dias7'); if (s.n >= 14) give('dias14');
+  }
   if (DAILY) { const d = prog.dailyDays = prog.dailyDays || []; if (!d.includes(DAILY.day)) { d.push(DAILY.day); if (d.length > 10) d.shift(); } if (d.length >= 3) give('constancia'); }
-  if (!got.length) { saveProg(); return ''; }
+  if (!got.length) { saveProg(); return stTxt; }
   saveProg();
   const items = [...SKINS, ...TRAILS];
-  return got.map(id => { const a = ACHS.find(x => x.id === id), it = items.find(x => x.ach === id); return '<span class="rec">🏅 Logro: ' + a.name + '</span>' + (it ? ' · nuevo en el taller: ' + it.name + (it.trail ? ' (estela)' : '') : ''); }).join(' · ');
+  return (stTxt ? stTxt + ' · ' : '') + got.map(id => { const a = ACHS.find(x => x.id === id), it = items.find(x => x.ach === id); return '<span class="rec">🏅 Logro: ' + a.name + '</span>' + (it ? ' · nuevo en el taller: ' + it.name + (it.trail ? ' (estela)' : '') : ''); }).join(' · ');
 }
 (function achRetro() {           // lo que ya se puede saber del progreso guardado
   const A = prog.ach = prog.ach || {}, day = dailyDay();
@@ -1344,8 +1378,8 @@ function setupLbRow(ok, score, time, rank) {
   if (!LV || LV.tutorial || LI < 1) { row.hidden = true; lbCur = null; return; }
   row.hidden = false;
   if (PREVIEW) ok = false;   // en modo pruebas no se publica en la clasificación
-  const daily = DAILY && DAILY.li === LI ? { day: DAILY.day, id: DAILY.id, crono: !!DAILY.crono, dist: DAILY.crono ? null : Math.max(0, Math.round(P.dist / 10)) } : null;
-  const key = daily ? 'd' + daily.day : LI;
+  const daily = DAILY && DAILY.li === LI ? { day: DAILY.day, slot: DAILY.slot, id: DAILY.id, crono: !!DAILY.crono, dist: DAILY.crono ? null : Math.max(0, Math.round(P.dist / 10)) } : null;
+  const key = daily ? 'd' + daily.day + (daily.slot ? '-' + daily.slot : '') : LI;
   lbCur = ok ? { level: LI, key, daily, score: Math.max(0, Math.round(score)), time: time == null ? null : Math.round(time * 100) / 100, rank } : null;
   const pub = pubMap()[key];
   const better = lbCur && (!pub || pub.s == null || lbCur.score > pub.s || (lbCur.time != null && (pub.t == null || lbCur.time < pub.t)));
@@ -1362,7 +1396,7 @@ function publishScore() {
   btn.disabled = true; btn.textContent = 'Publicando…'; msg.textContent = '';
   const c = lbCur;
   (c.daily
-    ? sbRpc('submit_daily', Object.assign({ p_player: playerId(), p_name: name, p_day: c.daily.day, p_extra: c.daily.id, p_score: c.score, p_dist: c.daily.dist, p_version: GAME_VERSION }, c.daily.crono ? { p_time: c.time } : {}))
+    ? sbRpc('submit_daily', Object.assign({ p_player: playerId(), p_name: name, p_day: c.daily.day, p_slot: c.daily.slot, p_extra: c.daily.id, p_score: c.score, p_dist: c.daily.dist, p_version: GAME_VERSION }, c.daily.crono ? { p_time: c.time } : {}))
     : sbRpc('submit_score', { p_player: playerId(), p_name: name, p_level: c.level, p_score: c.score, p_time: c.time, p_rank: c.rank, p_version: GAME_VERSION }))
     .then(j => {
       lsSet('papiro_name', j.name || name);
@@ -1394,11 +1428,12 @@ function lbRender(el, rows, kind) {
 }
 let lbReq = 0;
 function loadLeaderboard() {
-  if ($('lbLevel').value === 'daily') {
+  if ($('lbLevel').value.startsWith('daily')) {
+    const sl = +$('lbLevel').value.slice(5) || 0, D = dailyInfo(sl);
     const me = ++lbReq; $('lbTimeSec').hidden = true; $('lbScore').innerHTML = '<li class="empty">Cargando…</li>';
-    $('lbScoreH').textContent = dailyInfo().crono ? 'Mejor tiempo de hoy' : 'Mejor puntuación de hoy';
-    sbRpc('get_daily', { p_day: dailyDay(), p_player: existingPlayer(), p_limit: 10 })
-      .then(rows => { if (me === lbReq) lbRender($('lbScore'), rows || [], dailyInfo().crono ? 'dailyt' : 'daily'); })
+    $('lbScoreH').textContent = D.crono ? 'Mejor tiempo de hoy' : 'Mejor puntuación de hoy';
+    sbRpc('get_daily', { p_day: dailyDay(), p_slot: sl, p_player: existingPlayer(), p_limit: 10 })
+      .then(rows => { if (me === lbReq) lbRender($('lbScore'), rows || [], D.crono ? 'dailyt' : 'daily'); })
       .catch(() => { if (me === lbReq) $('lbScore').innerHTML = '<li class="empty">No se ha podido cargar. Comprueba tu conexión.</li>'; });
     return;
   }
@@ -1412,17 +1447,16 @@ function loadLeaderboard() {
 }
 function openLeaderboard(lv) {
   const sel = $('lbLevel');
-  const D = dailyInfo();
-  sel.innerHTML = (D.k >= 0 ? '<option value="daily">★ Reto de hoy · ' + esc(D.name) + '</option>' : '')
+  sel.innerHTML = [...Array(DAILY_SLOTS).keys()].map(sl => { const D = dailyInfo(sl); return D.k >= 0 ? '<option value="daily' + sl + '">★ Reto de hoy · ' + DAILY_TITLE[sl] + ' · ' + esc(D.name) + '</option>' : ''; }).join('')
     + [...ORDER, ...STORM.map((_, k) => TS0 + k)].map(i => { const l = LEVELS[i]; return i && l ? '<option value="' + i + '">' + (l.endless ? 'Extra · ' + esc(l.name) : lvLabel(i) + ' · ' + esc(l.name)) + '</option>' : ''; }).join('');
-  sel.value = lv === 'daily' || (DAILY && DAILY.li === lv && D.k >= 0) ? 'daily' : String(lv >= 1 ? lv : 1);
+  sel.value = String(lv).startsWith('daily') ? (lv === 'daily' ? 'daily0' : lv) : DAILY && DAILY.li === lv ? 'daily' + DAILY.slot : String(lv >= 1 ? lv : 1);
   $('lbOv').classList.add('on'); loadLeaderboard();
   setTimeout(() => sel.focus({ preventScroll: true }), 60);
 }
 function closeLeaderboard() { $('lbOv').classList.remove('on'); }
 $('lbLevel').addEventListener('change', loadLeaderboard);
 $('lbClose').addEventListener('click', closeLeaderboard);
-document.addEventListener('click', e => { const b = e.target.closest('[data-lb]'); if (b) openLeaderboard(b.dataset.lb === 'daily' ? 'daily' : LI); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-lb]'); if (b) openLeaderboard(b.dataset.lb && b.dataset.lb.startsWith('daily') ? b.dataset.lb : LI); });
 
 function abandonRun() { if (P && P.state === 'flying' && runTime > 1) logRun('abandon'); }
 addEventListener('pagehide', abandonRun);
@@ -1598,7 +1632,7 @@ document.addEventListener('click', e => {
   else if (a === 'share') shareResult(b);
   else if (a === 'play') { if (isTouch) goFullscreen(); DAILY = null; loadLevel(+b.dataset.lv); closeMenu(); }
   else if (a === 'taller') openTaller();
-  else if (a === 'daily') { const D = dailyInfo(); if (D.k < 0) return; if (isTouch) goFullscreen(); DAILY = D; loadLevel(D.li); closeMenu(); }
+  else if (a === 'daily') { const D = dailyInfo(+b.dataset.slot || 0); if (D.k < 0) return; if (isTouch) goFullscreen(); DAILY = D; loadLevel(D.li); closeMenu(); }
 });
 $('menuBtn').addEventListener('click', e => { e.currentTarget.blur(); openMenu(); });
 // El navegador solo deja sonar el audio tras un gesto del jugador
@@ -1632,10 +1666,13 @@ function openMenu() {
       + '</button>';
   }).join('');
   $('tallerBox').innerHTML = '<button class="lv tut taller" data-act="taller"><b>✦ El taller</b><small>' + num(prog.cranes || 0) + ' de ' + num(CRANE_GOAL) + ' grullas devueltas · colores para tu avión</small><span class="ok">Entrar</span></button>';
-  const D = dailyInfo(), dr = dailyRec();
-  $('dailyBox').innerHTML = D.k < 0 ? '' : '<button class="lv tut daily" data-act="daily"><b>★ Reto del día</b><small>' + (D.crono ? esc(D.name) + ' · baja el tiempo en el mismo nivel que todos. Intentos ilimitados.' : esc(D.name) + ' · un recorrido nuevo cada día, el mismo para todos. Intentos ilimitados.') + '</small>'
-    + '<span class="ok">' + (dr ? 'Tu mejor hoy: ' + (D.crono ? (dr.time != null ? fmt(dr.time) : '—') : num(dr.score)) : 'Juega el de hoy') + '</span></button>'
-    + '<button class="lnk dlb" data-lb="daily">🏆 Clasificación del reto de hoy</button>';
+  const st = dStreakNow(), playedToday = prog.dstreak && prog.dstreak.last === dailyDay();
+  $('dailyBox').innerHTML = '<div class="dhead"><b>★ Retos del día</b><span>' + (st ? '🔥 Racha de ' + st + (st === 1 ? ' día' : ' días') + (playedToday ? '' : ' · juega hoy para no perderla') : 'Juega cada día y empieza una racha')
+    + '</span></div><div class="dgrid">' + [...Array(DAILY_SLOTS).keys()].map(sl => {
+      const D = dailyInfo(sl), dr = dailyRec(sl); if (D.k < 0) return '';
+      return '<button class="lv daily" data-act="daily" data-slot="' + sl + '"><b>' + DAILY_TITLE[sl] + '</b><small>' + esc(D.name) + '</small>'
+        + '<span class="ok">' + (dr ? 'Tu mejor: ' + (D.crono ? (dr.time != null ? fmt(dr.time) : '—') : num(dr.score) + ' pts') : 'Sin jugar') + '</span></button>';
+    }).join('') + '</div><button class="lnk dlb" data-lb="daily0">🏆 Clasificaciones de hoy</button>';
   const lives = prog.lives || {};
   $('spdGrid').innerHTML = EXTRAS.map((e, k) => {
     const i = EX0 + k, L = lives[e.id] || 0, rec = prog.lv[i], open = PREVIEW || L > 0;
@@ -2255,8 +2292,8 @@ function endRun() {
   logRun('endless_end', { score: total, rank, progress: null });
   prog.lives = prog.lives || {};
   if (!PREVIEW && !DAILY && prog.lives[e.id] > 0) prog.lives[e.id]--;
-  const dPrev = DAILY ? (prog.daily && prog.daily.day === DAILY.day ? prog.daily : null) : null, dRec = DAILY && (!dPrev || total > dPrev.score);
-  if (dRec) prog.daily = { day: DAILY.day, score: total, dist };
+  const dPrev = DAILY ? dailyRec(DAILY.slot) : null, dRec = DAILY && (!dPrev || total > dPrev.score);
+  if (dRec) setDailyRec(DAILY.slot, { day: DAILY.day, score: total, dist });
   const prev = prog.lv[LI], isRec = !prev || total > prev.score;
   prog.lv[LI] = isRec ? { score: total, rank, dist: Math.max(dist, prev ? prev.dist || 0 : 0) } : { ...prev, dist: Math.max(dist, prev.dist || 0) };
   saveProg();
@@ -2331,7 +2368,7 @@ function win() {
     if (!prev || prev.time == null || t < prev.time) { r.time = t; recT = !!prev && prev.time != null; }
     r.relics = Math.max(prev ? prev.relics || 0 : 0, gotRelics);
     if (!DAILY || LI <= prog.unlocked) prog.lv[LI] = r;     // un nivel aún bloqueado jugado en el reto no cuenta como superado
-    if (DAILY && DAILY.crono) { const dp = dailyRec(); if (!dp || dp.time == null || t < dp.time) prog.daily = { day: DAILY.day, time: t, score: total }; }
+    if (DAILY && DAILY.crono) { const dp = dailyRec(); if (!dp || dp.time == null || t < dp.time) setDailyRec(DAILY.slot, { day: DAILY.day, time: t, score: total }); }
     saveProg();
   }
   const rows = [
@@ -3453,7 +3490,7 @@ function updateHud() {
     : (LV.tutorial ? 'Llega a la meta' : 'Mínimo ' + num(LV.min) + ' pts') + (rec && !LV.tutorial ? ' · Mejor ' + num(rec.score) : '')
       + (MEDALS[LI] ? (nm => nm ? ' · ' + MEDAL_NAME[nm.k] + ' en ' + fmtS(nm.t) : ' · Oro conseguido')(nextMedal(LI, rec && rec.time)) : '');
   if ($('best').textContent !== bt) $('best').textContent = bt;
-  const lt = DAILY && DAILY.crono ? 'Reto del día · ' + DAILY.name : DAILY ? 'Reto del día · ' + LV.name : LV.endless ? 'Nivel extra · ' + LV.name : lvLabel(LI) + (LI ? ' · ' + LV.name : '');
+  const lt = DAILY && DAILY.crono ? 'Reto del día · ' + DAILY_TITLE[DAILY.slot] + ' · ' + DAILY.name : DAILY ? 'Reto del día · ' + LV.name : LV.endless ? 'Nivel extra · ' + LV.name : lvLabel(LI) + (LI ? ' · ' + LV.name : '');
   if ($('lvl').textContent !== lt) $('lvl').textContent = lt;
   const hp = Math.round(P.hp);
   if (hp !== lastHp) {
