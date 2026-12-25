@@ -309,6 +309,12 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 .lv small{color:var(--mist);font-size:13px;line-height:1.15}
 .lv .rk{position:absolute;right:8px;top:6px;font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:17px}
 .lv .cr{font-size:12px;color:#f6e7c8}
+.md{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:-.05em;margin-right:.3em;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35),0 0 8px rgba(255,255,255,.25)}
+.md.m3{background:radial-gradient(circle at 35% 30%,#fff6c8,#f2c94c 55%,#a8781a)}
+.md.m2{background:radial-gradient(circle at 35% 30%,#ffffff,#cfd8e6 55%,#7c8799)}
+.md.m1{background:radial-gradient(circle at 35% 30%,#ffe2c4,#d08a4e 55%,#7d4a22)}
+.lv .md{position:absolute;right:30px;top:10px;width:13px;height:13px;margin:0}
+.medal{font-weight:700}
 #spdGrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .card .lv.speed{gap:2px;min-height:58px;border-color:rgba(140,235,255,.6);background:linear-gradient(90deg,rgba(140,235,255,.14),transparent)}
 .lv.speed b{color:#cff6ff;font-size:19px;white-space:nowrap}
@@ -424,6 +430,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
     <label class="srow"><span>Música</span><input type="range" id="musicVol" min="0" max="1" step="0.05"></label>
     <label class="srow"><span>Efectos</span><input type="range" id="sfxVol" min="0" max="1" step="0.05"></label>
     <div class="srow" id="fsRow"><span>Pantalla completa</span><button class="tog" id="setFs">Activar</button></div>
+    <div class="srow"><span>Impulso con doble toque<small class="sdesc">Dos toques rápidos lanzan el impulso. Desactívalo si se te dispara sin querer: seguirá funcionando con el botón » (o Mayús en el teclado).</small></span><button class="tog" id="setDtap" aria-pressed="true">Activado</button></div>
     <div class="srow"><span>Fantasma<small class="sdesc">Tu mejor vuelo en cada nivel vuela a tu lado. Se guarda solo en este dispositivo.</small></span><button class="tog" id="setGhost" aria-pressed="true">Activado</button></div>
     <div class="srow"><span>Estadísticas anónimas<small class="sdesc">Nivel, resultado, tiempo y dónde te estrellas, sin identificarte. <a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a></small></span><button class="tog" id="setStats" aria-pressed="false">Desactivadas</button></div>
     <h3 class="mh">Controles</h3>
@@ -618,7 +625,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9.15-beta';
+const GAME_VERSION = '0.9.16-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -671,6 +678,7 @@ const GHOST_KEY = 'papiro_ghost_v1', GHOST_ON_KEY = 'papiro_ghost_on', GHOST_HZ 
 let ghosts = {};
 try { ghosts = JSON.parse(lsGet(GHOST_KEY) || '{}') || {}; } catch (e) { ghosts = {}; }
 const ghostOn = () => lsGet(GHOST_ON_KEY) !== 'no';
+const DTAP_KEY = 'papiro_dtap', dtapOn = () => lsGet(DTAP_KEY) !== 'no';   // impulso con doble toque (0.9.16: se puede desactivar)
 let gRec = null, ghost = null, bestMark = null, gRef = null, splitT = [];
 // Parciales contra tu mejor vuelo: al 25, 50 y 75 % del recorrido y en la meta
 const CP = [.25, .5, .75];
@@ -694,6 +702,18 @@ function ghostStart() {
   hideSplit();
 }
 let splitTimer = 0;
+// Medallas de tiempo (0.9.16): [oro, plata, bronce] en segundos, por nivel. Sacadas de los tiempos reales de la beta
+// (oro ≈ el 10 % más rápido, plata ≈ la mitad, bronce ≈ casi todos los que superan el nivel). Provisionales: se recalibran con más datos.
+const MEDALS = {
+  1: [4, 5.5, 8.5], 2: [6.5, 8, 10.5], 3: [7, 10, 18], 4: [6, 7, 9], 5: [7, 10, 18], 6: [10.5, 12.5, 19], 7: [9, 10, 13], 8: [11.5, 15, 22],
+  9: [18, 27, 40], 10: [17, 28, 40], 11: [24, 32, 45], 12: [25, 33, 48], 13: [27, 34, 48], 14: [30, 42, 60], 15: [32, 42, 60], 16: [30, 38, 55],
+  20: [6, 8, 15],
+};
+const MEDAL_NAME = ['', 'Bronce', 'Plata', 'Oro'];
+const fmtS = t => t.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' s';
+function medalOf(li, t) { const m = MEDALS[li]; if (!m || t == null) return 0; return t <= m[0] ? 3 : t <= m[1] ? 2 : t <= m[2] ? 1 : 0; }
+function nextMedal(li, t) { const m = MEDALS[li], have = medalOf(li, t); return !m || have === 3 ? null : { k: have + 1, t: m[2 - have] }; }
+const medalDot = k => k ? '<i class="md m' + k + '" title="Medalla de ' + MEDAL_NAME[k].toLowerCase() + '"></i>' : '';
 const fmtDelta = d => (d < 0 ? '−' : '+') + Math.abs(d).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' s';
 function showSplit(d, label) {
   const el = $('split');
@@ -1417,6 +1437,7 @@ function quickRetry() {
 }
 const lastTap = {};
 function doubleTap(src) {
+  if (!dtapOn()) return;
   const now = performance.now();
   if (now - (lastTap[src] || 0) < 280) { tryDash(); lastTap[src] = 0; } else lastTap[src] = now;
 }
@@ -1462,7 +1483,7 @@ function openMenu() {
     return '<button class="lv' + (isNext ? ' next' : '') + '" data-act="play" data-lv="' + i + '"' + (locked ? ' disabled' : '') + '>'
       + '<b>' + shownNum(i) + '</b><small>' + (locked ? 'Bloqueado' : name) + '</small>'
       + (L.teaser && !locked ? '<span class="tz">adelanto</span>' : '') + (L.special && !locked ? '<span class="tz">tres rutas</span>' : '')
-      + (rec && i > 0 ? '<span class="rk">' + rec.rank + '</span><span class="cr">' + '✦'.repeat(rec.relics || 0) + '</span>' : '')
+      + (rec && i > 0 ? '<span class="rk">' + rec.rank + '</span>' + medalDot(medalOf(i, rec.time)) + '<span class="cr">' + '✦'.repeat(rec.relics || 0) + '</span>' : '')
       + '</button>';
   }).join('');
   $('tallerBox').innerHTML = '<button class="lv tut taller" data-act="taller"><b>✦ El taller</b><small>' + num(prog.cranes || 0) + ' de ' + num(CRANE_GOAL) + ' grullas devueltas · colores para tu avión</small><span class="ok">Entrar</span></button>';
@@ -1478,10 +1499,13 @@ function openMenu() {
       + (rec ? '<br>Récord: ' + num(rec.score) + ' pts · ' + num(rec.dist || 0) + ' m' : '')
       + (PREVIEW && L <= 0 ? '<br><span class="pv">Versión de prueba: abierto</span>' : '') + '</small></button>';
   }).join('');
+  const mc = [0, 0, 0, 0]; let mMax = 0;
+  for (const k in MEDALS) { if (LEVELS[k] && (+k < NL || LEVELS[k].special)) { mMax++; const r = prog.lv[k]; mc[medalOf(+k, r && r.time)]++; } }
   const done = Object.keys(prog.lv).filter(k => (+k > 0 && +k < NL) || (LEVELS[k] && LEVELS[k].special)).length;
   $('menuSub').textContent = !prog.lv[0] ? 'Si es tu primera vez, empieza por el tutorial.' : 'Supera la puntuación mínima de cada nivel para abrir el siguiente. Una racha de ' + STREAK_NEED + ' con rango A o S abre un nivel extra.';
   showSettings(false);
   $('menuTot').textContent = 'Niveles superados: ' + done + ' de ' + (NL - 1 + SPECIALS.length) + ' · Grullas: ' + cranes + ' de ' + cranesMax
+    + ' · Medallas: ' + mc[3] + ' oro, ' + mc[2] + ' plata, ' + mc[1] + ' bronce (de ' + mMax + ')'
     + (EXTRAS.length ? ' · Racha: ' + (prog.streak || 0) + '/' + STREAK_NEED + ' (próximo extra: ' + EXTRAS[(prog.extraNext || 0) % EXTRAS.length].name + ')' : '');
   // Expansión: se muestra a partir del nivel 10
   const showExp = prog.unlocked >= 10;
@@ -1506,6 +1530,7 @@ function openMenu() {
 }
 // ====== Ajustes ======
 // --- consentimiento ---
+$('setDtap').addEventListener('click', () => { lsSet(DTAP_KEY, dtapOn() ? 'no' : 'yes'); syncSettings(); });
 $('setGhost').addEventListener('click', () => { lsSet(GHOST_ON_KEY, ghostOn() ? 'no' : 'yes'); syncSettings(); });
 $('setStats').addEventListener('click', () => { lsSet(STATS_KEY, statsOn() ? 'no' : 'yes'); syncSettings(); });
 // --- opinión ---
@@ -1540,6 +1565,8 @@ $('fbSend').addEventListener('click', () => {
     .catch(() => { $('fbErr').textContent = 'No se ha podido enviar. Comprueba tu conexión e inténtalo de nuevo.'; $('fbErr').hidden = false; $('fbSend').disabled = false; $('fbSend').textContent = 'Enviar'; });
 });
 function syncSettings() {
+  const dt = dtapOn(); $('setDtap').textContent = dt ? 'Activado' : 'Desactivado'; $('setDtap').setAttribute('aria-pressed', dt);
+  $('pwKey').textContent = dt ? ' · 2× ESPACIO' : ' · MAYÚS';
   const gh = ghostOn(); $('setGhost').textContent = gh ? 'Activado' : 'Desactivado'; $('setGhost').setAttribute('aria-pressed', gh);
   const st = statsOn(); $('setStats').textContent = st ? 'Activadas' : 'Desactivadas'; $('setStats').setAttribute('aria-pressed', st);
   const A = window.CGAudio, on = !!A && !A.prefs.muted;
@@ -1549,8 +1576,8 @@ function syncSettings() {
   $('fsRow').hidden = !fsOk;
   $('setFs').textContent = document.fullscreenElement ? 'Salir' : 'Activar';
   $('ctrlTxt').innerHTML = isTouch
-    ? '<div><b>Primer dedo</b>: joystick para orientar</div><div><b>Segundo dedo</b> mantenido: propulsor</div><div><b>Doble toque</b> o botón <b>»</b>: Impulso</div><div>Juega con el móvil <b>en horizontal</b></div>'
-    : '<div><b>Ratón</b>: orientar el avión</div><div><b>Espacio</b> mantenido: propulsor</div><div><b>Doble Espacio</b> o <b>Mayús</b>: Impulso</div><div><b>R</b> reiniciar · <b>Esc</b> menú</div>';
+    ? '<div><b>Primer dedo</b>: joystick para orientar</div><div><b>Segundo dedo</b> mantenido: propulsor</div><div>' + (dt ? '<b>Doble toque</b> o botón' : 'Botón') + ' <b>»</b>: Impulso</div><div>Juega con el móvil <b>en horizontal</b></div>'
+    : '<div><b>Ratón</b>: orientar el avión</div><div><b>Espacio</b> mantenido: propulsor</div><div>' + (dt ? '<b>Doble Espacio</b> o ' : '') + '<b>Mayús</b>: Impulso</div><div><b>R</b> reiniciar · <b>Esc</b> menú</div>';
 }
 function showSettings(on) {
   $('menuSet').hidden = !on; $('menuMain').hidden = on;
@@ -1850,7 +1877,7 @@ function collect(k) {
   else if (k.t === 'shield') {
     P.shield = true; floatText(k.x, k.y - 24, 'Escudo');
   } else if (k.t === 'dash') {
-    P.dash = true; floatText(k.x, k.y - 24, isTouch ? 'Impulso · botón »' : 'Impulso · 2× ESPACIO');
+    P.dash = true; floatText(k.x, k.y - 24, isTouch ? 'Impulso · botón »' : dtapOn() ? 'Impulso · 2× ESPACIO' : 'Impulso · MAYÚS');
   } else if (k.t === 'relic') {
     floatText(k.x, k.y - 26, 'Grulla de papel · +' + num(PTS.relic)); flash = Math.max(flash, .25);
     for (let i = 0; i < 30; i++) { const a = i / 30 * 7; spawn(k.x, k.y, Math.cos(a) * 300, Math.sin(a) * 300, 1, '#fff6e0', 3); }
@@ -2009,6 +2036,12 @@ function win() {
   if (recT) msg.push('<span class="rec tbig">⏱ ¡' + fmtDelta(t - prev.time) + '! Nuevo mejor tiempo</span>');
   else if (pass && prev && prev.time != null && !LV.tutorial) msg.push('<span class="tbig">⏱ A ' + fmtDelta(t - prev.time).slice(1) + ' de tu mejor tiempo (' + fmt(prev.time) + ')</span>');
   else if (prev && !LV.tutorial && prev.time != null) msg.push('Mejor tiempo: ' + fmt(prev.time));
+  if (pass && MEDALS[LI] && !DAILY) {
+    const mNow = medalOf(LI, t), mPrev = medalOf(LI, prev && prev.time), nm = nextMedal(LI, Math.min(t, prev && prev.time != null ? prev.time : 1e9));
+    msg.unshift((mNow > mPrev ? '<span class="rec medal">' + medalDot(mNow) + '¡Medalla de ' + MEDAL_NAME[mNow].toLowerCase() + '!</span>'
+      : mNow ? '<span class="medal">' + medalDot(mNow) + MEDAL_NAME[mNow] + '</span>' : '<span class="medal">Sin medalla</span>')
+      + (nm ? ' · ' + MEDAL_NAME[nm.k] + ' en ' + fmtS(nm.t) : ''));
+  }
   if (recS) msg.push('<span class="rec">¡Nueva mejor puntuación!</span>'); else if (prev && !LV.tutorial) msg.push('Mejor puntuación: ' + num(prev.score));
   if (unlockedNow >= 0) msg.unshift('<span class="rec">¡Racha de ' + STREAK_NEED + '! Nivel extra «' + LEVELS[unlockedNow].name + '» con ' + EXTRA_LIVES + ' vidas.</span>');
   else if (!LV.tutorial && prog.streak) msg.unshift('Racha: ' + prog.streak + ' de ' + STREAK_NEED + ' con rango A o S');
@@ -2965,7 +2998,8 @@ function updateHud() {
   const bt = DAILY && DAILY.crono ? (dr && dr.time != null ? 'Tu mejor hoy ' + fmt(dr.time) : 'Baja el tiempo: el mismo nivel para todos') + ' · Intentos ilimitados'
     : DAILY ? (dr ? 'Tu mejor hoy ' + num(dr.score) + ' pts · ' + num(dr.dist || 0) + ' m' : 'Llega lo más lejos posible') + ' · Intentos ilimitados'
     : LV.endless ? (rec ? 'Récord ' + num(rec.score) + ' pts · ' + num(rec.dist || 0) + ' m' : 'Sin meta: llega lo más lejos posible') + (PREVIEW ? '' : ' · Vidas ' + '●'.repeat(lv))
-    : (LV.tutorial ? 'Llega a la meta' : 'Mínimo ' + num(LV.min) + ' pts') + (rec && !LV.tutorial ? ' · Mejor ' + num(rec.score) : '');
+    : (LV.tutorial ? 'Llega a la meta' : 'Mínimo ' + num(LV.min) + ' pts') + (rec && !LV.tutorial ? ' · Mejor ' + num(rec.score) : '')
+      + (MEDALS[LI] ? (nm => nm ? ' · ' + MEDAL_NAME[nm.k] + ' en ' + fmtS(nm.t) : ' · Oro conseguido')(nextMedal(LI, rec && rec.time)) : '');
   if ($('best').textContent !== bt) $('best').textContent = bt;
   const lt = DAILY && DAILY.crono ? 'Reto del día · ' + DAILY.name : DAILY ? 'Reto del día · ' + LV.name : LV.endless ? 'Nivel extra · ' + LV.name : lvLabel(LI) + (LI ? ' · ' + LV.name : '');
   if ($('lvl').textContent !== lt) $('lvl').textContent = lt;
@@ -2998,6 +3032,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+if (!dtapOn()) $('pwKey').textContent = ' · MAYÚS';
 if (isTouch) { $('pwKey').hidden = true; document.body.classList.add('touch'); $('loseHint').textContent = 'Toca la pantalla para volar otra vez'; }
 $('rotFs').hidden = !document.documentElement.requestFullscreen;
 $('rotFs').addEventListener('click', e => { e.stopPropagation(); goFullscreen(); });

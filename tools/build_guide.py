@@ -249,6 +249,7 @@ kbd{{font:600 14px "Alegreya Sans",sans-serif;border:1px solid rgba(219,230,255,
   <p class="lead">Los puntos te abren niveles, pero lo que de verdad enfrenta a los pilotos es el cronómetro. Papiro te da todo lo necesario para bajar tus tiempos décima a décima.</p>
   <div class="grid4">
     <div class="card"><h3>Tu fantasma</h3>Tu mejor vuelo de cada nivel vuela contigo como una silueta punteada. Si aún no has superado el nivel, es el que llegó más lejos; si ya lo superaste, el más rápido. Se guarda solo en tu dispositivo.</div>
+    <div class="card"><h3>Medallas</h3>Cada nivel tiene tres tiempos que batir: bronce, plata y oro. Tu mejor tiempo decide la medalla, que se ve en el menú de niveles; durante el vuelo, el marcador te recuerda cuánto necesitas para la siguiente.</div>
     <div class="card"><h3>Parciales en directo</h3>Al 25, 50 y 75 % del recorrido y en la meta, junto al cronómetro aparece cuánto le sacas a tu mejor vuelo: <span class="split a">−0,42 s</span> si vas por delante, <span class="split b">+0,31 s</span> si vas por detrás.</div>
     <div class="card"><h3>Clasificación mundial</h3>Al superar un nivel puedes publicar tu marca con un apodo. Cada nivel tiene dos tablas, mejor puntuación y mejor tiempo, y la tarjeta final te dice qué puesto tendría tu tiempo.</div>
     <div class="card daily"><h3>★ Reto del día</h3>Un día, distancia en un nivel extra; al siguiente, contrarreloj en un nivel normal. El mismo recorrido para todos, su propia clasificación y tu fantasma del día. Intentos ilimitados hasta medianoche (hora de Canarias).</div>
@@ -297,14 +298,14 @@ kbd{{font:600 14px "Alegreya Sans",sans-serif;border:1px solid rgba(219,230,255,
     <div class="card"><h3>Ordenador</h3><ul>
       <li><b>Ratón</b>: el morro del avión apunta hacia el cursor.</li>
       <li><kbd>Espacio</kbd> mantenido (o clic izquierdo): propulsor.</li>
-      <li><kbd>Espacio</kbd> dos veces seguidas o <kbd>Mayús</kbd>: Impulso (cuando lo tengas).</li>
+      <li><kbd>Espacio</kbd> dos veces seguidas o <kbd>Mayús</kbd>: Impulso (cuando lo tengas). El doble toque se puede desactivar en los ajustes.</li>
       <li><kbd>R</kbd>: reiniciar el nivel · <kbd>Enter</kbd>: siguiente nivel o reintentar.</li>
       <li><kbd>Esc</kbd> o <kbd>M</kbd>: menú de niveles.</li>
     </ul></div>
     <div class="card"><h3>Móvil y tableta</h3><ul>
       <li><b>Primer dedo</b>: toca cualquier punto libre y aparece un joystick flotante; deslízalo para orientar el avión.</li>
       <li><b>Segundo dedo</b> mantenido en cualquier parte: propulsor.</li>
-      <li><b>Impulso</b>: toca dos veces con el dedo propulsor o pulsa el botón <b>»</b> de abajo a la derecha.</li>
+      <li><b>Impulso</b>: toca dos veces con el dedo propulsor o pulsa el botón <b>»</b> de abajo a la derecha. Si se te dispara sin querer, desactiva el doble toque en los ajustes y usa solo el botón.</li>
       <li>Botones de arriba: <b>↻</b> reiniciar, <b>♪</b> sonido, <b>☰</b> niveles.</li>
       <li>Si pones el móvil en vertical, el juego se pausa hasta que lo gires.</li>
     </ul></div>

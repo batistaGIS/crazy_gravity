@@ -34,9 +34,9 @@ Lista de mejoras acordadas en la beta (diciembre de 2026), por orden de priorida
 - [ ] Confirmar con más días el efecto del nuevo inicio del nivel 1 (23-12: 29 % de éxito y ningún choque al principio, con pocas partidas).
 
 ## Mercado (25-12)
-- [ ] **Medallas de tiempo por nivel:** bronce, plata y oro a partir del tiempo de referencia de cada nivel, para dar un objetivo a quien no aspira al récord mundial (lo que hace repetir en Trials o Trackmania). Mostrarlas en la tarjeta final y en el menú de niveles; valen también para la expansión.
+- [x] **Medallas de tiempo por nivel** (hecho en 0.9.16; umbrales sacados de los tiempos reales de la beta porque el tiempo de referencia está muy por encima de lo que se vuela: recalibrar con más datos, sobre todo niveles 9–16, y añadirlas a la expansión): bronce, plata y oro a partir del tiempo de referencia de cada nivel, para dar un objetivo a quien no aspira al récord mundial (lo que hace repetir en Trials o Trackmania). Mostrarlas en la tarjeta final y en el menú de niveles; valen también para la expansión.
 - [ ] **Tráiler corto** (30-45 s) para Steam y Google Play con lo más vistoso de la tormenta: el agua que sube, un relámpago en la oscuridad, las turbinas y la grulla que te sigue. Grabar en horizontal, sin texto encima del juego, y una versión vertical para redes.
 
 ## Peticiones de los probadores (25-12)
-- **Impulso solo con el botón (opción):** un ajuste en el menú para que el impulso no salte con dos toques rápidos y solo se active con su botón. Por defecto, como ahora. Lo pidió un probador en una opinión del 24-12 (5 estrellas): a algunos se les dispara sin querer.
+- [x] **Impulso solo con el botón (opción)** (hecho en 0.9.16, «Impulso con doble toque» en los ajustes): un ajuste en el menú para que el impulso no salte con dos toques rápidos y solo se active con su botón. Por defecto, como ahora. Lo pidió un probador en una opinión del 24-12 (5 estrellas): a algunos se les dispara sin querer.
 - **Modo carreras:** pedido en una opinión del 24-12 (5 estrellas). Idea a valorar: correr un nivel contra los fantasmas de otros jugadores (por ejemplo, los tres primeros de la clasificación) o contra amigos con un código, con salida a la vez y posición en vivo. Es un proyecto grande; mejor después de las medallas de tiempo.
