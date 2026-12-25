@@ -40,3 +40,6 @@ Lista de mejoras acordadas en la beta (diciembre de 2026), por orden de priorida
 ## Peticiones de los probadores (25-12)
 - [x] **Impulso solo con el botón (opción)** (hecho en 0.9.16, «Impulso con doble toque» en los ajustes): un ajuste en el menú para que el impulso no salte con dos toques rápidos y solo se active con su botón. Por defecto, como ahora. Lo pidió un probador en una opinión del 24-12 (5 estrellas): a algunos se les dispara sin querer.
 - **Modo carreras:** pedido en una opinión del 24-12 (5 estrellas). Idea a valorar: correr un nivel contra los fantasmas de otros jugadores (por ejemplo, los tres primeros de la clasificación) o contra amigos con un código, con salida a la vez y posición en vivo. Es un proyecto grande; mejor después de las medallas de tiempo.
+
+## La tormenta: fallos vistos al jugar (25-12)
+- [ ] **T3 · A contraluz (de derecha a izquierda): los iconos de impulso apuntan al revés.** El premio de impulso dibuja sus dos flechas (») siempre hacia la derecha, también en los niveles que se vuelan hacia la izquierda; se nota sobre todo en el del inicio del nivel. Deben apuntar en el sentido del juego (LV.dir = -1 → «). Revisar también los demás niveles de derecha a izquierda (T6, T11, T19) y cualquier otro icono con sentido (flechas de cintas o turbinas, el texto «Impulso · botón »»).
