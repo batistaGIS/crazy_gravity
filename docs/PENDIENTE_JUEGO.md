@@ -32,3 +32,7 @@ Lista de mejoras acordadas en la beta (diciembre de 2026), por orden de priorida
 ## Seguimiento
 - [ ] Vigilar puntos y rangos tras el cambio de la recogida de premios (24-12) y recalibrar los cortes si suben mucho.
 - [ ] Confirmar con más días el efecto del nuevo inicio del nivel 1 (23-12: 29 % de éxito y ningún choque al principio, con pocas partidas).
+
+## Mercado (25-12)
+- [ ] **Medallas de tiempo por nivel:** bronce, plata y oro a partir del tiempo de referencia de cada nivel, para dar un objetivo a quien no aspira al récord mundial (lo que hace repetir en Trials o Trackmania). Mostrarlas en la tarjeta final y en el menú de niveles; valen también para la expansión.
+- [ ] **Tráiler corto** (30-45 s) para Steam y Google Play con lo más vistoso de la tormenta: el agua que sube, un relámpago en la oscuridad, las turbinas y la grulla que te sigue. Grabar en horizontal, sin texto encima del juego, y una versión vertical para redes.
