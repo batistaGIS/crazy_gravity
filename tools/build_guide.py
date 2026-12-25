@@ -512,13 +512,13 @@ td.f{{color:#c6d4f2;font-size:15px}}
       const li = rows.map((r, i) => r && r.time_s != null ? '<li><span class="n">' + i + '</span><span>' + esc(NAMES[i]) + '<small>' + esc(r.name) + '</small></span><span class="t">' + sec(r.time_s) + '</span></li>' : '').join('');
       recList.innerHTML = li || '<li class="empty">Todavía no hay récords. ¡Sé el primero!</li>';
     }}).catch(() => {{ recList.innerHTML = '<li class="empty">No se han podido cargar los récords.</li>'; document.getElementById('recState').textContent = ''; }});
-  // Reto de hoy: el mismo cálculo que el juego (hora de Canarias). Desde el 25-12-2026 alternan distancia (extra) y contrarreloj (nivel normal)
+  // Reto de hoy: el contrarreloj del juego base (reto 1 de los tres del día), con el mismo cálculo que el juego (hora de Canarias)
   let day; try {{ day = new Intl.DateTimeFormat('sv-SE', {{ timeZone: 'Atlantic/Canary' }}).format(new Date()); }} catch (e) {{ day = new Date().toISOString().slice(0, 10); }}
-  const [y, m, d] = day.split('-').map(Number), n = Math.round(Date.UTC(y, m - 1, d) / 864e5), N0 = Math.round(Date.UTC(2026, 11, 25) / 864e5), LVS = [2, 4, 1, 5, 3, 6, 8, 7];
-  const crono = n >= N0 && (n - N0) % 2 === 1, lvn = crono ? LVS[Math.floor((n - N0 - 1) / 2) % LVS.length] : 0;
-  document.getElementById('dayName').textContent = crono ? 'Contrarreloj · Nivel ' + lvn + ' · ' + NAMES[lvn] : ['Velocidad', 'Acrobacia', 'Caída libre'][n % 3];
+  const [y, m, d] = day.split('-').map(Number), n = Math.round(Date.UTC(y, m - 1, d) / 864e5), N0 = Math.round(Date.UTC(2026, 11, 25) / 864e5), LVS = [2, 4, 9, 1, 5, 11, 3, 6, 13, 8, 7, 10, 14, 12, 15, 16];
+  const crono = true, lvn = LVS[(((n - N0) % 16) + 16) % 16];
+  document.getElementById('dayName').textContent = 'Contrarreloj · Nivel ' + lvn + ' · ' + NAMES[lvn];
   const dayList = document.getElementById('dayList');
-  rpc('get_daily', {{ p_day: day, p_limit: 5 }}).then(rows => {{
+  rpc('get_daily', {{ p_day: day, p_slot: 1, p_limit: 5 }}).then(rows => {{
     dayList.innerHTML = rows && rows.length ? rows.map(r => '<li><span class="n">' + r.pos + '</span><span>' + esc(r.name) + (crono ? '' : r.dist != null ? '<small>' + r.dist.toLocaleString('es-ES') + ' m</small>' : '') + '</span><span class="t">' + (crono && r.time_s != null ? sec(r.time_s) : r.score.toLocaleString('es-ES')) + '</span></li>').join('')
       : '<li class="empty">Nadie ha publicado todavía. ¡Sé el primero de hoy!</li>';
   }}).catch(() => {{ dayList.innerHTML = '<li class="empty">No se ha podido cargar.</li>'; }});
