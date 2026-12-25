@@ -491,7 +491,7 @@ h1,h2,.serif{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.
 <script src="routes.js?v=20261224a"></script>
 <script src="extras.js?v=20261223a"></script>
 <script src="audio.js?v=20261223a"></script>
-<script src="tormenta.js?v=0917"></script>
+<script src="tormenta.js?v=0918"></script>
 <script>
 {
 // Acceso para las comprobaciones automáticas (solo con ?pruebas)
@@ -606,6 +606,7 @@ function loadLevel(i) {
   LI = i; LV = LEVELS[i]; WORLD_W = LV.w;
   GROUND_Y = LV.h && !LV.vertical ? LV.h - 40 : 860; WORLD_H = GROUND_Y + 40;
   DIR = LV.dir === -1 ? -1 : 1;
+  $('dashBtn').textContent = DIR < 0 ? '«' : '»';
   WALL_W = LV.storm ? 1600 : 400;
   START = { x: LV.start[0], y: LV.start[1] };
   PAD = { x: LV.pad[0], y: LV.pad[1], w: LV.pad[2], h: LV.pad[3] };
@@ -658,7 +659,7 @@ let winFx = null, confetti = [], cranes = [], seq = null;
 
 // ====== Estadísticas anónimas y opiniones (Supabase) ======
 // Solo se envía si el jugador lo acepta. El identificador es aleatorio y vive en este dispositivo.
-const GAME_VERSION = '0.9.17-beta';
+const GAME_VERSION = '0.9.18-beta';
 const SB_URL = 'https://rabruebobzbbotpkariq.supabase.co/rest/v1/';
 const SB_KEY = 'sb_publishable_mEljZJ-1iCkDESLFnjp_vg_4ipxq2J1';
 const STATS_KEY = 'papiro_stats_v1';
@@ -2207,7 +2208,7 @@ function collect(k) {
   else if (k.t === 'shield') {
     P.shield = true; floatText(k.x, k.y - 24, 'Escudo');
   } else if (k.t === 'dash') {
-    P.dash = true; floatText(k.x, k.y - 24, isTouch ? 'Impulso · botón »' : dtapOn() ? 'Impulso · 2× ESPACIO' : 'Impulso · MAYÚS');
+    P.dash = true; floatText(k.x, k.y - 24, isTouch ? 'Impulso · botón ' + (DIR < 0 ? '«' : '»') : dtapOn() ? 'Impulso · 2× ESPACIO' : 'Impulso · MAYÚS');
   } else if (k.t === 'relic') {
     floatText(k.x, k.y - 26, 'Grulla de papel · +' + num(PTS.relic)); flash = Math.max(flash, .25);
     for (let i = 0; i < 30; i++) { const a = i / 30 * 7; spawn(k.x, k.y, Math.cos(a) * 300, Math.sin(a) * 300, 1, '#fff6e0', 3); }
@@ -3056,7 +3057,7 @@ function drawWorld() {
       ctx.strokeStyle = 'rgba(190,245,255,.6)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 6]);
       ctx.rotate(simT * .8); ctx.beginPath(); ctx.arc(0, 0, 22, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.rotate(-simT * .8);
       ctx.fillStyle = '#e6fbff';
-      for (const o of [-6, 5]) { ctx.beginPath(); ctx.moveTo(o - 4, -10); ctx.lineTo(o + 6, 0); ctx.lineTo(o - 4, 10); ctx.lineTo(o - 1, 0); ctx.fill(); }
+      for (const o of [-6, 5]) { ctx.beginPath(); ctx.moveTo(DIR * (o - 4), -10); ctx.lineTo(DIR * (o + 6), 0); ctx.lineTo(DIR * (o - 4), 10); ctx.lineTo(DIR * (o - 1), 0); ctx.fill(); }   // apuntan en el sentido del nivel
     } else {
       ctx.rotate(Math.sin(simT * 1.5 + k.x) * .25);
       ctx.fillStyle = '#fff3dc'; ctx.strokeStyle = 'rgba(255,240,210,.8)'; ctx.lineWidth = 1.5;
